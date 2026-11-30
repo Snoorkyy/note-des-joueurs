@@ -52,7 +52,7 @@ var box=document.createElement('aside');box.className='elf-notes';
 box.innerHTML='<div class="elf-notes__t">Les notes EuroLeague France des joueurs cités</div>'+found.map(function(f){
 var a=ids[f.pid];var avg=(a.s/a.n).toFixed(1).replace('.',',');
 var club=(D.clubs[f.club]&&D.clubs[f.club].name)||f.club;
-return '<div class="elf-notes__r"><span class="elf-notes__p">'+(ph.has(f.pid)?'<img src="'+B+'photos-c/'+f.pid+'.webp" alt="" loading="lazy">':'')+'</span><span class="elf-notes__n"><b>'+esc(f.full)+'</b><small>'+esc(club)+' · '+a.n+' match'+(a.n>1?'s':'')+' notés</small></span><span class="elf-notes__v">'+avg+'</span></div>'}).join('')+
+return '<div class="elf-notes__r"><span class="elf-notes__p">'+(ph.has(f.pid)?'<img src="'+B+'photos-c/'+f.pid+'.webp" alt="" loading="lazy">':'<img src="'+B+'logos/'+f.club+'.webp" alt="" loading="lazy" style="height:30px;align-self:center">')+'</span><span class="elf-notes__n"><b>'+esc(f.full)+'</b><small>'+esc(club)+' · '+a.n+' match'+(a.n>1?'s':'')+' notés</small></span><span class="elf-notes__v">'+avg+'</span></div>'}).join('')+
 '<a class="elf-notes__more" href="/notes-des-joueurs/">Voir toutes les notes →</a>';
 var ps=content.querySelectorAll('p');var anchor=ps[Math.min(2,ps.length-1)];
 if(anchor)anchor.parentNode.insertBefore(box,anchor.nextSibling);else content.appendChild(box);
