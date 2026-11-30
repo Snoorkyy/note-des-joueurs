@@ -55,7 +55,7 @@ section{margin-top:28px}
 .club{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;min-width:0}
 .club:hover,.club:focus-visible{border-color:var(--accent);outline:none}
 .club small{display:block;color:var(--muted);font-size:12px}
-.club b{display:block;font-size:13px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.club b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;line-height:1.15;overflow:hidden;overflow-wrap:anywhere}
 .badge{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--f-display);font-weight:800;font-size:13px;letter-spacing:.02em;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .badge.logo{background:#fff!important;box-shadow:0 0 0 1px rgba(0,35,149,.15);overflow:hidden}
 .badge.logo img{width:84%;height:84%;object-fit:contain;display:block}
@@ -1286,11 +1286,13 @@ button.gslot:disabled{cursor:default;opacity:.6}
       </tbody></table></div><div class="stleg"><span><i style="background:#1E8E3E"></i>Playoffs (1-6)</span><span><i style="background:#E0A21B"></i>Play-in (7-10)</span><span>Source : EuroLeague, classement officiel</span></div>`;
     el.hidden=false}
   function promo(){const dl=$("#promo");if(!dl||location.hash==="#admin")return;
+    if(/fantasy/.test(location.search+location.hash))return;
+    try{const s=+localStorage.getItem("promoSeen");if(s&&Date.now()-s<7*864e5)return}catch(e){}
     const close=()=>{try{localStorage.setItem("promoSeen",String(Date.now()))}catch(e){}dl.close()};
     dl.querySelectorAll("[data-pclose]").forEach(b=>b.addEventListener("click",close));
     $("#promo-go").addEventListener("click",()=>{try{localStorage.setItem("promoSeen",String(Date.now()))}catch(e){}setTimeout(()=>dl.close(),300)});
     dl.addEventListener("click",e=>{if(e.target===dl)close()});dl.addEventListener("cancel",()=>{try{localStorage.setItem("promoSeen",String(Date.now()))}catch(e){}});
-    setTimeout(()=>{if(!$("#dlg").open)dl.showModal()},700)}
+    setTimeout(()=>{if(!$("#dlg").open&&!/fantasy/.test(location.hash))dl.showModal()},30000)}
   /* ---------- jeu : top à l'aveugle ---------- */
   const PAYS={USA:"États-Unis",FRA:"France",ESP:"Espagne",SRB:"Serbie",GER:"Allemagne",ITA:"Italie",LTU:"Lituanie",GRE:"Grèce",CAN:"Canada",TUR:"Turquie",NGR:"Nigeria",DOM:"Rép. dominicaine",SEN:"Sénégal",FIN:"Finlande",LAT:"Lettonie",CRO:"Croatie",SLO:"Slovénie",ISR:"Israël",DEN:"Danemark",MKD:"Macédoine du Nord",BRA:"Brésil",GUI:"Guinée",CPV:"Cap-Vert",GEO:"Géorgie",CZE:"Tchéquie",POL:"Pologne",BAH:"Bahamas",ANG:"Angola",BUL:"Bulgarie",AUS:"Australie",SSD:"Soudan du Sud",CHI:"Chili",HUN:"Hongrie",SVK:"Slovaquie",GAB:"Gabon",MLI:"Mali",SWE:"Suède",IRL:"Irlande",UK:"Royaume-Uni",UKR:"Ukraine",BIH:"Bosnie-Herzégovine",ARG:"Argentine",CUB:"Cuba",ARM:"Arménie",PUR:"Porto Rico",UGA:"Ouganda",URU:"Uruguay",TTO:"Trinité-et-Tobago",CMR:"Cameroun",MNE:"Monténégro"};
   const GM={all:{lab:"Tous les joueurs",n:10,k:"a"},top50:{lab:"Les 50 meilleures notes",n:10,k:"t"},nat:{lab:"Par nationalité",n:5,k:"n"}};
