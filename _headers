@@ -7,3 +7,7 @@
 
 /jeux/*
   Cache-Control: no-cache
+
+/wp/*
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *
