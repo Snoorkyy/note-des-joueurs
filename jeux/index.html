@@ -245,6 +245,7 @@ button.avslot:hover{border-color:var(--blue);color:var(--blue)}
   <div class="row" id="mbtns"></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
+<script src="../card/elf-card.js"></script>
 <script>
 (async function(){
 "use strict";
@@ -698,76 +699,13 @@ function metalGrad(x,c,W,H){const g=x.createLinearGradient(0,0,W,H);c.forEach((c
 function seeded(p){let h=0;for(const c of p)h=(h*31+c.charCodeAt(0))>>>0;return()=>{h=(h*1103515245+12345)>>>0;return h/4294967296}}
 async function fontsOK(){await Promise.all(["900 60px","800 30px","700 20px","600 30px"].map(f=>document.fonts.load(f+' "Libre Franklin"').catch(()=>{})))}
 async function drawCard(x,p,X,Y,W,o={}){
-  const u=W/600,s=ST[p]||{},lock=!!o.lock,T=TC[lock?"lock":TIER[p]];
-  x.save();x.translate(X,Y);x.scale(u,u);
-  // cadre métallique + ombre
-  if(o.shadow){x.save();x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=60;x.shadowOffsetY=26;rrect(x,0,0,600,840,46);x.fillStyle="#000";x.fill();x.restore()}
-  rrect(x,0,0,600,840,46);x.fillStyle=metalGrad(x,T.metal,600,840);x.fill();
-  // reflets du cadre
-  const sh=x.createLinearGradient(0,0,600,0);sh.addColorStop(0,"rgba(255,255,255,0)");sh.addColorStop(.48,"rgba(255,255,255,.55)");sh.addColorStop(.52,"rgba(255,255,255,0)");x.fillStyle=sh;rrect(x,0,0,600,840,46);x.fill();
-  // corps
-  x.save();rrect(x,14,14,572,812,36);x.clip();
-  const bg=x.createLinearGradient(0,14,0,826);bg.addColorStop(0,T.body[0]);bg.addColorStop(.55,T.body[1]);bg.addColorStop(1,T.body[2]);x.fillStyle=bg;x.fillRect(0,0,600,840);
-  const gl=x.createRadialGradient(300,300,20,300,300,330);gl.addColorStop(0,T.glow);gl.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gl;x.fillRect(0,0,600,840);
-  // filigrane : logo du club
-  const lgo=s.club?await loadImg(`../logos/${s.club}.webp`):null;
-  if(lgo){x.globalAlpha=lock?.05:.07;x.drawImage(lgo,250,380,420,420);x.globalAlpha=1}
-  // lignes de lumière
-  x.fillStyle="rgba(255,255,255,.045)";x.beginPath();x.moveTo(0,0);x.lineTo(330,0);x.lineTo(0,560);x.closePath();x.fill();
-  x.fillStyle="rgba(255,255,255,.03)";x.beginPath();x.moveTo(380,0);x.lineTo(460,0);x.lineTo(0,780);x.lineTo(0,640);x.closePath();x.fill();
-  if(TIER[p]==="legende"&&!lock){const r=seeded(p);for(let i=0;i<46;i++){const a=r();x.fillStyle=`rgba(255,226,140,${.25+.5*r()})`;x.beginPath();x.arc(20+560*r(),20+560*r(),.8+2.6*a,0,7);x.fill()}}
-  x.restore();
-  // filet intérieur
-  x.lineWidth=2;x.strokeStyle=T.acc;x.globalAlpha=.55;rrect(x,28,28,544,784,28);x.stroke();x.globalAlpha=1;
-  if(s.nat==="FRA"&&!lock){x.fillStyle="#1D3FC4";x.fillRect(255,14,30,8);x.fillStyle="#fff";x.fillRect(285,14,30,8);x.fillStyle="#ED2839";x.fillRect(315,14,30,8)}
-  x.textBaseline="alphabetic";
-  if(lock){
-    x.setLineDash([14,12]);x.lineWidth=5;x.strokeStyle="rgba(255,255,255,.28)";x.beginPath();x.arc(300,310,150,0,7);x.stroke();x.setLineDash([]);
-    x.fillStyle="rgba(255,255,255,.55)";x.font=FF(900,150);x.textAlign="center";x.fillText("?",300,365);
-    x.font=FF(800,30);ls(x,4);x.fillStyle="rgba(255,255,255,.6)";x.fillText("À DÉBLOQUER",300,560);ls(x,0);
-    x.font=FF(800,26);x.fillStyle="rgba(255,255,255,.4)";x.fillText(CNUM[p]||"",300,790);
-    x.restore();return;
-  }
-  // note moyenne + poste + drapeau
-  x.textAlign="center";x.fillStyle=T.acc;x.font=FF(900,96);x.fillText((Math.round((s.note||0)*10)/10).toFixed(1).replace(".",","),106,138);
-  x.font=FF(800,19);ls(x,3);x.fillStyle="rgba(255,255,255,.75)";x.fillText("NOTE MOY.",106,168);
-  x.font=FF(900,34);ls(x,2);x.fillStyle="#fff";x.fillText(POSAB[s.pos]||"—",106,222);ls(x,0);
-  if(s.nat){x.font=FF(400,44);x.fillText(flag(s.nat)||s.nat,106,280)}
-  // logo du club
-  x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=18;x.beginPath();x.arc(500,104,58,0,7);x.fillStyle="#fff";x.fill();x.restore();
-  if(lgo)x.drawImage(lgo,458,62,84,84);
-  // photo
-  x.save();x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=30;x.beginPath();x.arc(300,318,164,0,7);x.fillStyle=T.acc;x.fill();x.restore();
-  x.beginPath();x.arc(300,318,164,0,7);x.fillStyle=metalGrad(x,T.metal,600,640);x.fill();
-  x.save();x.beginPath();x.arc(300,318,156,0,7);x.fillStyle="#E6E9F4";x.fill();x.clip();
-  const im=photoUrl(p)?await loadImg(photoUrl(p)):null;
-  if(im)x.drawImage(im,144,162,312,312);else{x.fillStyle="#002496";x.font=FF(900,110);x.fillText(ini(p),300,355)}
-  x.restore();
-  // rareté
-  x.font=FF(900,20);ls(x,4);const lab=T.lab,lw=x.measureText(lab).width+40;
-  rrect(x,300-lw/2,488,lw,36,18);x.fillStyle=metalGrad(x,T.metal,600,520);x.fill();x.fillStyle=T.ink;x.fillText(lab,300+2,513);ls(x,0);
-  // nom
-  const nm=NAME[p]||"",sp=nm.indexOf(" "),first=sp>0?nm.slice(0,sp):"",last=(sp>0?nm.slice(sp+1):nm).toUpperCase();
-  x.fillStyle="rgba(255,255,255,.82)";x.font=FF(600,30);x.fillText(first,300,574);
-  x.fillStyle="#fff";fitText(x,last,0,64,900,500);x.fillText(last,300,636);
-  // séparateur
-  const dv=x.createLinearGradient(80,0,520,0);dv.addColorStop(0,"rgba(0,0,0,0)");dv.addColorStop(.5,T.acc);dv.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=dv;x.fillRect(80,664,440,3);
-  // statistiques
-  const cols=[["MATCHS",String(s.n||0)],["PTS",s.ppg!=null?fr(s.ppg):"—"],["ÉVAL",fr(s.ev||0)],["MIN",String(Math.round(s.min||0))]];
-  cols.forEach(([l,v],i)=>{const cx=105+i*130;x.fillStyle="#fff";x.font=FF(900,44);x.fillText(v,cx,730);x.font=FF(800,17);ls(x,2);x.fillStyle=T.acc;x.fillText(l,cx,758);ls(x,0)});
-  // pied
-  x.font=FF(800,17);ls(x,3);x.fillStyle="rgba(255,255,255,.5)";x.textAlign="left";x.fillText("EUROLEAGUE FRANCE",56,800);x.textAlign="right";x.fillText(CNUM[p]||"",544,800);ls(x,0);x.textAlign="left";
-  x.restore();
-}
-async function drawBack(x,X,Y,W){
-  const u=W/600;x.save();x.translate(X,Y);x.scale(u,u);
-  rrect(x,0,0,600,840,46);x.fillStyle=metalGrad(x,TC.or.metal,600,840);x.fill();
-  x.save();rrect(x,14,14,572,812,36);x.clip();const g=x.createLinearGradient(0,0,600,840);g.addColorStop(0,"#0E2A86");g.addColorStop(1,"#020B2E");x.fillStyle=g;x.fillRect(0,0,600,840);
-  x.strokeStyle="rgba(235,199,100,.18)";x.lineWidth=2;for(let i=-840;i<600;i+=36){x.beginPath();x.moveTo(i,0);x.lineTo(i+840,840);x.stroke()}
-  x.restore();
-  const lg=await loadImg("../logo_white.png");if(lg){const w=420,h=w*lg.height/lg.width;x.drawImage(lg,90,420-h/2,w,h)}
-  x.lineWidth=3;x.strokeStyle="rgba(235,199,100,.6)";rrect(x,28,28,544,784,28);x.stroke();
-  x.restore();
+  /* carte unique EuroLeague France (moteur commun card/elf-card.js) */
+  const H=W*1.4,c=document.createElement("canvas"),s=ST[p];
+  const sp=(o.lock||!s)?ELFCard.locked(CNUM[p]||""):ELFCard.season(D,p,{stats:s,tier:TIER[p],label:TC[TIER[p]].lab});
+  await ELFCard.draw(c,sp,{scale:Math.min(1,W*1.15/908)});
+  const k=Math.min(W/c.width,H/c.height),w=c.width*k,h=c.height*k;
+  x.save();if(o.shadow){x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=60*W/600;x.shadowOffsetY=26*W/600}
+  x.drawImage(c,X+(W-w)/2,Y+(H-h)/2,w,h);x.restore();
 }
 function cardCanvas(p,w,o={}){const c=document.createElement("canvas");const r=Math.min(2,(window.devicePixelRatio||1))*w;c.width=Math.round(r);c.height=Math.round(r*1.4);c.style.width=w+"px";drawCard(c.getContext("2d"),p,0,0,c.width,o);return c}
 

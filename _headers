@@ -11,3 +11,7 @@
 /wp/*
   Cache-Control: public, max-age=300
   Access-Control-Allow-Origin: *
+
+/card/*
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *
