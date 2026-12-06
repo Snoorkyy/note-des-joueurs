@@ -1221,7 +1221,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     mountCards($("#app"));
     window.scrollTo(0,0);
   }
-  let PTAB="el";
+  const PTAB="el"; /* 100 % EuroLeague : championnats retirés */
   function ptab(pid){const pl=D.players[pid],a=D.byPlayer[pid]||[];
     if(PTAB==="el"){const P=(D.elpts||{})[pid]||{};
       return `<div class="pmlist">${a.slice().reverse().map(x=>{const m=x.m,home=m.home===x.club,opp=home?m.away:m.home,us=home?m.hs:m.as,th=home?m.as:m.hs,pt=P[m.id.split("-")[1]],n=D.notes.find(z=>z[0]===pid&&z[1]===m.id);
@@ -1240,9 +1240,8 @@ html.cardui .flag,html.cardui .fl{filter:none}
     dlg.innerHTML=`<div class="dhead">${face(pid,pl.club,"lg")}<div><h3 id="dlg-title">${esc(pl.name)}${flag(pid)}</h3><div class="label">${esc(D.clubs[pl.club].name)}</div></div><button class="x" id="x" aria-label="Fermer">×</button></div>
       <div class="dbody"><div class="kpis"><div><span class="label">Moyenne</span><strong>${fr(avg)}</strong></div><div><span class="label">Matchs notés</span><strong>${a.length}</strong></div><div><span class="label">Meilleure note</span><strong>${fr(best)}</strong></div>${(()=>{const d=domOf(pid);if(!d)return "";return `<div><span class="label" title="${esc(domG(pl.club)?domG(pl.club)[3]+" · "+domG(pl.club)[1]:"")}">Championnat ${dateFr(d[0])}</span><strong>${d[1]===0?"DNP":d[2]!=null?d[2]+" éval":d[3]+" pts"}</strong></div>`})()}${(()=>{const f=D.fantasy&&D.fantasy.p&&D.fantasy.p[pid];if(!f)return "";const POS={G:"Arrière",F:"Ailier",C:"Pivot"};return `<div><span class="label">Poste</span><strong>${esc(POS[f[0]]||f[0])}</strong></div><div><span class="label" title="EuroLeague Fantasy Challenge${D.fantasy.updated?" · "+esc(D.fantasy.updated):""}">Fantasy (crédits)</span><strong>${fr(priceOf(pid,+f[1]))}</strong></div>`})()}</div>
       <div style="margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px"><button class="vbtn" id="pvis">Créer le visuel PNG</button>${(D.byPlayer[pid]||[]).length?`<button class="vbtn ghost" id="pcard">🃏 Carte du dernier match</button>`:""}</div>
-      <div class="ptabs"><span class="seg sm" role="tablist" aria-label="Compétition"><button role="tab" data-ptab="el" aria-selected="${PTAB==="el"}" aria-pressed="${PTAB==="el"}">EuroLeague · ${a.length}</button><button role="tab" data-ptab="dom" aria-selected="${PTAB==="dom"}" aria-pressed="${PTAB==="dom"}">Championnat · ${domAll(pid).length}</button></span></div>
+      
       <div id="ptabc">${ptab(pid)}</div></div>`;
-    dlg.querySelectorAll("[data-ptab]").forEach(b=>b.addEventListener("click",()=>{PTAB=b.dataset.ptab;dlg.querySelectorAll("[data-ptab]").forEach(z=>{z.setAttribute("aria-pressed",z===b);z.setAttribute("aria-selected",z===b)});$("#ptabc").innerHTML=ptab(pid);mountCards($("#ptabc"))}));
     $("#x").addEventListener("click",()=>dlg.close());
     {const db=dlg.querySelector(".dbody"),sp=window.ELFCard&&ELFCard.season(D,pid,{mode:/fantasy/.test(location.hash+location.search)?"eval":"note"});if(db&&sp){const w=document.createElement("div");w.className="pcardw";const c=document.createElement("canvas");c.setAttribute("aria-label","Carte de "+pl.name);c.setAttribute("role","img");w.appendChild(c);db.prepend(w);ELFCard.draw(c,sp,{scale:Math.min(1,(Math.min(2,devicePixelRatio||1)*260)/908)})}}
     mountCards(dlg);
