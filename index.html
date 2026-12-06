@@ -704,7 +704,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     const k=F===VFMT.x?.8:1,top=F===VFMT.story?70:F===VFMT.x?34:46;const lg=await img("logo_white.png");
     if(lg){const lh=(F===VFMT.story?88:F===VFMT.x?62:72),lw=lg.width*lh/lg.height;x.drawImage(lg,W/2-lw/2,top,lw,lh)}
     const ty=top+(F===VFMT.story?190:F===VFMT.x?132:152);
-    x.fillStyle="#ED2939";x.fillRect(W/2-6,ty-(F===VFMT.story?118:F===VFMT.x?84:96),12,12);
+    
     txt(x,cfg.title.toUpperCase(),W/2,ty,{s:F===VFMT.story?78:F===VFMT.x?52:64,w:800,c:"#F2C75C",a:"center",ls:2,max:W-120});
     if(cfg.sub)txt(x,cfg.sub.toUpperCase(),W/2,ty+(F===VFMT.story?52:F===VFMT.x?36:44),{s:F===VFMT.story?28:F===VFMT.x?20:24,w:700,c:"#A99CC9",a:"center",ls:3,max:W-120});
     const foot=F===VFMT.x?52:F===VFMT.story?96:66,y0=ty+(cfg.sub?(F===VFMT.story?100:F===VFMT.x?62:80):50),y1=H-foot;
