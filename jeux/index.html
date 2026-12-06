@@ -851,7 +851,7 @@ async function drawGridChallenge(G,date,F){await fontsOK();try{await document.fo
     const words=crit[ci].toUpperCase().split(" "),lines=[];let cur="";for(const w2 of words){const t=cur?cur+" "+w2:w2;if(x.measureText(t).width>S-10&&cur){lines.push(cur);cur=w2}else cur=t}lines.push(cur);
     lines.slice(-3).forEach((l,i,a)=>x.fillText(l,cx,y0-14-(a.length-1-i)*S*.16))}
   for(let ri=0;ri<3;ri++){const cy=y0+ri*(S+gap)+S/2,lgo=await loadImg(`../logos-hd/${G.clubs[ri]}.webp`)||await loadImg(`../logos/${G.clubs[ri]}.webp`);
-    x.save();x.beginPath();x.arc(x0+hw/2,cy-S*.12,S*.27,0,7);x.fillStyle="rgba(255,255,255,.06)";x.fill();x.lineWidth=2;x.strokeStyle="rgba(242,199,92,.55)";x.stroke();x.restore();if(lgo){const s2=S*.4;x.drawImage(lgo,x0+hw/2-s2/2,cy-S*.12-s2/2,s2,s2)}
+    x.save();x.beginPath();x.arc(x0+hw/2,cy-S*.12,S*.27,0,7);x.fillStyle="rgba(255,255,255,.14)";x.fill();x.lineWidth=2;x.strokeStyle="rgba(242,199,92,.55)";x.stroke();x.restore();if(lgo){const s2=S*.4;x.drawImage(lgo,x0+hw/2-s2/2,cy-S*.12-s2/2,s2,s2)}
     x.fillStyle="#fff";x.font=`700 ${Math.round(S*.12)}px ${DS}`;x.fillText((CLUB[G.clubs[ri]]||G.clubs[ri]).toUpperCase(),x0+hw/2,cy+S*.34,hw-6);
     for(let ci=0;ci<3;ci++){const X=x0+hw+gap+ci*(S+gap),Y=y0+ri*(S+gap);rrect(x,X,Y,S,S,S*.12);x.fillStyle="rgba(255,255,255,.05)";x.fill();x.setLineDash([10,8]);x.lineWidth=3;x.strokeStyle="rgba(242,199,92,.55)";x.stroke();x.setLineDash([]);
       x.fillStyle="#F2C75C";x.font=`800 ${Math.round(S*.3)}px ${DS}`;x.fillText("ABC"[ri]+(ci+1),X+S/2,Y+S/2+S*.1)}}
@@ -1013,7 +1013,7 @@ async function grille(){
     x.textAlign="center";x.fillStyle="#E2BE6A";x.font=FF(800,30);ls(x,6);x.fillText("LA GRILLE DU JOUR",540,150);ls(x,0);
     x.fillStyle="#fff";x.font=FF(900,76);x.fillText(`${nb} / 9`,540,240);
     const S=230,gap=18,x0=540-(3*S+2*gap)/2+40,y0=300;
-    for(let ri=0;ri<3;ri++){const lgo=await loadImg(`../logos-hd/${G.clubs[ri]}.webp`)||await loadImg(`../logos/${G.clubs[ri]}.webp`);x.save();x.beginPath();x.arc(x0-70,y0+ri*(S+gap)+S/2,46,0,7);x.fillStyle="rgba(255,255,255,.06)";x.fill();x.lineWidth=2;x.strokeStyle="rgba(242,199,92,.55)";x.stroke();x.restore();if(lgo)x.drawImage(lgo,x0-104,y0+ri*(S+gap)+S/2-34,68,68);
+    for(let ri=0;ri<3;ri++){const lgo=await loadImg(`../logos-hd/${G.clubs[ri]}.webp`)||await loadImg(`../logos/${G.clubs[ri]}.webp`);x.save();x.beginPath();x.arc(x0-70,y0+ri*(S+gap)+S/2,46,0,7);x.fillStyle="rgba(255,255,255,.14)";x.fill();x.lineWidth=2;x.strokeStyle="rgba(242,199,92,.55)";x.stroke();x.restore();if(lgo)x.drawImage(lgo,x0-104,y0+ri*(S+gap)+S/2-34,68,68);
       for(let ci=0;ci<3;ci++){const X=x0+ci*(S+gap),Y=y0+ri*(S+gap),p=st.cells[ri+"-"+ci];rrect(x,X,Y,S,S,26);x.fillStyle=p?"rgba(47,181,90,.22)":"rgba(255,255,255,.08)";x.fill();x.lineWidth=3;x.strokeStyle=p?"#2FB55A":"rgba(255,255,255,.2)";x.stroke();
         if(p){const cw=(S-16)/1.4;await drawCard(x,p,X+(S-cw)/2,Y+8,cw,{shadow:true})}else{x.fillStyle="rgba(255,255,255,.35)";x.font=FF(900,80);x.fillText("✕",X+S/2,Y+S/2+28)}}}
     x.textAlign="left";
