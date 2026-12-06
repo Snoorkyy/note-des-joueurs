@@ -44,7 +44,7 @@
   var IMG = {};
   function img(src) {
     var u = /^https?:/.test(src) ? src : BASE + src;
-    return IMG[u] || (IMG[u] = new Promise(function (ok) { var i = new Image(); i.decoding = "async"; var t = setTimeout(function () { ok(null); }, 8000); i.onload = function () { clearTimeout(t); ok(i); }; i.onerror = function () { clearTimeout(t); ok(null); }; i.src = u; }));
+    return IMG[u] || (IMG[u] = new Promise(function (ok) { var i = new Image(); i.crossOrigin = "anonymous"; i.decoding = "async"; var t = setTimeout(function () { ok(null); }, 8000); i.onload = function () { clearTimeout(t); ok(i); }; i.onerror = function () { clearTimeout(t); ok(null); }; i.src = u; }));
   }
   var HD = null;
   function hdList() { return HD || (HD = Promise.race([fetch(BASE + "photos-hd/index.json", { cache: "no-cache" }), new Promise(function (r, j) { setTimeout(function () { j(new Error("délai")); }, 6000); })]).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { return new Set(a); }).catch(function () { return new Set(); })); }
@@ -137,6 +137,7 @@
   function finish(out, cv, S, X0, Y0, X1, Y1) {
     out.width = Math.round((X1 - X0) * S); out.height = Math.round((Y1 - Y0) * S);
     var o = out.getContext("2d"); o.clearRect(0, 0, out.width, out.height); o.drawImage(cv, -X0 * S, -Y0 * S);
+    cv.width = 0; cv.height = 0; // libère la mémoire tout de suite (iPhone : plafond de mémoire des canvas)
     return out;
   }
 

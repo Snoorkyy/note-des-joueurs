@@ -391,7 +391,7 @@ async function submit(body,cfg){const r=await api("scores",body);if(r&&!r.error)
 /* ---------- image à partager (1080 × 1350, format Instagram et X) ---------- */
 const IMG={};
 const withTO=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(r,ms))]);
-const loadImg=src=>IMG[src]||(IMG[src]=new Promise(res=>{const i=new Image();const t=setTimeout(()=>res(null),8000);i.onload=()=>{clearTimeout(t);res(i)};i.onerror=()=>{clearTimeout(t);res(null)};i.src=src}));
+const loadImg=src=>IMG[src]||(IMG[src]=new Promise(res=>{const i=new Image();i.crossOrigin="anonymous";const t=setTimeout(()=>res(null),8000);i.onload=()=>{clearTimeout(t);res(i)};i.onerror=()=>{clearTimeout(t);res(null)};i.src=src}));
 function wrapText(x,t,maxW){const w=t.split(" "),l=[];let c="";for(const s of w){const n=c?c+" "+s:s;if(x.measureText(n).width>maxW&&c){l.push(c);c=s}else c=n}if(c)l.push(c);return l}
 async function avatarC(x,p,cx,cy,r){
   x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle="#C8A24A";x.fill();
@@ -885,7 +885,7 @@ async function shareCustom(draw,text,file,cta){
 const IOSJ=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 async function shareBlob(blob,text,file){
   const img=$("#mimg"),url=URL.createObjectURL(blob);img.src=url;
-  if(IOSJ){try{img.src=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(blob)})}catch(e){}img.style.webkitTouchCallout="default"}
+  if(IOSJ)img.style.webkitTouchCallout="default";
   const f=new File([blob],(file||"score")+"-euroleague-france.png",{type:"image/png"});
   const canFile=navigator.canShare&&navigator.canShare({files:[f]});
   const full=text+"\n"+SITE+"\n#EuroLeague";

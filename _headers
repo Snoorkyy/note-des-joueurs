@@ -15,3 +15,18 @@
 /card/*
   Cache-Control: public, max-age=300
   Access-Control-Allow-Origin: *
+
+/photos-hd/*
+  Access-Control-Allow-Origin: *
+/photos/*
+  Access-Control-Allow-Origin: *
+/photos-c/*
+  Access-Control-Allow-Origin: *
+/logos/*
+  Access-Control-Allow-Origin: *
+/logos-hd/*
+  Access-Control-Allow-Origin: *
+/logo_white.png
+  Access-Control-Allow-Origin: *
+/logo.png
+  Access-Control-Allow-Origin: *

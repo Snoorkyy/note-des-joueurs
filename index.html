@@ -694,14 +694,14 @@ html.cardui .flag,html.cardui .fl{filter:none}
   async function vGrid(x,items,X,Y,w,h,k){if(!items.length)return;const R=1220/908,gx=22*k,gy=26*k,bd=items.some(i=>i.rank)?18*k:0,f=fitGrid(items.length,w,h,gx,gy,bd),cw=Math.min(f.cw,w*.42),ch=cw*R,rows=Math.ceil(items.length/f.cols);
     let y=Y+(h-(rows*ch+(rows-1)*gy+rows*bd))/2+bd;
     for(let r=0;r<rows;r++){const row=items.slice(r*f.cols,(r+1)*f.cols),rw=row.length*cw+(row.length-1)*gx;let xx=X+(w-rw)/2;
-      for(const it of row){const c=await cardCv(it.sp,cw);x.save();x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=20*k;x.shadowOffsetY=8*k;x.drawImage(c,xx,y,cw,ch);x.restore();
+      for(const it of row){const c=await cardCv(it.sp,cw);x.save();x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=20*k;x.shadowOffsetY=8*k;x.drawImage(c,xx,y,cw,ch);x.restore();c.width=0;c.height=0;
         if(it.rank)vBadge(x,xx+cw/2,y-2*k,String(it.rank),Math.max(.6,cw/260));xx+=cw+gx}
       y+=ch+gy+bd}}
   async function vPodium(x,items,X,Y,w,h,k){const R=1220/908,gap=26*k,c1=Math.min((w-2*gap)/(1+2/1.22),(h-14*k)/(R+.3)),c2=c1/1.22,ph=[c1*.3,c1*.2,c1*.13];
     const tot=c2+c1+c2+2*gap,x0=X+(w-tot)/2,base=Y+h,pos=[[x0+c2+gap,c1,0],[x0,c2,1],[x0+c2+gap+c1+gap,c2,2]];
     for(const [px,cw,i] of pos){const it=items[i];if(!it)continue;const hp=ph[i],ch=cw*R,top=base-hp-14*k-ch;
       if(i===0){const g=x.createRadialGradient(px+cw/2,top+ch*.45,10,px+cw/2,top+ch*.45,cw*.95);g.addColorStop(0,"rgba(242,199,92,.30)");g.addColorStop(1,"rgba(242,199,92,0)");x.fillStyle=g;x.fillRect(px-cw*.6,top-cw*.4,cw*2.2,ch+cw*.8)}
-      const c=await cardCv(it.sp,cw);x.save();x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=26*k;x.shadowOffsetY=10*k;x.drawImage(c,px,top,cw,ch);x.restore();
+      const c=await cardCv(it.sp,cw);x.save();x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=26*k;x.shadowOffsetY=10*k;x.drawImage(c,px,top,cw,ch);x.restore();c.width=0;c.height=0;
       vPlinth(x,px,base-hp,cw,hp,i+1)}}
   async function drawSection(out,cfg,F){await fontsReady();const W=F.W,H=F.H,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");vBg(x,W,H);
     const k=F===VFMT.x?.8:1,top=F===VFMT.story?70:F===VFMT.x?34:46;const lg=await img("logo_white.png");
@@ -717,7 +717,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     else await vGrid(x,rest,40,y0+10,W-80,y1-y0-20,k);
     const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,"#002395");g.addColorStop(.5,"#002395");g.addColorStop(.5,"#ED2939");g.addColorStop(1,"#ED2939");x.fillStyle=g;x.fillRect(0,H-8,W,8);
     txt(x,"EUROLEAGUE-FRANCE.COM",W/2,H-foot/2+4,{s:F===VFMT.story?26:20,w:700,c:"rgba(255,255,255,.55)",a:"center",ls:5});
-    out.width=W;out.height=H;out.getContext("2d").drawImage(cv,0,0)}
+    out.width=W;out.height=H;out.getContext("2d").drawImage(cv,0,0);cv.width=0;cv.height=0}
   function sectionVisual(cfg){if(!cfg||!cfg.items.length)return;const dlg=$("#dlg");
     dlg.innerHTML=`<div class="dhead"><div><h3 id="dlg-title">Visuel · ${esc(cfg.title)}</h3><div class="label" id="pvlab"></div></div><button class="x" id="x" aria-label="Fermer">×</button></div>
       <div class="dbody shr"><span class="seg sm" role="group" aria-label="Format">${Object.entries(VFMT).map(([k,v])=>`<button data-svf="${k}" aria-pressed="${k===SVF}">${v.lab}</button>`).join("")}</span>
@@ -727,7 +727,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     const cv=$("#pvc"),say=t=>$("#pvmsg").textContent=t;let seq=0,ready=false;
     const draw=async()=>{const id=++seq,F=VFMT[SVF],tmp=document.createElement("canvas");ready=false;say("Préparation du visuel…");$("#pvlab").textContent=`${F.lab} · ${F.W} × ${F.H}`;
       try{await drawSection(tmp,cfg,F)}catch(e){console.error(e);if(id===seq)say("Visuel indisponible.");return}
-      if(id!==seq)return;cv.width=tmp.width;cv.height=tmp.height;cv.getContext("2d").drawImage(tmp,0,0);ready=true;say("");iosPreview(cv)};
+      if(id!==seq){tmp.width=0;return}cv.width=tmp.width;cv.height=tmp.height;cv.getContext("2d").drawImage(tmp,0,0);tmp.width=0;tmp.height=0;ready=true;say("");iosPreview(cv)};
     const fname=()=>`${cfg.file}_${SVF}.png`;
     $("#x").addEventListener("click",()=>dlg.close());
     dlg.querySelectorAll("[data-svf]").forEach(b=>b.addEventListener("click",()=>{SVF=b.dataset.svf;try{localStorage.setItem("svf",SVF)}catch(e){}dlg.querySelectorAll("[data-svf]").forEach(z=>z.setAttribute("aria-pressed",z===b));draw()}));
@@ -824,6 +824,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     $("#code").focus()}
   const MSG="Voici les notes EuroLeague France";
   async function shareCanvas(cv,name,btn){
+    if(IOS){const m=$("#pvmsg");return downloadPNG(cv,name,t=>{if(m)m.textContent=t})}
     const blob=await new Promise(r=>cv.toBlob(r,"image/png")),file=new File([blob],name,{type:"image/png"}),img=cv.toDataURL("image/png");
     let framed=true;try{framed=window.top!==window.self}catch(e){}
     const canFile=!!(navigator.canShare&&navigator.canShare({files:[file]}));
@@ -850,7 +851,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
   const BG="#08122E",HEAD="#0B1638",ROW="#121F48",ROW2="#0E1A3E",WHITE="#F2F5FF",MUT="#9AA9CF",RED="#ED2939",BLUE="#002395",FOOT="#050B20";
   const NHEX=n=>n>=8.5?"#17633A":n>=7?"#2E8048":n>=5.5?"#6F7F3F":n>=4.5?"#B08816":n>=3?"#C4521E":"#A01E16";
   const IMG={};
-  const img=src=>IMG[src]||(IMG[src]=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src}));
+  const img=src=>IMG[src]||(IMG[src]=new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src}));
   const FD='"Saira Condensed","Arial Narrow",Arial,sans-serif',FB='"Source Sans 3",Arial,sans-serif';
   async function fontsReady(){try{await Promise.all(['800 40px "Saira Condensed"','700 40px "Saira Condensed"','600 20px "Source Sans 3"','700 20px "Source Sans 3"'].map(f=>document.fonts.load(f)));await document.fonts.ready}catch(e){}}
   function rr(x,X,y,w,h,r){x.beginPath();x.moveTo(X+r,y);x.arcTo(X+w,y,X+w,y+h,r);x.arcTo(X+w,y+h,X,y+h,r);x.arcTo(X,y+h,X,y,r);x.arcTo(X,y,X+w,y,r);x.closePath()}
@@ -1171,9 +1172,12 @@ html.cardui .flag,html.cardui .fl{filter:none}
     $("#pvback").addEventListener("click",()=>{dlg.close();$("#injtab").click()});
     if(!dlg.open)dlg.showModal();await draw()}
   const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  function iosPreview(cv){if(!IOS||!cv||!cv.parentNode)return;let im=cv.parentNode.querySelector("img.pvimg");
-    if(!im){im=document.createElement("img");im.className="pvimg";im.alt="Visuel EuroLeague France";cv.after(im);const h=document.createElement("p");h.className="pvhint";h.textContent="Appui long sur l’image › « Enregistrer dans Photos »";im.after(h)}
-    try{im.src=cv.toDataURL("image/png");cv.style.display="none"}catch(e){}}
+  function iosPreview(cv){if(!IOS||!cv||!cv.parentNode)return;let im=cv.parentNode.querySelector("img.pvimg"),h;
+    if(!im){im=document.createElement("img");im.className="pvimg";im.alt="";cv.after(im);h=document.createElement("p");h.className="pvhint";im.after(h)}else h=im.nextElementSibling;
+    cv._file=null;h.textContent="Préparation de l’image…";
+    try{cv.toBlob(b=>{if(!b||b.size<2000){h.textContent="Image trop lourde pour ce téléphone : recharge la page puis réessaie.";cv.style.display="";im.removeAttribute("src");return}
+      if(im._u)URL.revokeObjectURL(im._u);im._u=URL.createObjectURL(b);im.src=im._u;cv._file=b;cv.style.display="none";
+      h.textContent="Appui long sur l’image › « Enregistrer dans Photos »"},"image/png")}catch(e){h.textContent="Image indisponible ("+e.name+")."}}
   function d2file(u,name){const b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new File([a],name,{type:"image/png"})}
   function imgSheet(urls){const ov=document.createElement("div");ov.className="imgsheet";ov.setAttribute("role","dialog");
     ov.innerHTML=`<div class="ish"><b>Appui long sur ${urls.length>1?"chaque image":"l'image"} › « Enregistrer dans Photos »</b><button type="button" class="x" aria-label="Fermer">×</button></div><div class="isb">${urls.map(u=>`<img src="${u}" alt="Carte EuroLeague France">`).join("")}</div>`;
@@ -1182,7 +1186,10 @@ html.cardui .flag,html.cardui .fl{filter:none}
     try{if(navigator.canShare&&navigator.canShare({files})){navigator.share({files}).then(()=>say&&say("Enregistré ✓")).catch(e=>{if(!e||e.name!=="AbortError")imgSheet(urls)});return}}catch(e){}
     imgSheet(urls)}
   async function downloadPNG(cv,name,say){
-    if(IOS){let u;try{u=cv.toDataURL("image/png")}catch(e){say("Image indisponible.");return}iosSave([d2file(u,name)],[u],say);return}
+    if(IOS){const b=cv._file;if(!b){say("Image en préparation… réessaie dans une seconde.");iosPreview(cv);return}
+      const f=new File([b],name,{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(()=>say("Enregistré ✓")).catch(e=>{if(!e||e.name!=="AbortError")say("Appui long sur l’image ci-dessus › « Enregistrer dans Photos »")});return}
+      say("Appui long sur l’image ci-dessus › « Enregistrer dans Photos »");return}
     const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
     let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){}
     if(dl){try{await dl.save({filename:name,data:blob});say("Image enregistrée : "+name);return}catch(e){if(e&&e.code==="declined"){say("Téléchargement annulé.");return}}}
