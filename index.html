@@ -547,6 +547,7 @@ html.cardui .game{background:rgba(255,255,255,.05);border-color:rgba(242,199,92,
 html.cardui .mgrid{grid-template-columns:1fr;gap:20px}
 html.cardui .mcard{background:linear-gradient(180deg,rgba(42,20,80,.6),rgba(7,4,26,.65));border:1px solid rgba(242,199,92,.22);color:var(--ink)}
 html.cardui .mhead{background:linear-gradient(90deg,rgba(0,35,149,.35),rgba(237,41,57,.25));border-bottom:2px solid rgba(242,199,92,.45)}
+html.cardui .sc{color:#fff;font-size:28px}html.cardui .sc .w{color:#F2C75C}html.cardui .sc .l{color:rgba(255,255,255,.55)}html.cardui .sc small{color:var(--muted)}
 html.cardui .lect{color:#F2C75C;border-color:rgba(242,199,92,.5)}
 html.cardui .vote-btn{background:rgba(255,255,255,.08);border:1px solid rgba(242,199,92,.3);color:#fff}
 html.cardui .vote-btn.card-btn{background:linear-gradient(180deg,#F6D27A,#C8962E);color:#1A0E33;border-color:#F2C75C}
@@ -676,7 +677,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     const k=D.clubs[c]; if(!k){location.hash="";return}
     const games=D.matches.filter(m=>m.home===c||m.away===c).sort((a,b)=>a.round-b.round);
     const pids=[...new Set(D.notes.filter(n=>n[2]===c).map(n=>n[0]))];
-    const rows=pids.map(p=>{const a=D.byPlayer[p].filter(x=>x.club===c);return {p,avg:a.reduce((s,x)=>s+x.note,0)/a.length}}).sort((x,y)=>y.avg-x.avg);
+    const rows=pids.map(p=>({p,avg:avgOf(p),n:D.byPlayer[p].length})).sort((x,y)=>y.avg-x.avg||y.n-x.n);
     const res=m=>{const home=m.home===c,us=home?m.hs:m.as,them=home?m.as:m.hs,w=us>them;return {w,txt:`${us}-${them}`,opp:home?m.away:m.home,home}};
     let cj=games.length?games[games.length-1].round:0;
     $("#app").innerHTML=`
