@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://note-des-joueurs.pages.dev/og/partage-accueil.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800;900&family=Saira+Condensed:wght@600;700;800&display=swap">
 <style>
 :root{--blue:#002496;--navy:#000C33;--red:#ED2839;--ink:#151E22;--muted:#5B666B;--line:#E3E6EE;--tint:#E6E9F4;--soft:#F3F5FA;--gold:#C8A24A;--ok:#1F8A3B;--okbg:#E7F5EA;--mid:#B7791F;--midbg:#FDF3DC;--ko:#D21F33;--kobg:#FDECEE}
 *{box-sizing:border-box}
@@ -228,6 +228,64 @@ button.avslot:hover{border-color:var(--blue);color:var(--blue)}
 
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:20px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
+
+/* ===== Charte « carte » (comme la page des notes) : violet nuit, or, cartes partout ===== */
+:root{--ink:#F1EDFF;--muted:#A99CC9;--line:rgba(242,199,92,.18);--tint:#241A4A;--soft:rgba(255,255,255,.06);--ok:#3DDC84;--okbg:rgba(61,220,132,.13);--mid:#F2C75C;--midbg:rgba(242,199,92,.14);--ko:#FF4A58;--kobg:rgba(255,74,88,.13);--g1:#F6D27A;--g2:#C8962E;--disp:"Saira Condensed","Arial Narrow",Arial,sans-serif;color-scheme:dark}
+html,body{background:#07041A;color:var(--ink)}
+body{background:radial-gradient(1000px 560px at 50% -140px,rgba(140,90,240,.34),transparent 70%),radial-gradient(800px 600px at 110% 35%,rgba(237,41,57,.09),transparent 70%),linear-gradient(180deg,#1B0E3F 0,#0D0727 480px,#07041A 100%);background-color:#07041A;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.055) 1.2px,transparent 1.7px);background-size:22px 22px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
+.wrap{position:relative}
+a,.link{color:#F2C75C}
+.hero h1,h2,.kick,.tab,.btn,.colhead .big,.streak .n,.pcard .v{font-family:var(--disp)}
+.hero h1{color:#fff;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+.hero h1 span{color:#ED2939}
+h2{text-transform:uppercase;letter-spacing:.3px;font-weight:800;color:#fff}
+.kick{color:#F2C75C;letter-spacing:2px}
+.idbar b{color:#fff}
+.idbar input{background:rgba(255,255,255,.06);border-color:rgba(242,199,92,.3);color:#fff}
+.tab{background:rgba(255,255,255,.06);border-color:rgba(242,199,92,.25);color:#EDE6FF;text-transform:uppercase;letter-spacing:.5px;font-size:15px}
+.tab:hover{border-color:#F2C75C}
+.tab[aria-selected=true],.tab.gold[aria-selected=true]{background:linear-gradient(180deg,var(--g1),var(--g2));border-color:#F2C75C;color:#1A0E33}
+.tab.gold{background:rgba(242,199,92,.12);border-color:rgba(242,199,92,.55);color:#F6D27A}
+.card{background:linear-gradient(180deg,rgba(42,20,80,.62),rgba(10,6,32,.7));border:1px solid rgba(242,199,92,.22);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.btn{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1A0E33;text-transform:uppercase;letter-spacing:.6px;font-size:16px}
+.btn.red{background:#ED2939;color:#fff}
+.btn.ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(242,199,92,.35)}
+.btn.goldb{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1A0E33}
+.pill{background:rgba(255,255,255,.08);color:var(--ink)}
+.score{color:#F2C75C}
+.streak .n{color:#F2C75C;font-weight:800}
+.board li.me{background:rgba(242,199,92,.12)}
+.board .r{color:#F2C75C}
+.board li:nth-child(-n+3) .r{color:#ED2939}
+.opt,.pcard,.role,.icard,.pbtn,.avslot,.set{background:rgba(255,255,255,.05);color:var(--ink);border-color:rgba(242,199,92,.2)}
+.opt:hover:not(:disabled),.pcard:hover:not(:disabled){border-color:#F2C75C}
+.set[aria-pressed=true]{background:linear-gradient(180deg,var(--g1),var(--g2));color:#1A0E33;border-color:#F2C75C}
+.tbl th{background:rgba(255,255,255,.06)}
+.five-bar{background:#0D0727}
+.modal{background:rgba(5,2,18,.78)}
+.modal .box{background:linear-gradient(180deg,#22104A,#0E0828);color:var(--ink);border:1px solid rgba(242,199,92,.3)}
+.modal img{background:#0D0727}
+.colhead{background:radial-gradient(120% 140% at 20% 0%,#3A1C78 0%,#1A0C3E 55%,#07041A 100%);border:1px solid rgba(242,199,92,.3)}
+.newcard{background:#140A33;border:1px solid rgba(242,199,92,.35)}
+.duel .vs{background:#ED2939;font-family:var(--disp);font-size:18px}
+/* Plus ou moins : les cartes des joueurs (note cachée jusqu'à la réponse) */
+.pcard{padding:12px 10px 14px;gap:6px}
+.pcard .pmc{width:min(100%,230px)}
+.pcard .pmc canvas{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.pcard .v{font-size:38px;font-weight:800}
+/* la grille : cartes dans les cases trouvées */
+.ghd{color:var(--ink)}
+.gcell{background:rgba(255,255,255,.04);border-color:rgba(242,199,92,.35);color:#F6D27A;font-family:var(--disp);text-transform:uppercase;letter-spacing:.5px}
+.gcell:hover:not(:disabled){border-color:#F2C75C;color:#fff}
+.gcell.sel{background:rgba(237,41,57,.16);border-color:#ED2939}
+.gcell.ok{background:rgba(61,220,132,.08);border-color:#3DDC84;padding:4px;gap:2px}
+.gcell.ok .gc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.gcell.ok .gc canvas{height:100%;width:auto;max-width:100%;display:block}
+.gcell .gid{position:absolute;top:6px;left:8px;font:800 12px var(--disp);color:rgba(242,199,92,.6)}
+.gcell{position:relative}
+.gchal{margin-top:14px;padding:14px;border-radius:14px;border:1px dashed rgba(242,199,92,.45);background:rgba(242,199,92,.06);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.gchal p{margin:0;font-size:14px;color:var(--ink);flex:1 1 260px}
 </style>
 </head>
 <body>
@@ -346,7 +404,8 @@ async function makeCard(sp){
   await Promise.all(["900 80px","800 40px","700 30px","600 30px"].map(f=>document.fonts.load(f+' "Libre Franklin"').catch(()=>{})));
   const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   const F=(w,s)=>`${w} ${s}px "Libre Franklin", Arial, sans-serif`;
-  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0A2CA8");g.addColorStop(.55,"#00186E");g.addColorStop(1,"#000A2E");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#2A1450");g.addColorStop(.5,"#140A33");g.addColorStop(1,"#07041A");x.fillStyle=g;x.fillRect(0,0,W,H);
+  {const g2=x.createRadialGradient(W/2,-60,10,W/2,-60,900);g2.addColorStop(0,"rgba(140,90,240,.40)");g2.addColorStop(1,"rgba(140,90,240,0)");x.fillStyle=g2;x.fillRect(0,0,W,H)}
   x.strokeStyle="rgba(255,255,255,.06)";x.lineWidth=70;x.beginPath();x.arc(W-60,170,300,0,7);x.stroke();
   x.lineWidth=2;x.strokeStyle="rgba(200,162,74,.35)";x.beginPath();x.arc(W-60,170,370,0,7);x.stroke();
   const lg=await loadImg("../logo_white.png");if(lg){const h=86;x.drawImage(lg,64,60,lg.width*h/lg.height,h)}
@@ -365,8 +424,8 @@ async function makeCard(sp){
     top=yy+10;
   }
   if(sp.players&&sp.players.length&&!sp.list){
-    const ps=sp.players.slice(0,5),r=sp.players.length===1?190:86,gap=26,tw=ps.length*(2*r)+(ps.length-1)*gap;let cx=(W-tw)/2+r;const cy=Math.min(bottom-r-(sp.captions?70:20),Math.max(top+r+20,(top+bottom)/2-20));
-    for(const p of ps){await avatarC(x,p,cx,cy,r);if(sp.captions){x.textAlign="center";x.fillStyle="#fff";x.font=F(800,ps.length===1?54:26);const nm=ps.length===1?NAME[p]:NAME[p].split(" ").slice(-1)[0];x.fillText(nm,cx,cy+r+(ps.length===1?78:42),2*r+20);if(sp.captions[p]){x.font=F(700,ps.length===1?32:24);x.fillStyle="rgba(255,255,255,.75)";x.fillText(sp.captions[p],cx,cy+r+(ps.length===1?124:74),2*r+20)}x.textAlign="left"}cx+=2*r+gap}
+    const ps=sp.players.slice(0,5),n=ps.length,gap=22,cw=Math.min(n===1?400:300,(W-128-(n-1)*gap)/n,(bottom-top-20)/1.4),tw=n*cw+(n-1)*gap;let X=(W-tw)/2;const Y=Math.max(top+10,(top+bottom)/2-cw*.7);
+    for(const p of ps){await drawCard(x,p,X,Y,cw,{shadow:true});X+=cw+gap}
   }
   if(sp.list){ // lignes joueur + valeur
     const L=sp.list,h=Math.min(L.length>6?112:150,(bottom-top)/L.length);let yy=top;
@@ -379,10 +438,10 @@ async function makeCard(sp){
       yy+=h}
   }
   // pied : appel à jouer
-  x.fillStyle="#fff";x.fillRect(0,1190,W,160);x.fillStyle="#ED2839";x.fillRect(0,1190,W,8);
-  x.fillStyle="#151E22";x.font=F(800,30);x.fillText(sp.cta||"Et toi, tu fais mieux ?",64,1262);
-  x.fillStyle="#002496";x.font=F(900,44);x.fillText("euroleague-france.com/jeux",64,1318);
-  if(PSEUDO){x.textAlign="right";x.fillStyle="#5B666B";x.font=F(700,26);x.fillText("par "+PSEUDO,W-64,1262,360);x.textAlign="left"}
+  x.fillStyle="#0B0722";x.fillRect(0,1190,W,160);x.fillStyle="#F2C75C";x.fillRect(0,1190,W,4);
+  x.fillStyle="#fff";x.font=F(800,30);x.fillText(sp.cta||"Et toi, tu fais mieux ?",64,1262);
+  x.fillStyle="#F2C75C";x.font=F(900,44);x.fillText("euroleague-france.com/jeux",64,1318);
+  if(PSEUDO){x.textAlign="right";x.fillStyle="#A99CC9";x.font=F(700,26);x.fillText("par "+PSEUDO,W-64,1262,360);x.textAlign="left"}
   return await new Promise(res=>cv.toBlob(res,"image/png"));
 }
 async function shareScore(sp,text,file){
@@ -398,7 +457,7 @@ async function shareScore(sp,text,file){
   const s=$("#ms");if(s)s.onclick=async()=>{try{await navigator.share({files:[f],text:full})}catch(e){}};
   $("#md").onclick=()=>toast("Image téléchargée");
 }
-const closeModal=()=>{$("#modal").hidden=true;$("#mimg").style.display="";const h=$("#mcard");if(h)h.innerHTML="";$("#modal .box").classList.remove("wide")};
+const closeModal=()=>{$("#modal").hidden=true;$("#mimg").style.display="";$("#mimg").style.aspectRatio="";{const b=$("#modal .box");if(b)b.classList.remove("wide")}const h=$("#mcard");if(h)h.innerHTML="";$("#modal .box").classList.remove("wide")};
 $("#mx").onclick=closeModal;$("#modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 const shareBtn=(id,label)=>`<button class="btn red" id="${id}" type="button">${ICON_SHARE}${label||"Partager mon score"}</button>`;
@@ -412,7 +471,7 @@ const PMCFG={g:"pm",what:"Meilleure série de la saison",unit:s=>plural(s,"bonne
 function pm(){
   if(!PM)newPM();const rec=LS.get("jx-pm",{best:0});
   const win=ST[PM.a].note>ST[PM.b].note?PM.a:PM.b,lose=win===PM.a?PM.b:PM.a;const shown=PM.pick!=null,good=PM.pick===win;
-  const card=p=>{const s=ST[p];const cls=shown?(p===win?"ok":p===PM.pick?"ko":""):"";return `<button type="button" class="pcard ${cls}" data-p="${p}" ${shown?"disabled":""}>${av(p)}<b style="font-size:17px">${esc(NAME[p])}</b><span class="row muted" style="gap:6px;font-size:13px;justify-content:center">${logo(s.club)}${esc(CLUB[s.club]||s.club)}</span><span class="v" style="color:${shown?noteCol(s.note):"#C7CDD8"}">${shown?fr(s.note):"?"}</span><span class="muted" style="font-size:12px">${s.n} matchs</span></button>`};
+  const card=p=>{const s=ST[p];const cls=shown?(p===win?"ok":p===PM.pick?"ko":""):"";return `<button type="button" class="pcard ${cls}" data-p="${p}" ${shown?"disabled":""} aria-label="${esc(NAME[p])}"><span class="pmc" data-pmc="${p}"></span><span class="v" style="color:${shown?noteCol(s.note):"#A99CC9"}">${shown?fr(s.note):"?"}</span></button>`};
   $("#app").innerHTML=`<div class="lay"><div class="card">
     <div class="row between"><span class="kick">Plus ou moins</span><span class="score">Record perso : ${rec.best}</span></div>
     <h2>Qui a la meilleure moyenne de notes ?</h2><p class="lead">Clique sur le joueur le mieux noté de la saison. Une erreur et ta série repart de zéro.</p>
@@ -423,6 +482,7 @@ function pm(){
     <p class="muted" style="font-size:13px;margin:14px 0 0">Notes EuroLeague France ${esc(D.season)}, joueurs avec 5 matchs ou plus.</p>
   </div>${boardHTML()}</div>`;
   loadBoard(PMCFG);
+  $$("[data-pmc]").forEach(h=>{const p=h.dataset.pmc,w=Math.min(230,h.clientWidth||200);h.appendChild(shown?cardCanvas(p,w):mysteryCanvas(p,w))});
   $$(".pcard[data-p]").forEach(b=>b.onclick=()=>{PM.pick=b.dataset.p;
     if(PM.pick===win){award([win],"pm");PMS.streak++;PMS.run.push([win,lose]);if(PMS.streak>rec.best){rec.best=PMS.streak;LS.set("jx-pm",rec)}clearTimeout(pm.t);const run=PMS.run.slice();pm.t=setTimeout(()=>submit({g:"pm",run},PMCFG),600)}
     else{PM.end=PMS.streak;PM.endRun=PMS.run.map(x=>x[0]);PMS.streak=0;PMS.run=[]}
@@ -722,6 +782,9 @@ async function drawBack(x,X,Y,W){
   x.restore();
   const lg=await loadImg("../logo_white.png");if(lg){const lw=560*k,lh=lw*lg.height/lg.width;x.drawImage(lg,ox+454*k-lw/2,oy+560*k-lh/2,lw,lh)}
 }
+function mysteryCanvas(p,w){const c=document.createElement("canvas");const r=Math.min(2,(window.devicePixelRatio||1))*w;c.width=Math.round(r);c.height=Math.round(r*1.4);c.style.width=w+"px";
+  const s=ST[p],sp=Object.assign(ELFCard.season(D,p,{stats:s,tier:"argent"}),{bigText:"?",label:"MOYENNE ?",tier:"argent",mvp:false,stats:[["MATCHS",String(s.n)]]});
+  ELFCard.draw(document.createElement("canvas"),sp,{scale:Math.min(1,c.width*1.15/908)}).then(cc=>{const x=c.getContext("2d"),H=c.width*1.4,kk=Math.min(c.width/cc.width,H/cc.height),ww=cc.width*kk,hh=cc.height*kk;x.drawImage(cc,(c.width-ww)/2,(H-hh)/2,ww,hh)});return c}
 function cardCanvas(p,w,o={}){const c=document.createElement("canvas");const r=Math.min(2,(window.devicePixelRatio||1))*w;c.width=Math.round(r);c.height=Math.round(r*1.4);c.style.width=w+"px";drawCard(c.getContext("2d"),p,0,0,c.width,o);return c}
 
 /* ---------- ma collection (stockée sur le serveur, copie locale) ---------- */
@@ -765,18 +828,62 @@ async function shareCard(p){
   },`🃏 Nouvelle carte dans ma collection EuroLeague France : ${NAME[p]} (${TC[TIER[p]].lab.toLowerCase()}). ${OWN.size}/${ALL.length} cartes. Et toi ?`,"carte-"+(NAME[p]||p).toLowerCase().replace(/[^a-z]+/g,"-"),"Complète ta collection !");
 }
 // image de partage « sur mesure » (fond + pied communs à toutes les images)
+
+/* ---------- défi réseaux : la grille vide du jour, à compléter en commentaire ---------- */
+const GFMT={post:{W:1080,H:1350,lab:"Publication Insta"},story:{W:1080,H:1920,lab:"Story Insta"},x:{W:1600,H:900,lab:"X"}};
+async function drawGridChallenge(G,date,F){await fontsOK();try{await document.fonts.load('800 40px "Saira Condensed"')}catch(e){}
+  const W=F.W,H=F.H,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d"),DS='"Saira Condensed","Arial Narrow",Arial,sans-serif';
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1B0E3F");g.addColorStop(.35,"#0D0727");g.addColorStop(1,"#07041A");x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W/2,-H*.04,10,W/2,-H*.04,Math.max(W,H)*.6);g.addColorStop(0,"rgba(140,90,240,.40)");g.addColorStop(1,"rgba(140,90,240,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle="#fff";for(let yy=11;yy<H*.75;yy+=22){x.globalAlpha=.06*(1-yy/(H*.75));for(let xx=11;xx<W;xx+=22){x.beginPath();x.arc(xx,yy,1.5,0,7);x.fill()}}x.globalAlpha=1;
+  const isX=F===GFMT.x,isS=F===GFMT.story,lg=await loadImg("../logo_white.png");
+  const top=isS?80:isX?36:50;if(lg){const lh=isS?84:isX?58:70,lw=lg.width*lh/lg.height;x.drawImage(lg,isX?60:W/2-lw/2,top,lw,lh)}
+  const d=new Date(date+"T12:00:00"),dl=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
+  x.textAlign=isX?"left":"center";const tx=isX?60:W/2;
+  x.fillStyle="#F2C75C";x.font=`800 ${isS?92:isX?64:78}px ${DS}`;x.fillText("LA GRILLE DU JOUR",tx,top+(isS?200:isX?150:168));
+  x.fillStyle="#A99CC9";x.font=`700 ${isS?32:isX?24:28}px ${DS}`;try{x.letterSpacing="3px"}catch(e){}x.fillText(dl,tx,top+(isS?250:isX?186:210));try{x.letterSpacing="0px"}catch(e){}
+  // grille
+  const crit=G.crit.map(k=>L.critOf(k).lab);
+  const area=isX?{x:620,y:70,w:W-680,h:H-140}:isS?{x:60,y:430,w:W-120,h:1000}:{x:50,y:300,w:W-100,h:830};
+  const hw=Math.min(area.w*.26,isX?190:230),S=Math.min((area.w-hw-3*14)/3,(area.h-120-3*14)/3),gap=14,gw=hw+3*(S+gap),x0=area.x+(area.w-gw)/2,y0=area.y+(area.h-(120+3*(S+gap)))/2+120;
+  x.textAlign="center";
+  for(let ci=0;ci<3;ci++){const cx=x0+hw+gap+ci*(S+gap)+S/2;x.fillStyle="#fff";x.font=`800 ${Math.round(S*.14)}px ${DS}`;
+    const words=crit[ci].toUpperCase().split(" "),lines=[];let cur="";for(const w2 of words){const t=cur?cur+" "+w2:w2;if(x.measureText(t).width>S-10&&cur){lines.push(cur);cur=w2}else cur=t}lines.push(cur);
+    lines.slice(-3).forEach((l,i,a)=>x.fillText(l,cx,y0-14-(a.length-1-i)*S*.16))}
+  for(let ri=0;ri<3;ri++){const cy=y0+ri*(S+gap)+S/2,lgo=await loadImg(`../logos/${G.clubs[ri]}.webp`);
+    x.save();x.beginPath();x.arc(x0+hw/2,cy-S*.12,S*.27,0,7);x.fillStyle="#fff";x.fill();x.restore();if(lgo){const s2=S*.4;x.drawImage(lgo,x0+hw/2-s2/2,cy-S*.12-s2/2,s2,s2)}
+    x.fillStyle="#fff";x.font=`700 ${Math.round(S*.12)}px ${DS}`;x.fillText((CLUB[G.clubs[ri]]||G.clubs[ri]).toUpperCase(),x0+hw/2,cy+S*.34,hw-6);
+    for(let ci=0;ci<3;ci++){const X=x0+hw+gap+ci*(S+gap),Y=y0+ri*(S+gap);rrect(x,X,Y,S,S,S*.12);x.fillStyle="rgba(255,255,255,.05)";x.fill();x.setLineDash([10,8]);x.lineWidth=3;x.strokeStyle="rgba(242,199,92,.55)";x.stroke();x.setLineDash([]);
+      x.fillStyle="#F2C75C";x.font=`800 ${Math.round(S*.3)}px ${DS}`;x.fillText("ABC"[ri]+(ci+1),X+S/2,Y+S/2+S*.1)}}
+  // consigne
+  const cy2=isX?H-150:isS?1560:1190;x.textAlign=isX?"left":"center";
+  x.fillStyle="#fff";x.font=`800 ${isS?46:isX?34:40}px ${DS}`;x.fillText("UN JOUEUR DIFFÉRENT PAR CASE",tx,isX?top+262:cy2);
+  x.fillStyle="#EDE6FF";x.font=`600 ${isS?34:isX?26:30}px "Libre Franklin",Arial,sans-serif`;
+  const l1="Réponds en commentaire : « A1 : Lessort »",l2="ou joue sur euroleague-france.com/jeux";
+  if(isX){x.fillText(l1,tx,top+310,520);x.fillText(l2,tx,top+350,520)}else{x.fillText(l1,tx,cy2+(isS?62:52));x.fillText(l2,tx,cy2+(isS?112:94))}
+  g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,"#002395");g.addColorStop(.5,"#002395");g.addColorStop(.5,"#ED2939");g.addColorStop(1,"#ED2939");x.fillStyle=g;x.fillRect(0,H-8,W,8);
+  x.textAlign="left";return cv}
+async function shareGridChallenge(G,date){const m=$("#modal"),img=$("#mimg");m.hidden=false;$("#mt").textContent="Défie tes abonnés";const h=$("#mcard");if(h)h.innerHTML="";m.querySelector(".box").classList.add("wide");
+  let f=LS.get("jx-gfmt","post");if(!GFMT[f])f="post";
+  const draw=async()=>{img.style.display="";img.removeAttribute("src");img.style.aspectRatio=GFMT[f].W+"/"+GFMT[f].H;
+    $("#mbtns").innerHTML=`<div class="row" style="flex-basis:100%;gap:8px">${Object.entries(GFMT).map(([k,v])=>`<button type="button" class="set" data-gf="${k}" aria-pressed="${k===f}">${v.lab}</button>`).join("")}</div><p class="muted" style="margin:0">Création de l’image…</p>`;
+    $$("[data-gf]").forEach(b=>b.onclick=()=>{f=b.dataset.gf;LS.set("jx-gfmt",f);draw()});
+    const cv=await drawGridChallenge(G,date,GFMT[f]),blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    const fmts=$("#mbtns .row").outerHTML;await shareBlob(blob,"🏀 La grille EuroLeague France du jour : un joueur différent par case ! Réponds en commentaire (ex. « A1 : Lessort ») ou joue ici 👇","grille-du-jour-"+f);
+    $("#mbtns").insertAdjacentHTML("afterbegin",fmts);$$("[data-gf]").forEach(b=>b.onclick=()=>{f=b.dataset.gf;LS.set("jx-gfmt",f);draw()})};
+  draw()}
 async function shareCustom(draw,text,file,cta){
   const m=$("#modal"),img=$("#mimg");m.hidden=false;$("#mt").textContent="Partage ton score";img.style.display="";const h=$("#mcard");if(h)h.innerHTML="";img.removeAttribute("src");$("#mbtns").innerHTML='<p class="muted" style="margin:0">Création de ton image…</p>';
   await fontsOK();
   const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
-  const g=x.createRadialGradient(540,520,60,540,560,900);g.addColorStop(0,"#163A9E");g.addColorStop(.5,"#061A5E");g.addColorStop(1,"#010824");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(540,520,60,540,560,900);g.addColorStop(0,"#3A1C78");g.addColorStop(.5,"#140A33");g.addColorStop(1,"#07041A");x.fillStyle=g;x.fillRect(0,0,W,H);
   x.save();x.globalAlpha=.07;x.fillStyle="#fff";for(let i=0;i<14;i++){x.beginPath();x.moveTo(540,560);const a=i/14*Math.PI*2;x.lineTo(540+1400*Math.cos(a),560+1400*Math.sin(a));x.lineTo(540+1400*Math.cos(a+.1),560+1400*Math.sin(a+.1));x.closePath();x.fill()}x.restore();
   const lg=await loadImg("../logo_white.png");if(lg){const h=64;x.drawImage(lg,48,40,lg.width*h/lg.height,h)}
   await draw(x);
-  x.fillStyle="#fff";x.fillRect(0,1200,W,150);x.fillStyle="#ED2839";x.fillRect(0,1200,W,8);
-  x.fillStyle="#151E22";x.font=FF(800,30);x.fillText(cta||"Et toi, tu fais mieux ?",64,1268);
-  x.fillStyle="#002496";x.font=FF(900,44);x.fillText("euroleague-france.com/jeux",64,1322);
-  if(PSEUDO){x.textAlign="right";x.fillStyle="#5B666B";x.font=FF(700,26);x.fillText("par "+PSEUDO,W-64,1268,360);x.textAlign="left"}
+  x.fillStyle="#0B0722";x.fillRect(0,1200,W,150);x.fillStyle="#F2C75C";x.fillRect(0,1200,W,4);
+  x.fillStyle="#fff";x.font=FF(800,30);x.fillText(cta||"Et toi, tu fais mieux ?",64,1268);
+  x.fillStyle="#F2C75C";x.font=FF(900,44);x.fillText("euroleague-france.com/jeux",64,1322);
+  if(PSEUDO){x.textAlign="right";x.fillStyle="#A99CC9";x.font=FF(700,26);x.fillText("par "+PSEUDO,W-64,1268,360);x.textAlign="left"}
   const blob=await new Promise(res=>cv.toBlob(res,"image/png"));
   await shareBlob(blob,text,file);
 }
@@ -880,14 +987,17 @@ async function grille(){
     <h2>Un joueur différent par case</h2><p class="lead">Trouve un joueur qui coche à la fois le club de la ligne et le critère de la colonne (saison ${esc(D.season)}, 2 matchs minimum). 9 essais pour 9 cases.</p>
     <div class="grid3"><div></div>${crit.map(c=>`<div class="ghd">${esc(c.lab)}</div>`).join("")}
     ${G.clubs.map((c,ri)=>`<div class="ghd row"><img src="../logos/${c}.webp" alt="">${esc(CLUB[c]||c)}</div>${[0,1,2].map(ci=>{const k=ri+"-"+ci,p=st.cells[k];
-      if(p){const pc=rare&&rare.c[k]&&rare.n?Math.round(100*(rare.c[k][p]||0)/rare.n):null;return `<div class="gcell ok">${av(p)}<span>${esc(NAME[p])}</span>${pc!=null?`<small>${pc} % des joueurs</small>`:""}</div>`}
-      return `<button type="button" class="gcell ${st.sel===k?"sel":""}" data-k="${k}" ${st.done?"disabled":""}>${st.done?"—":"Choisir"}</button>`}).join("")}`).join("")}</div>
+      const gid="ABC"[ri]+(ci+1);if(p){const pc=rare&&rare.c[k]&&rare.n?Math.round(100*(rare.c[k][p]||0)/rare.n):null;return `<div class="gcell ok" title="${esc(NAME[p])}"><span class="gc" data-gc="${p}"></span>${pc!=null?`<small>${pc} % des joueurs</small>`:""}</div>`}
+      return `<button type="button" class="gcell ${st.sel===k?"sel":""}" data-k="${k}" ${st.done?"disabled":""}><span class="gid">${gid}</span>${st.done?"—":"Choisir"}</button>`}).join("")}`).join("")}</div>
     ${st.done?`<div class="row" style="margin-top:16px">${shareBtn("gsh","Partager ma grille")}<span class="muted">Nouvelle grille demain à minuit.</span></div>`
       :`<form class="guess" id="gf" autocomplete="off" ${st.sel?"":"hidden"}><label class="sr" for="gi">Nom du joueur</label><input id="gi" list="gl" placeholder="Joueur pour la case choisie…"><datalist id="gl">${GUESSABLE.filter(p=>!Object.values(st.cells).includes(p)).map(p=>`<option value="${esc(NAME[p])}">`).join("")}</datalist><button class="btn red" type="submit">Valider</button></form>
       <p class="msg" id="gm" style="margin-top:8px">${st.sel?"":"Clique sur une case pour commencer."}</p>`}
+    <div class="gchal"><p><b>Défie tes abonnés :</b> publie la grille vide du jour. Ils répondent en commentaire, case par case (ex. « A1 : Lessort »).</p><button class="btn red" id="gchal" type="button">${ICON_SHARE}Partager la grille vide</button></div>
   </div>${boardHTML()}</div>`;
   $("#app").innerHTML=html;
+  $$("[data-gc]").forEach(h=>{const r=h.getBoundingClientRect();h.appendChild(cardCanvas(h.dataset.gc,Math.max(40,Math.min(r.width,(r.height||r.width)/1.4))))});
   loadBoard(GRCFG);
+  const gc=$("#gchal");if(gc)gc.onclick=()=>shareGridChallenge(G,J0.date);
   $$(".gcell[data-k]").forEach(b=>b.onclick=()=>{st.sel=b.dataset.k;LS.set(key,st);grille();setTimeout(()=>{const i=$("#gi");if(i)i.focus()},30)});
   const f=$("#gf");
   if(f)f.onsubmit=e=>{e.preventDefault();const p=BYNAME.get(norm($("#gi").value));const m=$("#gm");
@@ -905,7 +1015,7 @@ async function grille(){
     const S=230,gap=18,x0=540-(3*S+2*gap)/2+40,y0=300;
     for(let ri=0;ri<3;ri++){const lgo=await loadImg(`../logos/${G.clubs[ri]}.webp`);x.save();x.beginPath();x.arc(x0-70,y0+ri*(S+gap)+S/2,46,0,7);x.fillStyle="#fff";x.fill();x.restore();if(lgo)x.drawImage(lgo,x0-104,y0+ri*(S+gap)+S/2-34,68,68);
       for(let ci=0;ci<3;ci++){const X=x0+ci*(S+gap),Y=y0+ri*(S+gap),p=st.cells[ri+"-"+ci];rrect(x,X,Y,S,S,26);x.fillStyle=p?"rgba(47,181,90,.22)":"rgba(255,255,255,.08)";x.fill();x.lineWidth=3;x.strokeStyle=p?"#2FB55A":"rgba(255,255,255,.2)";x.stroke();
-        if(p){await avatarC(x,p,X+S/2,Y+S/2-14,78);x.fillStyle="#fff";x.font=FF(800,22);x.fillText(NAME[p].split(" ").slice(-1)[0],X+S/2,Y+S-18,S-20)}else{x.fillStyle="rgba(255,255,255,.35)";x.font=FF(900,80);x.fillText("✕",X+S/2,Y+S/2+28)}}}
+        if(p){const cw=(S-16)/1.4;await drawCard(x,p,X+(S-cw)/2,Y+8,cw,{shadow:true})}else{x.fillStyle="rgba(255,255,255,.35)";x.font=FF(900,80);x.fillText("✕",X+S/2,Y+S/2+28)}}}
     x.textAlign="left";
   },`🏀 La grille EuroLeague France du jour : ${nb}/9. Tu fais mieux ?`,"grille","À toi de remplir la grille !");
 }
