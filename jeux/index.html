@@ -447,16 +447,9 @@ async function makeCard(sp){
 }
 async function shareScore(sp,text,file){
   const m=$("#modal"),img=$("#mimg");m.hidden=false;$("#mt").textContent="Partage ton score";img.style.display="";{const h=$("#mcard");if(h)h.innerHTML=""}img.removeAttribute("src");$("#mbtns").innerHTML='<p class="muted" style="margin:0">Création de ton image…</p>';
-  const blob=await makeCard(sp);const url=URL.createObjectURL(blob);img.src=url;
-  const f=new File([blob],(file||"score")+"-euroleague-france.png",{type:"image/png"});
-  const canFile=navigator.canShare&&navigator.canShare({files:[f]});
-  const full=text+"\n"+SITE+"\n#EuroLeague";
-  $("#mbtns").innerHTML=`${canFile?`<button class="btn red" id="ms" type="button">${ICON_SHARE}Partager l’image</button>`:""}
-    <a class="btn ${canFile?"ghost":"red"}" id="md" href="${url}" download="${f.name}">Télécharger l’image</a>
-    <a class="btn ghost" href="https://x.com/intent/post?text=${encodeURIComponent(full)}" target="_blank" rel="noopener">Publier sur X</a>
-    <p class="muted" style="margin:0;font-size:13px;flex-basis:100%">${canFile?"Choisis Instagram, X, WhatsApp… dans la liste.":"Télécharge l’image, puis ajoute-la à ton post X ou à ta story Instagram."}</p>`;
-  const s=$("#ms");if(s)s.onclick=async()=>{try{await navigator.share({files:[f],text:full})}catch(e){}};
-  $("#md").onclick=()=>toast("Image téléchargée");
+  let blob;try{blob=await withTO(makeCard(sp),20000)}catch(e){console.error(e)}
+  if(!blob){$("#mbtns").innerHTML='<p class="muted" style="margin:0">Impossible de créer l’image. Réessaie.</p>';return}
+  await shareBlob(blob,text,file);
 }
 const closeModal=()=>{$("#modal").hidden=true;$("#mimg").style.display="";$("#mimg").style.aspectRatio="";{const b=$("#modal .box");if(b)b.classList.remove("wide")}const h=$("#mcard");if(h)h.innerHTML="";$("#modal .box").classList.remove("wide")};
 $("#mx").onclick=closeModal;$("#modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
@@ -889,17 +882,19 @@ async function shareCustom(draw,text,file,cta){
   const blob=await new Promise(res=>cv.toBlob(res,"image/png"));
   await shareBlob(blob,text,file);
 }
+const IOSJ=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 async function shareBlob(blob,text,file){
   const img=$("#mimg"),url=URL.createObjectURL(blob);img.src=url;
+  if(IOSJ){try{img.src=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(blob)})}catch(e){}img.style.webkitTouchCallout="default"}
   const f=new File([blob],(file||"score")+"-euroleague-france.png",{type:"image/png"});
   const canFile=navigator.canShare&&navigator.canShare({files:[f]});
   const full=text+"\n"+SITE+"\n#EuroLeague";
   $("#mbtns").innerHTML=`${canFile?`<button class="btn red" id="ms" type="button">${ICON_SHARE}Partager l’image</button>`:""}
-    <a class="btn ${canFile?"ghost":"red"}" id="md" href="${url}" download="${f.name}">Télécharger l’image</a>
+    ${IOSJ?"":`<a class="btn ${canFile?"ghost":"red"}" id="md" href="${url}" download="${f.name}">Télécharger l’image</a>`}
     <a class="btn ghost" href="https://x.com/intent/post?text=${encodeURIComponent(full)}" target="_blank" rel="noopener">Publier sur X</a>
-    <p class="muted" style="margin:0;font-size:13px;flex-basis:100%">${canFile?"Choisis Instagram, X, WhatsApp… dans la liste.":"Télécharge l’image, puis ajoute-la à ton post X ou à ta story Instagram."}</p>`;
-  const s=$("#ms");if(s)s.onclick=async()=>{try{await navigator.share({files:[f],text:full})}catch(e){}};
-  $("#md").onclick=()=>toast("Image téléchargée");
+    <p class="muted" style="margin:0;font-size:13px;flex-basis:100%">${IOSJ?"<b style='color:#F2C75C'>Pour l’enregistrer : appui long sur l’image › « Enregistrer dans Photos ».</b> "+(canFile?"Ou « Partager l’image » pour l’envoyer directement.":""):canFile?"Choisis Instagram, X, WhatsApp… dans la liste.":"Télécharge l’image, puis ajoute-la à ton post X ou à ta story Instagram."}</p>`;
+  const s=$("#ms");if(s)s.onclick=()=>{navigator.share({files:[f],text:full}).catch(e=>{if(!e||e.name!=="AbortError")toast("Partage refusé ici : appui long sur l’image pour l’enregistrer")})};
+  const md=$("#md");if(md)md.onclick=()=>toast("Image téléchargée");
 }
 
 /* ---------- album ---------- */

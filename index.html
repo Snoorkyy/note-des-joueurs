@@ -571,6 +571,9 @@ html.cardui .cpick button[aria-pressed="true"]{border-color:#F2C75C;background:r
 .cpick.mini button[aria-pressed="true"]{opacity:1;transform:translateY(-2px);box-shadow:none;background:none}
 .cpick.mini canvas{display:block;width:62px;height:auto;aspect-ratio:908/1220;opacity:0;transition:opacity .3s}
 .cpick.mini canvas.on{opacity:1}
+.pvimg{display:block;max-width:100%;height:auto;margin:0 auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#dlg .svfig .pvimg{width:auto;max-height:64vh}
+.pvhint{margin:8px 0 0;text-align:center;font-size:14px;font-weight:700;color:#F2C75C}
 html.cardui .lect{color:#F2C75C;border-color:rgba(242,199,92,.5)}
 html.cardui .vote-btn{background:rgba(255,255,255,.08);border:1px solid rgba(242,199,92,.3);color:#fff}
 html.cardui .vote-btn.card-btn{background:linear-gradient(180deg,#F6D27A,#C8962E);color:#1A0E33;border-color:#F2C75C}
@@ -724,7 +727,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     const cv=$("#pvc"),say=t=>$("#pvmsg").textContent=t;let seq=0,ready=false;
     const draw=async()=>{const id=++seq,F=VFMT[SVF],tmp=document.createElement("canvas");ready=false;say("Préparation du visuel…");$("#pvlab").textContent=`${F.lab} · ${F.W} × ${F.H}`;
       try{await drawSection(tmp,cfg,F)}catch(e){console.error(e);if(id===seq)say("Visuel indisponible.");return}
-      if(id!==seq)return;cv.width=tmp.width;cv.height=tmp.height;cv.getContext("2d").drawImage(tmp,0,0);ready=true;say("")};
+      if(id!==seq)return;cv.width=tmp.width;cv.height=tmp.height;cv.getContext("2d").drawImage(tmp,0,0);ready=true;say("");iosPreview(cv)};
     const fname=()=>`${cfg.file}_${SVF}.png`;
     $("#x").addEventListener("click",()=>dlg.close());
     dlg.querySelectorAll("[data-svf]").forEach(b=>b.addEventListener("click",()=>{SVF=b.dataset.svf;try{localStorage.setItem("svf",SVF)}catch(e){}dlg.querySelectorAll("[data-svf]").forEach(z=>z.setAttribute("aria-pressed",z===b));draw()}));
@@ -998,7 +1001,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
       <div class="vfig pvfig"><canvas id="pvc"></canvas></div>
       <div class="shrlinks"><button class="vbtn" id="pvdl">Télécharger PNG</button><button class="vbtn ghost" id="pvsh">Partager</button><button class="vbtn ghost" id="pvback">← Fiche</button></div>
       <p class="label" id="pvmsg" role="status" style="min-height:1.2em;text-transform:none;letter-spacing:0"></p></div>`;
-    const cv=$("#pvc");const draw=async()=>{const f=PF[fmt];cv.width=f.W;cv.height=f.H;$("#pvlab").textContent=f.label;await drawPlayer(cv,f,pid)};
+    const cv=$("#pvc");const draw=async()=>{const f=PF[fmt];cv.width=f.W;cv.height=f.H;$("#pvlab").textContent=f.label;await drawPlayer(cv,f,pid);iosPreview(cv)};
     $("#x").addEventListener("click",()=>dlg.close());
     dlg.querySelectorAll("[data-pvf]").forEach(b=>b.addEventListener("click",()=>{fmt=b.dataset.pvf;dlg.querySelectorAll("[data-pvf]").forEach(z=>z.setAttribute("aria-pressed",z===b));draw()}));
     $("#pvdl").addEventListener("click",()=>downloadPNG(cv,fname(),t=>$("#pvmsg").textContent=t));
@@ -1100,7 +1103,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
       <div class="vfig pvfig"><canvas id="pvc"></canvas></div>
       <div class="shrlinks"><button class="vbtn" id="pvdl">Télécharger</button><button class="vbtn ghost" id="pvsh">Partager</button>${single?`<button class="vbtn ghost" id="pvall">Toutes les cartes du match</button>`:`<button class="vbtn ghost" id="pvzip">${IOS?"Toutes les cartes du match":"Cartes séparées (ZIP)"}</button>`}</div>
       <p class="label" id="pvmsg" role="status" style="min-height:1.2em;text-transform:none;letter-spacing:0"></p></div>`;
-    const cv=$("#pvc"),say=t=>$("#pvmsg").textContent=t,draw=()=>(CF==="terrain"?drawTerrain(cv,mid,say).then(()=>say("")):drawCardFmt(cv,L[cur],CF)).catch(e=>console.error(e));
+    const cv=$("#pvc"),say=t=>$("#pvmsg").textContent=t,draw=()=>(CF==="terrain"?drawTerrain(cv,mid,say).then(()=>say("")):drawCardFmt(cv,L[cur],CF)).then(()=>iosPreview(cv)).catch(e=>console.error(e));
     const fileName=()=>CF==="terrain"?`cartes_J${m.round}_${m.home}-${m.away}_terrain.png`:cardName(L[cur],CF);
     $("#x").addEventListener("click",()=>dlg.close());
     dlg.querySelectorAll("[data-ci]").forEach(b=>b.addEventListener("click",()=>{cur=+b.dataset.ci;dlg.querySelectorAll("[data-ci]").forEach(z=>z.setAttribute("aria-pressed",z===b));say("");draw()}));
@@ -1160,7 +1163,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
       <div class="vfig pvfig"><canvas id="pvc"></canvas></div>
       <div class="shrlinks"><button class="vbtn" id="pvdl">Télécharger PNG</button><button class="vbtn ghost" id="pvsh">Partager</button><button class="vbtn ghost" id="pvback">← Infirmerie</button></div>
       <p class="label" id="pvmsg" role="status" style="min-height:1.2em;text-transform:none;letter-spacing:0">${V.n} joueurs absents ou incertains · point au ${esc(D.news.updated)}</p></div>`;
-    const cv=$("#pvc");const draw=async()=>{const f=PF[fmt];cv.width=f.W;cv.height=f.H;$("#pvlab").textContent=f.label;await drawInj(cv,f)};
+    const cv=$("#pvc");const draw=async()=>{const f=PF[fmt];cv.width=f.W;cv.height=f.H;$("#pvlab").textContent=f.label;await drawInj(cv,f);iosPreview(cv)};
     $("#x").addEventListener("click",()=>dlg.close());
     dlg.querySelectorAll("[data-pvf]").forEach(b=>b.addEventListener("click",()=>{fmt=b.dataset.pvf;dlg.querySelectorAll("[data-pvf]").forEach(z=>z.setAttribute("aria-pressed",z===b));draw()}));
     $("#pvdl").addEventListener("click",()=>downloadPNG(cv,fname(),t=>$("#pvmsg").textContent=t));
@@ -1168,6 +1171,9 @@ html.cardui .flag,html.cardui .fl{filter:none}
     $("#pvback").addEventListener("click",()=>{dlg.close();$("#injtab").click()});
     if(!dlg.open)dlg.showModal();await draw()}
   const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  function iosPreview(cv){if(!IOS||!cv||!cv.parentNode)return;let im=cv.parentNode.querySelector("img.pvimg");
+    if(!im){im=document.createElement("img");im.className="pvimg";im.alt="Visuel EuroLeague France";cv.after(im);const h=document.createElement("p");h.className="pvhint";h.textContent="Appui long sur l’image › « Enregistrer dans Photos »";im.after(h)}
+    try{im.src=cv.toDataURL("image/png");cv.style.display="none"}catch(e){}}
   function d2file(u,name){const b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new File([a],name,{type:"image/png"})}
   function imgSheet(urls){const ov=document.createElement("div");ov.className="imgsheet";ov.setAttribute("role","dialog");
     ov.innerHTML=`<div class="ish"><b>Appui long sur ${urls.length>1?"chaque image":"l'image"} › « Enregistrer dans Photos »</b><button type="button" class="x" aria-label="Fermer">×</button></div><div class="isb">${urls.map(u=>`<img src="${u}" alt="Carte EuroLeague France">`).join("")}</div>`;
@@ -1574,7 +1580,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
       <div class="vfig pvfig"><canvas id="pvc"></canvas></div>
       <div class="shrlinks"><button class="vbtn" id="pvdl">Télécharger PNG</button><button class="vbtn ghost" id="pvsh">Partager</button></div>
       <p class="label" id="pvmsg" role="status" style="min-height:1.2em;text-transform:none;letter-spacing:0"></p></div>`;
-    const cv=$("#pvc");const draw=async()=>{const f=PF[fmt];cv.width=f.W;cv.height=f.H;$("#pvlab").textContent=f.label;await drawGame(cv,f)};
+    const cv=$("#pvc");const draw=async()=>{const f=PF[fmt];cv.width=f.W;cv.height=f.H;$("#pvlab").textContent=f.label;await drawGame(cv,f);iosPreview(cv)};
     $("#x").addEventListener("click",()=>dlg.close());
     dlg.querySelectorAll("[data-pvf]").forEach(b=>b.addEventListener("click",()=>{fmt=b.dataset.pvf;dlg.querySelectorAll("[data-pvf]").forEach(z=>z.setAttribute("aria-pressed",z===b));draw()}));
     $("#pvdl").addEventListener("click",()=>downloadPNG(cv,fname(),t=>$("#pvmsg").textContent=t));
