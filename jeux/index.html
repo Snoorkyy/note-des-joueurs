@@ -707,6 +707,21 @@ async function drawCard(x,p,X,Y,W,o={}){
   x.save();if(o.shadow){x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=60*W/600;x.shadowOffsetY=26*W/600}
   x.drawImage(c,X+(W-w)/2,Y+(H-h)/2,w,h);x.restore();
 }
+/* dos de carte du pack : même écusson que la carte unique (908 × 1220), violet et or, logo au centre */
+async function drawBack(x,X,Y,W){
+  const H=W*1.4,k=Math.min(W/908,H/1220),ox=X+(W-908*k)/2,oy=Y+(H-1220*k)/2;
+  const sh=(a,b,c2,d,c,t)=>{x.beginPath();x.moveTo(a+c,b);x.lineTo(c2-c,b);x.lineTo(c2,b+c);x.lineTo(c2,d-t);x.lineTo((a+c2)/2,d);x.lineTo(a,d-t);x.lineTo(a,b+c);x.closePath()};
+  x.save();x.translate(ox,oy);x.scale(k,k);
+  sh(0,0,908,1220,80,128);let g=x.createLinearGradient(0,0,908,1220);["#FFF6CF","#E9C46A","#A8781F","#FFE9A6","#C8962E"].forEach((c,i)=>g.addColorStop(i/4,c));x.fillStyle=g;x.fill();
+  sh(14,14,894,1200,74,120);g=x.createLinearGradient(0,0,0,1220);g.addColorStop(0,"#2A1450");g.addColorStop(.55,"#140A33");g.addColorStop(1,"#07041A");x.fillStyle=g;x.fill();
+  x.save();sh(14,14,894,1200,74,120);x.clip();
+  g=x.createRadialGradient(454,560,20,454,560,620);g.addColorStop(0,"rgba(245,208,111,.28)");g.addColorStop(1,"rgba(245,208,111,0)");x.fillStyle=g;x.fillRect(0,0,908,1220);
+  x.translate(454,560);for(let j=0;j<14;j++){x.rotate(Math.PI/7);x.beginPath();x.moveTo(0,0);x.lineTo(900,-60);x.lineTo(900,60);x.closePath();x.fillStyle=j%2?"rgba(255,255,255,.035)":"rgba(255,255,255,.015)";x.fill()}
+  x.restore();
+  sh(40,40,868,1166,64,106);x.lineWidth=4;x.strokeStyle="rgba(245,208,111,.55)";x.stroke();
+  x.restore();
+  const lg=await loadImg("../logo_white.png");if(lg){const lw=560*k,lh=lw*lg.height/lg.width;x.drawImage(lg,ox+454*k-lw/2,oy+560*k-lh/2,lw,lh)}
+}
 function cardCanvas(p,w,o={}){const c=document.createElement("canvas");const r=Math.min(2,(window.devicePixelRatio||1))*w;c.width=Math.round(r);c.height=Math.round(r*1.4);c.style.width=w+"px";drawCard(c.getContext("2d"),p,0,0,c.width,o);return c}
 
 /* ---------- ma collection (stockée sur le serveur, copie locale) ---------- */
