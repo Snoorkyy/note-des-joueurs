@@ -36,17 +36,18 @@
       document.head.appendChild(l);
     }
     fontsP = Promise.all(['800 40px "Saira Condensed"', '700 40px "Saira Condensed"'].map(function (f) { return document.fonts.load(f).catch(function () {}); }))
-      .then(function () { return document.fonts.ready; }).catch(function () {});
+      .then(function () { return Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1500); })]); }).catch(function () {});
+    fontsP = Promise.race([fontsP, new Promise(function (r) { setTimeout(r, 2500); })]);
     return fontsP;
   }
   /* images (mises en cache) */
   var IMG = {};
   function img(src) {
     var u = /^https?:/.test(src) ? src : BASE + src;
-    return IMG[u] || (IMG[u] = new Promise(function (ok) { var i = new Image(); i.decoding = "async"; i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = u; }));
+    return IMG[u] || (IMG[u] = new Promise(function (ok) { var i = new Image(); i.decoding = "async"; var t = setTimeout(function () { ok(null); }, 8000); i.onload = function () { clearTimeout(t); ok(i); }; i.onerror = function () { clearTimeout(t); ok(null); }; i.src = u; }));
   }
   var HD = null;
-  function hdList() { return HD || (HD = fetch(BASE + "photos-hd/index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { return new Set(a); }).catch(function () { return new Set(); })); }
+  function hdList() { return HD || (HD = Promise.race([fetch(BASE + "photos-hd/index.json", { cache: "no-cache" }), new Promise(function (r, j) { setTimeout(function () { j(new Error("délai")); }, 6000); })]).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { return new Set(a); }).catch(function () { return new Set(); })); }
 
   /* dessin */
   function shield(x, X0, Y0, X1, Y1, c, t) { x.beginPath(); x.moveTo(X0 + c, Y0); x.lineTo(X1 - c, Y0); x.lineTo(X1, Y0 + c); x.lineTo(X1, Y1 - t); x.lineTo((X0 + X1) / 2, Y1); x.lineTo(X0, Y1 - t); x.lineTo(X0, Y0 + c); x.closePath(); }

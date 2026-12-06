@@ -390,7 +390,8 @@ async function submit(body,cfg){const r=await api("scores",body);if(r&&!r.error)
 
 /* ---------- image à partager (1080 × 1350, format Instagram et X) ---------- */
 const IMG={};
-const loadImg=src=>IMG[src]||(IMG[src]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src}));
+const withTO=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(r,ms))]);
+const loadImg=src=>IMG[src]||(IMG[src]=new Promise(res=>{const i=new Image();const t=setTimeout(()=>res(null),8000);i.onload=()=>{clearTimeout(t);res(i)};i.onerror=()=>{clearTimeout(t);res(null)};i.src=src}));
 function wrapText(x,t,maxW){const w=t.split(" "),l=[];let c="";for(const s of w){const n=c?c+" "+s:s;if(x.measureText(n).width>maxW&&c){l.push(c);c=s}else c=n}if(c)l.push(c);return l}
 async function avatarC(x,p,cx,cy,r){
   x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle="#C8A24A";x.fill();
@@ -401,7 +402,7 @@ async function avatarC(x,p,cx,cy,r){
 }
 function rrect(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
 async function makeCard(sp){
-  await Promise.all(["900 80px","800 40px","700 30px","600 30px"].map(f=>document.fonts.load(f+' "Libre Franklin"').catch(()=>{})));
+  await withTO(Promise.all(["900 80px","800 40px","700 30px","600 30px"].map(f=>document.fonts.load(f+' "Libre Franklin"').catch(()=>{}))),1500);
   const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   const F=(w,s)=>`${w} ${s}px "Libre Franklin", Arial, sans-serif`;
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#2A1450");g.addColorStop(.5,"#140A33");g.addColorStop(1,"#07041A");x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -757,7 +758,7 @@ function ls(x,v){try{x.letterSpacing=v+"px"}catch(e){}}
 function fitText(x,t,w,size,weight,maxW){let s=size;x.font=FF(weight,s);while(x.measureText(t).width>maxW&&s>14){s-=2;x.font=FF(weight,s)}return s}
 function metalGrad(x,c,W,H){const g=x.createLinearGradient(0,0,W,H);c.forEach((col,i)=>g.addColorStop(i/(c.length-1),col));return g}
 function seeded(p){let h=0;for(const c of p)h=(h*31+c.charCodeAt(0))>>>0;return()=>{h=(h*1103515245+12345)>>>0;return h/4294967296}}
-async function fontsOK(){await Promise.all(["900 60px","800 30px","700 20px","600 30px"].map(f=>document.fonts.load(f+' "Libre Franklin"').catch(()=>{})))}
+async function fontsOK(){await withTO(Promise.all(["900 60px","800 30px","700 20px","600 30px"].map(f=>document.fonts.load(f+' "Libre Franklin"').catch(()=>{}))),1500)}
 async function drawCard(x,p,X,Y,W,o={}){
   /* carte unique EuroLeague France (moteur commun card/elf-card.js) */
   const H=W*1.4,c=document.createElement("canvas"),s=ST[p];
@@ -831,7 +832,7 @@ async function shareCard(p){
 
 /* ---------- défi réseaux : la grille vide du jour, à compléter en commentaire ---------- */
 const GFMT={post:{W:1080,H:1350,lab:"Publication Insta"},story:{W:1080,H:1920,lab:"Story Insta"},x:{W:1600,H:900,lab:"X"}};
-async function drawGridChallenge(G,date,F){await fontsOK();try{await document.fonts.load('800 40px "Saira Condensed"')}catch(e){}
+async function drawGridChallenge(G,date,F){await fontsOK();try{await withTO(document.fonts.load('800 40px "Saira Condensed"'),1500)}catch(e){}
   const W=F.W,H=F.H,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d"),DS='"Saira Condensed","Arial Narrow",Arial,sans-serif';
   let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1B0E3F");g.addColorStop(.35,"#0D0727");g.addColorStop(1,"#07041A");x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(W/2,-H*.04,10,W/2,-H*.04,Math.max(W,H)*.6);g.addColorStop(0,"rgba(140,90,240,.40)");g.addColorStop(1,"rgba(140,90,240,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -868,7 +869,8 @@ async function shareGridChallenge(G,date){const m=$("#modal"),img=$("#mimg");m.h
   const draw=async()=>{img.style.display="";img.removeAttribute("src");img.style.aspectRatio=GFMT[f].W+"/"+GFMT[f].H;
     $("#mbtns").innerHTML=`<div class="row" style="flex-basis:100%;gap:8px">${Object.entries(GFMT).map(([k,v])=>`<button type="button" class="set" data-gf="${k}" aria-pressed="${k===f}">${v.lab}</button>`).join("")}</div><p class="muted" style="margin:0">Création de l’image…</p>`;
     $$("[data-gf]").forEach(b=>b.onclick=()=>{f=b.dataset.gf;LS.set("jx-gfmt",f);draw()});
-    const cv=await drawGridChallenge(G,date,GFMT[f]),blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    let cv;try{cv=await drawGridChallenge(G,date,GFMT[f])}catch(e){console.error(e);$("#mbtns").insertAdjacentHTML("beforeend",`<p class="muted" style="margin:0">Impossible de créer l’image (${esc(String(e&&e.message||e))}).</p>`);return}
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
     const fmts=$("#mbtns .row").outerHTML;await shareBlob(blob,"🏀 La grille EuroLeague France du jour : un joueur différent par case ! Réponds en commentaire (ex. « A1 : Lessort ») ou joue ici 👇","grille-du-jour-"+f);
     $("#mbtns").insertAdjacentHTML("afterbegin",fmts);$$("[data-gf]").forEach(b=>b.onclick=()=>{f=b.dataset.gf;LS.set("jx-gfmt",f);draw()})};
   draw()}
@@ -879,7 +881,7 @@ async function shareCustom(draw,text,file,cta){
   const g=x.createRadialGradient(540,520,60,540,560,900);g.addColorStop(0,"#3A1C78");g.addColorStop(.5,"#140A33");g.addColorStop(1,"#07041A");x.fillStyle=g;x.fillRect(0,0,W,H);
   x.save();x.globalAlpha=.07;x.fillStyle="#fff";for(let i=0;i<14;i++){x.beginPath();x.moveTo(540,560);const a=i/14*Math.PI*2;x.lineTo(540+1400*Math.cos(a),560+1400*Math.sin(a));x.lineTo(540+1400*Math.cos(a+.1),560+1400*Math.sin(a+.1));x.closePath();x.fill()}x.restore();
   const lg=await loadImg("../logo_white.png");if(lg){const h=64;x.drawImage(lg,48,40,lg.width*h/lg.height,h)}
-  await draw(x);
+  try{await withTO(draw(x),20000)}catch(e){console.error(e);$("#mbtns").innerHTML=`<p class="muted" style="margin:0">Impossible de créer l’image (${esc(String(e&&e.message||e))}). Réessaie.</p>`;return}
   x.fillStyle="#0B0722";x.fillRect(0,1200,W,150);x.fillStyle="#F2C75C";x.fillRect(0,1200,W,4);
   x.fillStyle="#fff";x.font=FF(800,30);x.fillText(cta||"Et toi, tu fais mieux ?",64,1268);
   x.fillStyle="#F2C75C";x.font=FF(900,44);x.fillText("euroleague-france.com/jeux",64,1322);
@@ -995,7 +997,7 @@ async function grille(){
     <div class="gchal"><p><b>Défie tes abonnés :</b> publie la grille vide du jour. Ils répondent en commentaire, case par case (ex. « A1 : Lessort »).</p><button class="btn red" id="gchal" type="button">${ICON_SHARE}Partager la grille vide</button></div>
   </div>${boardHTML()}</div>`;
   $("#app").innerHTML=html;
-  $$("[data-gc]").forEach(h=>{const r=h.getBoundingClientRect();h.appendChild(cardCanvas(h.dataset.gc,Math.max(40,Math.min(r.width,(r.height||r.width)/1.4))))});
+  $$("[data-gc]").forEach(h=>{const r=h.getBoundingClientRect(),c=cardCanvas(h.dataset.gc,Math.max(40,Math.min(r.width,(r.height||r.width)/1.4)));c.style.width="";h.appendChild(c)});
   loadBoard(GRCFG);
   const gc=$("#gchal");if(gc)gc.onclick=()=>shareGridChallenge(G,J0.date);
   $$(".gcell[data-k]").forEach(b=>b.onclick=()=>{st.sel=b.dataset.k;LS.set(key,st);grille();setTimeout(()=>{const i=$("#gi");if(i)i.focus()},30)});
