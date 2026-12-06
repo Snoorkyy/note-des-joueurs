@@ -563,6 +563,14 @@ html.cardui .cpick button[aria-pressed="true"]{border-color:#F2C75C;background:r
 .pmst b{font:800 19px/1.1 var(--f-display);color:#fff}
 .pmst small{font-size:10px;font-weight:700;letter-spacing:.1em;color:#A99CC9}
 .pmst .pmn{border-color:transparent}.pmst .pmn small{color:rgba(255,255,255,.85)}
+.csha{display:flex;flex-wrap:wrap;gap:8px}
+.vis-btn{white-space:nowrap}
+#dlg .svfig canvas{width:auto;max-width:100%;max-height:64vh;margin:0 auto}
+.cpick.mini{gap:8px;padding:4px 2px 10px}
+.cpick.mini button{padding:0;border:0;background:none;border-radius:8px;box-shadow:none;opacity:.55;transition:opacity .15s,transform .15s}
+.cpick.mini button[aria-pressed="true"]{opacity:1;transform:translateY(-2px);box-shadow:none;background:none}
+.cpick.mini canvas{display:block;width:62px;height:auto;aspect-ratio:908/1220;opacity:0;transition:opacity .3s}
+.cpick.mini canvas.on{opacity:1}
 html.cardui .lect{color:#F2C75C;border-color:rgba(242,199,92,.5)}
 html.cardui .vote-btn{background:rgba(255,255,255,.08);border:1px solid rgba(242,199,92,.3);color:#fff}
 html.cardui .vote-btn.card-btn{background:linear-gradient(180deg,#F6D27A,#C8962E);color:#1A0E33;border-color:#F2C75C}
@@ -662,6 +670,69 @@ html.cardui .flag,html.cardui .fl{filter:none}
   const mCard=(n,o={})=>window.ELFCard?ecard(ELFCard.match(D,n),Object.assign({act:`data-mcard="${esc(n[1])}|${esc(n[0])}"`},o)):"";
   function podium(a){return `<div class="podium">${[1,0,2].filter(i=>a[i]).map(i=>`<div class="pod p${i+1}">${a[i]}<div class="plinth">${i+1}</div></div>`).join("")}</div>`}
 
+
+  /* ---------- Visuels réseaux des sections : capture fidèle du site (podium + cartes) ---------- */
+  const VFMT={post:{W:1080,H:1350,lab:"Publication Insta",max:10},story:{W:1080,H:1920,lab:"Story Insta",max:15},x:{W:1600,H:900,lab:"X",max:10}};
+  let SVF="post";try{SVF=localStorage.getItem("svf")||"post"}catch(e){}if(!VFMT[SVF])SVF="post";
+  const VCFG={};
+  const visBtn=k=>`<button type="button" class="vbtn ghost vis-btn" data-vis="${k}">📸 Visuel réseaux</button>`;
+  async function cardCv(sp,w){const c=document.createElement("canvas");await ELFCard.draw(c,sp,{scale:Math.max(.2,w/908)});return c}
+  function vBg(x,W,H){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1B0E3F");g.addColorStop(.32,"#0D0727");g.addColorStop(1,"#07041A");x.fillStyle=g;x.fillRect(0,0,W,H);
+    g=x.createRadialGradient(W/2,-H*.04,10,W/2,-H*.04,Math.max(W,H)*.6);g.addColorStop(0,"rgba(140,90,240,.40)");g.addColorStop(1,"rgba(140,90,240,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+    g=x.createRadialGradient(W*1.05,H*.5,10,W*1.05,H*.5,W*.75);g.addColorStop(0,"rgba(237,41,57,.13)");g.addColorStop(1,"rgba(237,41,57,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle="#fff";for(let yy=11;yy<H*.75;yy+=22){x.globalAlpha=.06*(1-yy/(H*.75));for(let xx=11;xx<W;xx+=22){x.beginPath();x.arc(xx,yy,1.5,0,7);x.fill()}}x.globalAlpha=1}
+  function vPlinth(x,X,Y,w,h,r){const c=r===1?["#FFE9A6","#E2B651","#9C6B12"]:r===2?["#FFFFFF","#C9D2E3","#7D879C"]:["#FFE1C8","#D08C55","#7A4220"];
+    const g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,c[0]);g.addColorStop(.45,c[1]);g.addColorStop(1,c[2]);
+    x.save();x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=24;x.shadowOffsetY=8;rr(x,X,Y,w,h,Math.min(14,h/3));x.fillStyle=g;x.fill();x.restore();
+    txt(x,String(r),X+w/2,Y+h/2+Math.min(h*.3,w*.12),{s:Math.min(h*.72,w*.32),w:800,c:"#1A0E33",a:"center"})}
+  function vBadge(x,cx,y,t,k){x.save();x.font=`800 ${Math.round(26*k)}px ${FD}`;const w=Math.max(44*k,x.measureText(t).width+26*k),h=34*k;
+    rr(x,cx-w/2,y-h/2,w,h,h/2);x.fillStyle="#0B0722";x.fill();x.lineWidth=2*k;x.strokeStyle="#F2C75C";x.stroke();x.restore();txt(x,t,cx,y+9*k,{s:Math.round(26*k),w:800,c:"#F2C75C",a:"center"})}
+  function fitGrid(n,w,h,gx,gy,bd){const R=1220/908;let best={cols:1,cw:0};for(let c=1;c<=n;c++){const rows=Math.ceil(n/c),cw=Math.min((w-(c-1)*gx)/c,(h-(rows-1)*gy-rows*bd)/rows/R);if(cw>best.cw)best={cols:c,cw}}return best}
+  async function vGrid(x,items,X,Y,w,h,k){if(!items.length)return;const R=1220/908,gx=22*k,gy=26*k,bd=items.some(i=>i.rank)?18*k:0,f=fitGrid(items.length,w,h,gx,gy,bd),cw=Math.min(f.cw,w*.42),ch=cw*R,rows=Math.ceil(items.length/f.cols);
+    let y=Y+(h-(rows*ch+(rows-1)*gy+rows*bd))/2+bd;
+    for(let r=0;r<rows;r++){const row=items.slice(r*f.cols,(r+1)*f.cols),rw=row.length*cw+(row.length-1)*gx;let xx=X+(w-rw)/2;
+      for(const it of row){const c=await cardCv(it.sp,cw);x.save();x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=20*k;x.shadowOffsetY=8*k;x.drawImage(c,xx,y,cw,ch);x.restore();
+        if(it.rank)vBadge(x,xx+cw/2,y-2*k,String(it.rank),Math.max(.6,cw/260));xx+=cw+gx}
+      y+=ch+gy+bd}}
+  async function vPodium(x,items,X,Y,w,h,k){const R=1220/908,gap=26*k,c1=Math.min((w-2*gap)/(1+2/1.22),(h-14*k)/(R+.3)),c2=c1/1.22,ph=[c1*.3,c1*.2,c1*.13];
+    const tot=c2+c1+c2+2*gap,x0=X+(w-tot)/2,base=Y+h,pos=[[x0+c2+gap,c1,0],[x0,c2,1],[x0+c2+gap+c1+gap,c2,2]];
+    for(const [px,cw,i] of pos){const it=items[i];if(!it)continue;const hp=ph[i],ch=cw*R,top=base-hp-14*k-ch;
+      if(i===0){const g=x.createRadialGradient(px+cw/2,top+ch*.45,10,px+cw/2,top+ch*.45,cw*.95);g.addColorStop(0,"rgba(242,199,92,.30)");g.addColorStop(1,"rgba(242,199,92,0)");x.fillStyle=g;x.fillRect(px-cw*.6,top-cw*.4,cw*2.2,ch+cw*.8)}
+      const c=await cardCv(it.sp,cw);x.save();x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=26*k;x.shadowOffsetY=10*k;x.drawImage(c,px,top,cw,ch);x.restore();
+      vPlinth(x,px,base-hp,cw,hp,i+1)}}
+  async function drawSection(out,cfg,F){await fontsReady();const W=F.W,H=F.H,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");vBg(x,W,H);
+    const k=F===VFMT.x?.8:1,top=F===VFMT.story?70:F===VFMT.x?34:46;const lg=await img("logo_white.png");
+    if(lg){const lh=(F===VFMT.story?88:F===VFMT.x?62:72),lw=lg.width*lh/lg.height;x.drawImage(lg,W/2-lw/2,top,lw,lh)}
+    const ty=top+(F===VFMT.story?190:F===VFMT.x?132:152);
+    x.fillStyle="#ED2939";x.fillRect(W/2-6,ty-(F===VFMT.story?118:F===VFMT.x?84:96),12,12);
+    txt(x,cfg.title.toUpperCase(),W/2,ty,{s:F===VFMT.story?78:F===VFMT.x?52:64,w:800,c:"#F2C75C",a:"center",ls:2,max:W-120});
+    if(cfg.sub)txt(x,cfg.sub.toUpperCase(),W/2,ty+(F===VFMT.story?52:F===VFMT.x?36:44),{s:F===VFMT.story?28:F===VFMT.x?20:24,w:700,c:"#A99CC9",a:"center",ls:3,max:W-120});
+    const foot=F===VFMT.x?52:F===VFMT.story?96:66,y0=ty+(cfg.sub?(F===VFMT.story?100:F===VFMT.x?62:80):50),y1=H-foot;
+    const items=cfg.items.slice(0,F.max),pod=cfg.podium&&items.length>=3?items.slice(0,3):[],rest=pod.length?items.slice(3):items;
+    if(F===VFMT.x&&pod.length&&rest.length){await vPodium(x,pod,30,y0,W*.5-40,y1-y0-10,k);await vGrid(x,rest,W*.5+10,y0+10,W*.5-50,y1-y0-20,k)}
+    else if(pod.length){const ph=rest.length?(y1-y0)*(F===VFMT.story?.5:.52):(y1-y0);await vPodium(x,pod,40,y0,W-80,ph-10,k);if(rest.length)await vGrid(x,rest,40,y0+ph+24,W-80,y1-y0-ph-34,k)}
+    else await vGrid(x,rest,40,y0+10,W-80,y1-y0-20,k);
+    const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,"#002395");g.addColorStop(.5,"#002395");g.addColorStop(.5,"#ED2939");g.addColorStop(1,"#ED2939");x.fillStyle=g;x.fillRect(0,H-8,W,8);
+    txt(x,"EUROLEAGUE-FRANCE.COM",W/2,H-foot/2+4,{s:F===VFMT.story?26:20,w:700,c:"rgba(255,255,255,.55)",a:"center",ls:5});
+    out.width=W;out.height=H;out.getContext("2d").drawImage(cv,0,0)}
+  function sectionVisual(cfg){if(!cfg||!cfg.items.length)return;const dlg=$("#dlg");
+    dlg.innerHTML=`<div class="dhead"><div><h3 id="dlg-title">Visuel · ${esc(cfg.title)}</h3><div class="label" id="pvlab"></div></div><button class="x" id="x" aria-label="Fermer">×</button></div>
+      <div class="dbody shr"><span class="seg sm" role="group" aria-label="Format">${Object.entries(VFMT).map(([k,v])=>`<button data-svf="${k}" aria-pressed="${k===SVF}">${v.lab}</button>`).join("")}</span>
+      <div class="vfig pvfig svfig"><canvas id="pvc" width="1080" height="1350"></canvas></div>
+      <div class="shrlinks"><button class="vbtn" id="pvdl">Télécharger</button><button class="vbtn ghost" id="pvsh">Partager</button></div>
+      <p class="label" id="pvmsg" role="status" style="min-height:1.2em;text-transform:none;letter-spacing:0"></p></div>`;
+    const cv=$("#pvc"),say=t=>$("#pvmsg").textContent=t;let seq=0,ready=false;
+    const draw=async()=>{const id=++seq,F=VFMT[SVF],tmp=document.createElement("canvas");ready=false;say("Préparation du visuel…");$("#pvlab").textContent=`${F.lab} · ${F.W} × ${F.H}`;
+      try{await drawSection(tmp,cfg,F)}catch(e){console.error(e);if(id===seq)say("Visuel indisponible.");return}
+      if(id!==seq)return;cv.width=tmp.width;cv.height=tmp.height;cv.getContext("2d").drawImage(tmp,0,0);ready=true;say("")};
+    const fname=()=>`${cfg.file}_${SVF}.png`;
+    $("#x").addEventListener("click",()=>dlg.close());
+    dlg.querySelectorAll("[data-svf]").forEach(b=>b.addEventListener("click",()=>{SVF=b.dataset.svf;try{localStorage.setItem("svf",SVF)}catch(e){}dlg.querySelectorAll("[data-svf]").forEach(z=>z.setAttribute("aria-pressed",z===b));draw()}));
+    $("#pvdl").addEventListener("click",()=>{if(!ready){say("Visuel en préparation, encore un instant…");return}downloadPNG(cv,fname(),say)});
+    $("#pvsh").addEventListener("click",e=>{if(ready)shareCanvas(cv,fname(),e.currentTarget)});
+    dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()},{once:true});
+    if(!dlg.open)dlg.showModal();draw()}
+  const slug=t=>t.normalize("NFD").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
   function home(){
     const clubs=Object.keys(D.clubs).sort((a,b)=>D.clubs[a].name.localeCompare(D.clubs[b].name));
     const minG=Math.max(1,Math.ceil(D.maxRound/2));
@@ -675,12 +746,14 @@ html.cardui .flag,html.cardui .fl{filter:none}
         <div class="search"><label class="label" for="q">Joueur</label><input id="q" type="search" placeholder="Rechercher un joueur (ex. Lessort)" autocomplete="off"></div>
         <div class="results" id="res"></div>
       </section>
-      <section class="csec" aria-labelledby="h-best"><div class="csh"><div><h2 id="h-best">Meilleures moyennes</h2><p class="label">Saison · au moins ${minG} match${minG>1?"s":""} noté${minG>1?"s":""}</p></div><a class="vbtn" href="#classement">Classement complet →</a></div>
+      <section class="csec" aria-labelledby="h-best"><div class="csh"><div><h2 id="h-best">Meilleures moyennes</h2><p class="label">Saison · au moins ${minG} match${minG>1?"s":""} noté${minG>1?"s":""}</p></div><span class="csha">${visBtn("best")}<a class="vbtn" href="#classement">Classement complet →</a></span></div>
         ${podium(board.slice(0,3).map(r=>sCard(r.p)))}
         <div class="cgrid">${board.slice(3).map((r,i)=>sCard(r.p,{rank:i+4})).join("")}</div></section>
-      <section class="csec" aria-labelledby="h-top"><div class="csh"><div><h2 id="h-top">Top de la J${lastRound}</h2><p class="label">Meilleures notes de la dernière journée</p></div><a class="vbtn" href="#journee-${lastRound}">Toute la J${lastRound} →</a></div>
+      <section class="csec" aria-labelledby="h-top"><div class="csh"><div><h2 id="h-top">Top de la J${lastRound}</h2><p class="label">Meilleures notes de la dernière journée</p></div><span class="csha">${visBtn("top")}<a class="vbtn" href="#journee-${lastRound}">Toute la J${lastRound} →</a></span></div>
         ${podium(lastTop.slice(0,3).map(n=>mCard(n)))}
         <div class="cgrid">${lastTop.slice(3).map((n,i)=>mCard(n,{rank:i+4})).join("")}</div></section>`;
+    VCFG.best=()=>({title:"Meilleures moyennes",sub:`Saison · J1 à J${D.maxRound} · ${minG} matchs et +`,file:`meilleures-moyennes_J${D.maxRound}`,podium:true,items:board.map((r,i)=>({sp:ELFCard.season(D,r.p),rank:i+1}))});
+    VCFG.top=()=>({title:`Top de la J${lastRound}`,sub:"Les meilleures notes de la journée",file:`top_J${lastRound}`,podium:true,items:lastTop.map((n,i)=>({sp:ELFCard.match(D,n),rank:i+1}))});
     mountCards($("#app"));
     const q=$("#q");
     q.addEventListener("input",()=>{const v=q.value.trim().toLowerCase();const r=$("#res");if(v.length<2){r.innerHTML="";return}
@@ -698,7 +771,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     $("#app").innerHTML=`
       <section><button class="back" id="back">← Tous les clubs</button>
         <div class="clubhead" style="--club:${k.color}">${badge(c,"lg")}<div><h2>${esc(k.name)}</h2><div class="label">${games.length} match${games.length>1?"s":""} noté${games.length>1?"s":""} · ${games.filter(m=>res(m).w).length} victoire(s)</div></div></div>
-        <div class="csec" style="margin-top:22px"><div class="csh"><h2>L'effectif · moyennes de la saison</h2></div>
+        <div class="csec" style="margin-top:22px"><div class="csh"><h2>L'effectif · moyennes de la saison</h2>${visBtn("club")}</div>
           <div class="cgrid">${rows.map((r,i)=>sCard(r.p,{rank:i+1})).join("")}</div></div>
         <div class="csec"><div class="csh"><h2>Match par match</h2></div>
           <div class="rtabs" role="group" aria-label="Choisir le match" style="margin-top:12px">${games.map(m=>{const r=res(m);return `<button data-cj="${m.round}" aria-pressed="${m.round===cj}">J${m.round} · ${r.home?"vs":"@"} ${esc(r.opp)} ${vd(r.w)}</button>`}).join("")}</div>
@@ -708,6 +781,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
       const L=D.notes.filter(n=>n[1]===m.id&&n[2]===c).sort((a,b)=>b[6]-a[6]||b[4]-a[4]);
       b.innerHTML=`<p class="label" style="margin:12px 0 0">J${m.round} · ${dateFr(m.date)} · ${r.home?"vs":"@"} ${esc(D.clubs[r.opp].name)} · ${vd(r.w)} ${r.txt}</p><div class="cgrid">${L.map(n=>mCard(n)).join("")}</div>`;mountCards(b)};
     document.querySelectorAll("[data-cj]").forEach(bt=>bt.addEventListener("click",()=>{cj=+bt.dataset.cj;document.querySelectorAll("[data-cj]").forEach(z=>z.setAttribute("aria-pressed",z===bt));drawJ()}));
+    VCFG.club=()=>({title:k.name,sub:`Moyennes de la saison · J1 à J${D.maxRound}`,file:`effectif_${slug(k.name)}`,podium:true,items:rows.map((r,i)=>({sp:ELFCard.season(D,r.p),rank:i+1}))});
     drawJ();mountCards($("#app"));
     $("#back").addEventListener("click",()=>{location.hash=""});
     window.scrollTo(0,0);
@@ -1019,12 +1093,12 @@ html.cardui .flag,html.cardui .fl{filter:none}
   let CF="carte";try{CF=localStorage.getItem("cfmt")||"carte"}catch(e){}if(!CFMT[CF])CF="carte";
   async function cardsDlg(mid,pid){
     const m=D.matches.find(z=>z.id===mid),dlg=$("#dlg"),L=D.notes.filter(n=>n[1]===mid).sort((a,b)=>b[6]-a[6]||b[4]-a[4]);
-    let cur=Math.max(0,L.findIndex(n=>n[0]===pid));
-    dlg.innerHTML=`<div class="dhead"><div><h3 id="dlg-title">Cartes joueurs · J${m.round}</h3><div class="label">${esc(D.clubs[m.home].name)} ${m.hs}-${m.as} ${esc(D.clubs[m.away].name)} · <span id="cfinfo">${CFMT[CF].info}</span></div></div><button class="x" id="x" aria-label="Fermer">×</button></div>
-      <div class="dbody shr"><div class="cpick">${L.map((n,i)=>`<button data-ci="${i}" aria-pressed="${i===cur}">${face(n[0],n[2],"xs")}<span>${esc(D.players[n[0]].name.split(",")[0])}</span><b style="background:${NHEX(n[6])}">${fr(n[6])}</b></button>`).join("")}</div>
+    let cur=Math.max(0,L.findIndex(n=>n[0]===pid));const single=pid!=null;
+    dlg.innerHTML=`<div class="dhead"><div><h3 id="dlg-title">${single?esc(D.players[L[cur][0]].name)+" · J"+m.round:"Cartes joueurs · J"+m.round}</h3><div class="label">${esc(D.clubs[m.home].name)} ${m.hs}-${m.as} ${esc(D.clubs[m.away].name)} · <span id="cfinfo">${CFMT[CF].info}</span></div></div><button class="x" id="x" aria-label="Fermer">×</button></div>
+      <div class="dbody shr">${single?"":`<div class="cpick mini">${L.map((n,i)=>{const k="c"+(++CSEQ);CSPEC.set(k,ELFCard.match(D,n));return `<button data-ci="${i}" aria-pressed="${i===cur}" aria-label="${esc(D.players[n[0]].name)} · ${fr(n[6])}"><canvas data-ck="${k}" width="908" height="1220"></canvas></button>`}).join("")}</div>`}
       <span class="seg sm" role="group" aria-label="Format">${Object.entries(CFMT).map(([k,v])=>`<button data-cf="${k}" aria-pressed="${k===CF}">${v.lab}</button>`).join("")}</span>
       <div class="vfig pvfig"><canvas id="pvc"></canvas></div>
-      <div class="shrlinks"><button class="vbtn" id="pvdl">Télécharger</button><button class="vbtn ghost" id="pvsh">Partager</button><button class="vbtn ghost" id="pvzip">${IOS?"Toutes les cartes du match":"Cartes séparées (ZIP)"}</button></div>
+      <div class="shrlinks"><button class="vbtn" id="pvdl">Télécharger</button><button class="vbtn ghost" id="pvsh">Partager</button>${single?`<button class="vbtn ghost" id="pvall">Toutes les cartes du match</button>`:`<button class="vbtn ghost" id="pvzip">${IOS?"Toutes les cartes du match":"Cartes séparées (ZIP)"}</button>`}</div>
       <p class="label" id="pvmsg" role="status" style="min-height:1.2em;text-transform:none;letter-spacing:0"></p></div>`;
     const cv=$("#pvc"),say=t=>$("#pvmsg").textContent=t,draw=()=>(CF==="terrain"?drawTerrain(cv,mid,say).then(()=>say("")):drawCardFmt(cv,L[cur],CF)).catch(e=>console.error(e));
     const fileName=()=>CF==="terrain"?`cartes_J${m.round}_${m.home}-${m.away}_terrain.png`:cardName(L[cur],CF);
@@ -1033,8 +1107,9 @@ html.cardui .flag,html.cardui .fl{filter:none}
     dlg.querySelectorAll("[data-cf]").forEach(b=>b.addEventListener("click",()=>{CF=b.dataset.cf;try{localStorage.setItem("cfmt",CF)}catch(e){}dlg.querySelectorAll("[data-cf]").forEach(z=>z.setAttribute("aria-pressed",z===b));$("#cfinfo").textContent=CFMT[CF].info;say("");draw()}));
     $("#pvdl").addEventListener("click",()=>downloadPNG(cv,fileName(),say));
     $("#pvsh").addEventListener("click",e=>shareCanvas(cv,fileName(),e.currentTarget));
-    $("#pvzip").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{const f=CF==="terrain"?"carte":CF;await zipCards(L,`cartes_J${m.round}_${m.home}-${m.away}${f==="carte"?"":"_"+f}.zip`,say,f)}finally{b.disabled=false}});
-    if(!dlg.open)dlg.showModal();await draw()}
+    $("#pvall")?.addEventListener("click",()=>cardsDlg(mid));
+    $("#pvzip")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{const f=CF==="terrain"?"carte":CF;await zipCards(L,`cartes_J${m.round}_${m.home}-${m.away}${f==="carte"?"":"_"+f}.zip`,say,f)}finally{b.disabled=false}});
+    if(!dlg.open)dlg.showModal();mountCards(dlg);await draw()}
   /* ---------- Visuel « Infirmerie » : absents et incertains, classés par match de la prochaine journée ---------- */
   function injData(){const N=D.news,K={out:0,doubt:1,dtd:2},L=(N&&N.list||[]).filter(x=>D.clubs[x.c]&&x.s in K);
     const seen=new Set(),M=[];Object.keys(D.clubs).forEach(c=>{if(seen.has(c))return;const n=nextOf(c);if(n){const h=n.home?c:n.opp,a=n.home?n.opp:c;seen.add(h);seen.add(a);M.push({r:n.round,d:n.date,h,a})}else{seen.add(c);M.push({r:99,d:"9999",h:c,a:null})}});
@@ -1208,14 +1283,15 @@ html.cardui .flag,html.cardui .fl{filter:none}
     if(j&&!rs.includes(j))j=0;
     const ids=(D.fr||[]).filter(p=>D.byPlayer[p]);
     const res=x=>{const m=x.m,home=m.home===x.club,opp=home?m.away:m.home,us=home?m.hs:m.as,th=home?m.as:m.hs;return `${home?"vs":"@"} ${esc(D.clubs[opp].name)} · ${vd(us>th)} ${us}-${th}`};
-    let cards,sub;
-    if(!j){const R=ids.map(p=>({p,a:D.byPlayer[p],avg:avgOf(p)})).sort((a,b)=>b.avg-a.avg||b.a.length-a.a.length);
+    let cards,sub,RG=[],LJ=[];
+    if(!j){const R=RG=ids.map(p=>({p,a:D.byPlayer[p],avg:avgOf(p)})).sort((a,b)=>b.avg-a.avg||b.a.length-a.a.length);
       sub="Moyenne de la saison · tous les joueurs français notés";
       cards=R.length?podium(R.slice(0,3).map(r=>sCard(r.p)))+`<div class="cgrid">${R.slice(3).map((r,i)=>sCard(r.p,{rank:i+4})).join("")}</div>`:""}
-    else{const L=[];ids.forEach(p=>D.notes.filter(n=>n[0]===p&&D.byMatch[n[1]].round===j).forEach(n=>L.push(n)));L.sort((a,b)=>b[6]-a[6]||b[4]-a[4]);
+    else{const L=[];ids.forEach(p=>D.notes.filter(n=>n[0]===p&&D.byMatch[n[1]].round===j).forEach(n=>L.push(n)));L.sort((a,b)=>b[6]-a[6]||b[4]-a[4]);LJ=L;
       sub=`Journée ${j} · ${L.length} joueur${L.length>1?"s":""} français noté${L.length>1?"s":""}`;
       cards=L.length?podium(L.slice(0,3).map(n=>mCard(n)))+`<div class="cgrid">${L.slice(3).map((n,i)=>mCard(n,{rank:i+4})).join("")}</div>`:""}
-    $("#app").innerHTML=`<section aria-labelledby="h-f"><h2 id="h-f">Les Français ${j?"· Journée "+j:"· Classement général"}</h2>
+    VCFG.fr=()=>j?({title:`Les Français · J${j}`,sub:"Notes des joueurs français",file:`francais_J${j}`,podium:true,items:LJ.map((n,i)=>({sp:ELFCard.match(D,n),rank:i+1}))}):({title:"Les Français",sub:`Moyennes de la saison · J1 à J${D.maxRound}`,file:`francais_saison_J${D.maxRound}`,podium:true,items:RG.map((r,i)=>({sp:ELFCard.season(D,r.p),rank:i+1}))});
+    $("#app").innerHTML=`<section aria-labelledby="h-f"><div class="csh"><h2 id="h-f">Les Français ${j?"· Journée "+j:"· Classement général"}</h2>${visBtn("fr")}</div>
       <div class="rtabs" role="group" aria-label="Choisir le classement"><button data-fround="0" aria-pressed="${!j}">Général</button>${rs.map(r=>`<button data-fround="${r}" aria-pressed="${r===j}">J${r}</button>`).join("")}</div>
       <p class="label" style="margin:4px 0 0">${sub}</p>${cards||'<p class="empty-state">Aucun joueur français noté sur cette journée.</p>'}</section>`;
     mountCards($("#app"));
@@ -1519,7 +1595,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
         <select id="csc" aria-label="Club"><option value="">Tous les clubs</option>${clubs.map(c=>`<option value="${c}"${CS.c===c?" selected":""}>${esc(D.clubs[c].name)}</option>`).join("")}</select>
         <input id="csq" type="search" placeholder="Rechercher un joueur" autocomplete="off" value="${esc(CS.q)}">
       </div>
-      <p class="label" id="cgn" style="margin:0 0 6px"></p>
+      <div class="csh" style="margin:0 0 6px"><p class="label" id="cgn" style="margin:0"></p>${visBtn("cg")}</div>
       <div class="cgrid" id="cgt"></div><div id="cgm" style="margin-top:18px"></div></section>`;
     const draw=()=>{
       let all=Object.keys(D.byPlayer).map(p=>({p,avg:Math.round(avgOf(p)*100)/100,n:D.byPlayer[p].length}));
@@ -1531,6 +1607,8 @@ html.cardui .flag,html.cardui .fl{filter:none}
       if(CS.o==="asc")rows=rows.slice().reverse();
       $("#cgn").textContent=`${rows.length} joueur${rows.length>1?"s":""}${rows.length!==tot?" sur "+tot:""} · rang calculé sur ${CS.m==="min"?"les joueurs à "+minG+" match"+(minG>1?"s":"")+" et +":"tous les joueurs notés"}`;
       {const sg=[CS.o,CS.m,CS.c,CS.q].join();if(CS.sig!==sg){CS.sig=sg;CS.lim=20}}const nAll=rows.length;rows=rows.slice(0,CS.lim);
+      {const R=all.filter(r=>(!CS.c||D.players[r.p].club===CS.c)&&(!q||D.players[r.p].name.toLowerCase().includes(q)));const R2=CS.o==="asc"?R.slice().reverse():R;
+        VCFG.cg=()=>({title:CS.c?"Classement · "+D.clubs[CS.c].name:"Classement général",sub:`${CS.o==="asc"?"Moins bonnes moyennes":"Meilleures moyennes"} · J1 à J${D.maxRound}${CS.m==="min"?" · "+minG+" matchs et +":""}`,file:`classement_J${D.maxRound}`,podium:CS.o!=="asc",items:R2.map(r=>({sp:ELFCard.season(D,r.p),rank:r.rk}))})}
       $("#cgt").innerHTML=rows.length?rows.map(r=>sCard(r.p,{rank:r.rk})).join(""):'<p class="empty-state">Aucun joueur trouvé.</p>';mountCards($("#cgt"));
       $("#cgm").innerHTML=more("cg",CS.lim,nAll);const mb=$("#cgm [data-more]");if(mb)mb.addEventListener("click",()=>{CS.lim+=20;draw()})};
     $("#back").addEventListener("click",()=>{location.hash=""});
@@ -2534,6 +2612,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     domVis();enApply();
     document.querySelectorAll("#tabs a").forEach(a=>{const k=a.getAttribute("href").slice(1),sec=["journee","visuels","francais","jeu","fantasy"];const on=k===""?!sec.some(x=>h.startsWith(x)):k==="journees"?(h.startsWith("journee")||h.startsWith("visuels")):h.startsWith(k);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});}
   document.addEventListener("click",e=>{
+    const vb=e.target.closest("[data-vis]");if(vb){const f=VCFG[vb.dataset.vis];if(f)sectionVisual(f());return}
     const mc=e.target.closest("[data-mcard]");if(mc){const [mi,pi]=mc.dataset.mcard.split("|");const n=D.notes.find(z=>String(z[1])===mi&&String(z[0])===pi);if(n)cardsDlg(n[1],n[0]);return}
     const fz=e.target.closest("[data-fround]");if(fz){location.hash=+fz.dataset.fround?"francais-"+fz.dataset.fround:"francais";return}
     const v=e.target.closest("[data-vround]");if(v){location.hash="visuels-"+v.dataset.vround;return}
