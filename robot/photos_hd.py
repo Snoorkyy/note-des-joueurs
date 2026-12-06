@@ -41,6 +41,7 @@ try:
         code, u = x.get("code"), (x.get("images") or {}).get("crest")
         if not code or not u or code not in d["clubs"]: continue
         f = f"logos-hd/{code}.webp"
+        if code in ("BAS",): continue  # écusson retouché à la main (fond blanc + sponsor retirés)
         if os.path.exists(f) and "--all" not in sys.argv: continue
         try:
             im = Image.open(io.BytesIO(get(u, True))).convert("RGBA"); im = im.crop(im.getchannel("A").getbbox() or (0, 0, im.width, im.height))
