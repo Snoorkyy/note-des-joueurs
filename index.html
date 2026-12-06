@@ -552,6 +552,17 @@ html.cardui dialog#dlg{background:linear-gradient(180deg,#22104A,#0E0828);color:
 html.cardui dialog#dlg::backdrop{background:rgba(5,2,18,.75)}
 html.cardui .cpick button{background:rgba(255,255,255,.06);color:var(--ink);border-color:rgba(242,199,92,.2)}
 html.cardui .cpick button[aria-pressed="true"]{border-color:#F2C75C;background:rgba(242,199,92,.14)}
+.pmlist{display:grid;gap:12px}
+.pmrow{display:grid;grid-template-columns:124px minmax(0,1fr);gap:16px;align-items:center;padding:10px 14px 10px 10px;border-radius:12px;background:linear-gradient(90deg,rgba(42,20,80,.7),rgba(14,8,40,.55));border:1px solid rgba(242,199,92,.2);color:#F1EDFF}
+@media (max-width:480px){.pmrow{grid-template-columns:100px minmax(0,1fr);gap:12px}}
+.pmj{font:700 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:#F2C75C}
+.pmopp{display:flex;align-items:center;gap:8px;font:700 19px/1.15 var(--f-display);text-transform:uppercase;letter-spacing:.03em;margin:5px 0 3px}
+.pmsc{font:800 22px var(--f-display);display:flex;align-items:center;gap:8px}
+.pmst{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pmst span{display:flex;flex-direction:column;align-items:center;min-width:54px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.32);border:1px solid rgba(242,199,92,.16)}
+.pmst b{font:800 19px/1.1 var(--f-display);color:#fff}
+.pmst small{font-size:10px;font-weight:700;letter-spacing:.1em;color:#A99CC9}
+.pmst .pmn{border-color:transparent}.pmst .pmn small{color:rgba(255,255,255,.85)}
 html.cardui .lect{color:#F2C75C;border-color:rgba(242,199,92,.5)}
 html.cardui .vote-btn{background:rgba(255,255,255,.08);border:1px solid rgba(242,199,92,.3);color:#fff}
 html.cardui .vote-btn.card-btn{background:linear-gradient(180deg,#F6D27A,#C8962E);color:#1A0E33;border-color:#F2C75C}
@@ -1213,9 +1224,10 @@ html.cardui .flag,html.cardui .fl{filter:none}
   let PTAB="el";
   function ptab(pid){const pl=D.players[pid],a=D.byPlayer[pid]||[];
     if(PTAB==="el"){const P=(D.elpts||{})[pid]||{};
-      return `<div class="scroll ptbl"><table class="grid"><thead><tr><th>J</th><th class="pl">Adversaire</th><th>Min</th><th>Pts</th><th>Éval</th><th>Note</th></tr></thead><tbody>${a.slice().reverse().map(x=>{const m=x.m,home=m.home===x.club,opp=home?m.away:m.home,us=home?m.hs:m.as,th=home?m.as:m.hs,pt=P[m.id.split("-")[1]];
-        return `<tr><td><b>J${m.round}</b><small class="fxsub">${dateFr(m.date)}</small></td><td class="pl"><span class="plbtn">${badge(opp,"sm")}<span>${home?"vs":"@"} ${esc(D.clubs[opp].name)}<small class="fxsub">${vd(us>th)} ${us}-${th}</small></span></span></td><td>${Math.round(x.min)}′</td><td>${pt!=null?pt:"–"}</td><td><b>${x.pir}</b></td><td>${chip(x.note)}</td></tr>`}).join("")}</tbody></table></div>
-        <p class="gbsub">Matchs notés (4 min et +). Moyenne : ${fr(a.reduce((t,x)=>t+x.min,0)/Math.max(1,a.length))} min · ${fr(a.reduce((t,x)=>t+(P[x.m.id.split("-")[1]]||0),0)/Math.max(1,a.length))} pts · ${fr(a.reduce((t,x)=>t+x.pir,0)/Math.max(1,a.length))} d'éval.</p>`}
+      return `<div class="pmlist">${a.slice().reverse().map(x=>{const m=x.m,home=m.home===x.club,opp=home?m.away:m.home,us=home?m.hs:m.as,th=home?m.as:m.hs,pt=P[m.id.split("-")[1]],n=D.notes.find(z=>z[0]===pid&&z[1]===m.id);
+        return `<div class="pmrow">${n?mCard(n):"<span></span>"}<div class="pmres"><div class="pmj">J${m.round} · ${dateFr(m.date)}</div><div class="pmopp">${badge(opp,"sm")}<span>${home?"vs":"@"} ${esc(D.clubs[opp].name)}</span></div><div class="pmsc">${vd(us>th)} <b>${us}-${th}</b></div>
+          <div class="pmst"><span><b>${Math.round(x.min)}′</b><small>MIN</small></span><span><b>${pt!=null?pt:"–"}</b><small>PTS</small></span><span><b>${x.pir}</b><small>ÉVAL</small></span><span class="pmn" style="background:${noteColor(x.note)}"><b>${fr(x.note)}</b><small>NOTE</small></span></div></div></div>`}).join("")}</div>
+        <p class="gbsub">Matchs notés (4 min et +). Moyenne : ${fr(a.reduce((t,x)=>t+x.min,0)/Math.max(1,a.length))} min · ${fr(a.reduce((t,x)=>t+(P[x.m.id.split("-")[1]]||0),0)/Math.max(1,a.length))} pts · ${fr(a.reduce((t,x)=>t+x.pir,0)/Math.max(1,a.length))} d'éval. Touchez une carte pour la télécharger.</p>`}
     const L=domAll(pid);
     if(!L.length)return `<p class="empty-state">Aucun match de championnat relevé pour l'instant${D.dom?" (relevé du "+esc(D.dom.updated)+")":""}.</p>`;
     return `<div class="scroll ptbl"><table class="grid"><thead><tr><th>Date</th><th class="pl">Adversaire</th><th>Min</th><th>Pts</th><th>Éval</th></tr></thead><tbody>${L.slice().reverse().map(r=>{const [d,mn,v,pts,calc,opp,lg]=r;
@@ -1230,9 +1242,10 @@ html.cardui .flag,html.cardui .fl{filter:none}
       <div style="margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px"><button class="vbtn" id="pvis">Créer le visuel PNG</button>${(D.byPlayer[pid]||[]).length?`<button class="vbtn ghost" id="pcard">🃏 Carte du dernier match</button>`:""}</div>
       <div class="ptabs"><span class="seg sm" role="tablist" aria-label="Compétition"><button role="tab" data-ptab="el" aria-selected="${PTAB==="el"}" aria-pressed="${PTAB==="el"}">EuroLeague · ${a.length}</button><button role="tab" data-ptab="dom" aria-selected="${PTAB==="dom"}" aria-pressed="${PTAB==="dom"}">Championnat · ${domAll(pid).length}</button></span></div>
       <div id="ptabc">${ptab(pid)}</div></div>`;
-    dlg.querySelectorAll("[data-ptab]").forEach(b=>b.addEventListener("click",()=>{PTAB=b.dataset.ptab;dlg.querySelectorAll("[data-ptab]").forEach(z=>{z.setAttribute("aria-pressed",z===b);z.setAttribute("aria-selected",z===b)});$("#ptabc").innerHTML=ptab(pid)}));
+    dlg.querySelectorAll("[data-ptab]").forEach(b=>b.addEventListener("click",()=>{PTAB=b.dataset.ptab;dlg.querySelectorAll("[data-ptab]").forEach(z=>{z.setAttribute("aria-pressed",z===b);z.setAttribute("aria-selected",z===b)});$("#ptabc").innerHTML=ptab(pid);mountCards($("#ptabc"))}));
     $("#x").addEventListener("click",()=>dlg.close());
     {const db=dlg.querySelector(".dbody"),sp=window.ELFCard&&ELFCard.season(D,pid,{mode:/fantasy/.test(location.hash+location.search)?"eval":"note"});if(db&&sp){const w=document.createElement("div");w.className="pcardw";const c=document.createElement("canvas");c.setAttribute("aria-label","Carte de "+pl.name);c.setAttribute("role","img");w.appendChild(c);db.prepend(w);ELFCard.draw(c,sp,{scale:Math.min(1,(Math.min(2,devicePixelRatio||1)*260)/908)})}}
+    mountCards(dlg);
     $("#pvis").addEventListener("click",()=>playerVisual(pid));
     $("#pcard")?.addEventListener("click",()=>{const a=D.byPlayer[pid];cardsDlg(a[a.length-1].m.id,pid)});
     dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()},{once:true});

@@ -18,8 +18,11 @@ for x in items:
     if u:
         code = str(x["person"]["code"]); heads["P" + code.zfill(6)] = u; heads["P" + code] = u  # codes alphabétiques anciens (Llull : PTGB)
 ok = miss = 0
+# photos remplacées à la main (ex. joueur transféré) : jamais écrasées, même avec --all
+MANUEL = set(json.load(open("photos-hd/manuel.json"))) if os.path.exists("photos-hd/manuel.json") else set()
 for p in sorted(want):
     f = f"photos-hd/{p}.webp"
+    if p in MANUEL: continue
     if os.path.exists(f) and "--all" not in sys.argv: continue
     u = heads.get(p)
     if not u: miss += 1; continue
