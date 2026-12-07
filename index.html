@@ -530,7 +530,7 @@ button.gslot:disabled{cursor:default;opacity:.6}
 .lghead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 16px}
 .lghead .label{margin:4px 0 0}
 .lgjoin{background:linear-gradient(180deg,#FF4A58,#C81E2D);color:#fff;border:0;font-weight:800}
-.lggrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;align-items:end;margin-top:6px}
+.lggrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;align-items:center;margin-top:6px}
 .lgpod{margin:20px 0 0;max-width:none}
 .lgc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:26px 10px 16px;border-radius:16px;background:linear-gradient(180deg,#2A1450,#140A33 60%,#0B0722);border:2px solid #C9D2E3;box-shadow:0 14px 26px rgba(0,0,0,.45)}
 .pod.p1 .lgc{border-color:#F2C75C;box-shadow:0 0 30px rgba(242,199,92,.35),0 14px 26px rgba(0,0,0,.5);padding-top:34px;padding-bottom:22px}
@@ -544,7 +544,7 @@ button.gslot:disabled{cursor:default;opacity:.6}
 .lgp{margin-top:6px;font:800 clamp(22px,2.6vw,30px)/1 var(--f-display);color:#F2C75C}
 .lgp em{font-style:normal;font-size:.5em;margin-left:4px;color:var(--muted)}
 .lgtop{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.lgtop li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(242,199,92,.12)}
+.lgtop li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(242,199,92,.12)}
 .lgtop li.t1{border-color:rgba(242,199,92,.6);background:rgba(242,199,92,.1)}
 .lgr{font:800 18px var(--f-display);color:#F2C75C;text-align:center}
 .lgn b{display:block;color:#fff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2141,6 +2141,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     const mo=e.target.closest("[data-more]");if(mo&&mo.dataset.more!=="cg"){const k=mo.dataset.more;FS["l"+k]+=10;({b:fxBest,t:fxTable,c:fxChk,v:fxBilan})[k]();return}
     const dp=e.target.closest("[data-fxdp]");if(dp){FS.dpos=dp.dataset.fxdp;document.querySelectorAll("[data-fxdp]").forEach(z=>z.setAttribute("aria-pressed",z===dp));fxDef();return}
     const t=e.target.closest("[data-fxt]");if(t){FS.apos=t.dataset.fxt;fxAna();return}}
+  const coachShort=k=>k&&k.nx?`${k.nx.home?"vs":"@"} ${esc(D.clubs[k.nx.opp].name)} · victoire ${Math.round(k.P.w*100)} %`:"";
   /* ---------- Notre ligue : podium + top 10 (league.json) ---------- */
   let LG=null;
   function fxLeague(){const el=$("#fxleague");if(!el)return;
@@ -2163,7 +2164,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     const opp=z=>`${z.nx.home?"vs":"@"} ${esc(D.clubs[z.nx.opp].name)}`;
     const verdict=z=>{if(!z.nx)return ["no","Pas de match"];if(z.mu>=99)return ["mid","Adversaire inconnu"];
       return z.mu<=q?["ok","Bon match"]:z.mu>X.nt-q?["ko","Match difficile"]:["mid","Match moyen"]};
-    const why=z=>z.nx&&z.mu<99?`${esc(D.clubs[z.nx.opp].name)} : ${ord(z.mu)} défense la plus généreuse face aux ${FPL[z.pos].toLowerCase()} (sur ${X.nt})`:"";
+    const why=z=>{if(!z.nx||z.mu>=99)return "";const c=esc(D.clubs[z.nx.opp].name),p=FPL[z.pos].toLowerCase();return z.mu<=q?`${c} concède beaucoup aux ${p}`:z.mu>X.nt-q?`${c} défend très bien sur les ${p}`:`${c} : défense moyenne face aux ${p}`};
     const card=o=>{const z=o.z,[vk,vt]=verdict(z),isCap=cap&&cap.z.p===z.p;
       return `<div class="myc">${window.ELFCard?ecard(ELFCard.season(D,z.p,{mode:"eval"})):face(z.p,z.club,"lg")}
         ${isCap?'<span class="mycap" title="Capitaine conseillé">C</span>':""}<button type="button" class="myx" data-myx="${o.i}" aria-label="Retirer ${esc(D.players[z.p].name)}">✕</button>
@@ -2175,7 +2176,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
       <div class="cgbar myadd"><input id="myadd" list="mypl" placeholder="Ajouter un joueur (ex. Lessort)" autocomplete="off"><datalist id="mypl">${opts}</datalist><button type="button" class="vbtn" id="myaddb">Ajouter</button>
         <select id="mykc" aria-label="Mon coach"><option value="">Mon coach…</option>${X.co.slice().sort((a,b)=>D.clubs[a.club].name.localeCompare(D.clubs[b.club].name)).map(k=>`<option value="${k.club}"${FA.kc===k.club?" selected":""}>${esc(k.name)} · ${esc(D.clubs[k.club].name)}</option>`).join("")}</select></div>
       <p class="gbsub" id="mymsg" role="status" style="min-height:1.2em"></p>
-      ${own.length||kz?`<div class="mysum"><span>Points attendus J${R} <b>${f5(teamE)}</b></span>${cap?`<span>Capitaine conseillé <b>${esc(D.players[cap.z.p].name)}</b></span>`:""}${kz?`<span>Coach <b>${esc(kz.name)}</b> <small>${coachSub(kz)}</small></span>`:""}
+      ${own.length||kz?`<div class="mysum"><span>Points attendus J${R} <b>${f5(teamE)}</b></span>${cap?`<span>Capitaine conseillé <b>${esc(D.players[cap.z.p].name)}</b></span>`:""}${kz?`<span>Coach <b>${esc(kz.name)}</b> <small>${coachShort(kz)}</small></span>`:""}
         <span class="mybtns">${own.length?'<button type="button" class="vbtn" id="myvis">📸 Visuel de mon équipe</button>':""}<button type="button" class="vbtn ghost" id="myclr">Vider</button></span></div>${grp}`
       :`<p class="empty-state">Ton équipe est vide : ajoute tes 4 arrières, 4 ailiers, 2 pivots et ton coach.</p>`}`;
     mountCards(el);
@@ -2193,19 +2194,19 @@ html.cardui .flag,html.cardui .fl{filter:none}
   function fxTips(){const X=FX,el=$("#fxtips");
     const rs=X.pl.filter(z=>z.nx).map(z=>z.nx.round);if(!rs.length){el.hidden=true;return}
     const R=Math.min(...rs),C=X.pl.filter(z=>z.nx&&z.nx.round===R&&z.n>=2&&z.rk<70);
-    const why=z=>{const t=X.teams[z.nx.opp],pc=Math.round((t[z.pos]/X.avg[z.pos]-1)*100);return `${z.nx.home?"vs":"@"} ${esc(D.clubs[z.nx.opp].name)} · déf. ${z.mu<=Math.ceil(X.nt/4)?"permissive":z.mu>X.nt-Math.ceil(X.nt/4)?"dure":"moyenne"} vs ${FPL[z.pos].toLowerCase()} (${ord(z.mu)}/${X.nt}, ${pc>0?"+":""}${pc} %)`};
-    const item=(z,extra)=>`<button class="fxti" data-fxa="${z.p}" title="${esc(bdTxt(z))}">${face(z.p,z.club,"sm")}<span class="fxtn"><b>${esc(D.players[z.p].name)}</b>${flag(z.p)}${stTag(z.p)}${z.rk>=20?rkChip(z.risk,true):""}<small><span class="fxpos fx${z.pos}">${z.pos}</span> ${fr(z.cr)} cr · ${why(z)}</small></span><span class="fxtp"><b>${f5(z.proj)}</b><small>${extra||"pts proj."}</small></span></button>`;
+    const why=z=>{const q=Math.ceil(X.nt/4);return `${z.nx.home?"vs":"@"} ${esc(D.clubs[z.nx.opp].name)} · ${z.mu<=q?"défense généreuse":z.mu>X.nt-q?"défense solide":"défense moyenne"} face aux ${FPL[z.pos].toLowerCase()}`};
+    const item=(z,extra)=>`<button class="fxti" data-fxa="${z.p}" title="${esc(bdTxt(z))}">${face(z.p,z.club,"sm")}<span class="fxtn"><b>${esc(D.players[z.p].name)}</b>${flag(z.p)}<small><span class="fxpos fx${z.pos}">${z.pos}</span> ${fr(z.cr)} cr · ${why(z)}</small></span><span class="fxtp"><b>${f5(z.proj)}</b><small>${extra||"pts proj."}</small></span></button>`;
     const cap=C.filter(z=>z.n>=3&&z.min>=20&&z.rk<40).sort((a,b)=>b.proj-a.proj).slice(0,3);
     const cheap=C.filter(z=>z.cr<5&&z.min>=10).sort((a,b)=>b.proj-a.proj).slice(0,5);
     const mid=C.filter(z=>z.cr>=5&&z.cr<12&&z.min>=15&&z.rk<50).sort((a,b)=>b.proj/b.cr-a.proj/a.cr).slice(0,5);
     const blk=(t,sub,list,ex)=>`<div class="fxtb"><h4>${t}</h4><p class="gbsub">${sub}</p>${list.length?list.map(z=>item(z,ex&&ex(z))).join(""):'<p class="gbsub">Aucun joueur ne remplit les critères.</p>'}</div>`;
-    el.innerHTML=`<h3 class="fxh">🎯 Les meilleurs choix · J${R}</h3>
-      <p class="gbsub">Projection = moyenne de points Fantasy du joueur, corrigée par ce que son adversaire concède à son poste, sa forme en championnat le week-end (20 % de l'écart ajusté au niveau de la ligue, ±4 max ; 50 % et ±10 pour un joueur à 2 matchs d'EuroLeague ou moins), les minutes libérées par les coéquipiers absents à son poste (+8 min max) et les absents adverses au même poste (+3 max). Survole les points d'un joueur pour le détail.</p>
+    el.innerHTML=`<h3 class="fxh">🎯 Conseils de la journée · J${R}</h3>
+      <p class="gbsub fxkeep">Les joueurs les mieux placés cette journée, selon leur adversaire et la façon dont il défend sur leur poste. Clique un joueur pour voir sa carte.</p>
       <div class="fxtg">
         ${blk("👑 Capitaine","Les plus gros scores attendus (20 min et +, 3 matchs et +).",cap)}
         ${blk("💰 Bonnes affaires · moins de 5 crédits","Petits prix avec du temps de jeu et un adversaire à exploiter.",cheap)}
         ${blk("⚖️ Rapport qualité-prix · 5 à 12 crédits","Meilleurs points projetés par crédit.",mid,z=>(z.proj/z.cr).toFixed(2).replace(".",",")+" pts/cr")}
-        <div class="fxtb"><h4>🧠 Coach</h4><p class="gbsub">Les plus gros scores attendus selon l'écart prévu.</p>${X.co.filter(k=>k.nx&&k.nx.round===R).sort((a,b)=>b.e-a.e).slice(0,3).map(k=>`<div class="fxti" title="${esc(coachTip(k))}">${badge(k.club,"sm")}<span class="fxtn"><b>${esc(k.name)}</b><small>${fr(k.cr)} cr · ${coachSub(k)}</small></span><span class="fxtp"><b>${f5(k.e)}</b><small>pts att.</small></span></div>`).join("")}</div>
+        <div class="fxtb"><h4>🧠 Coach</h4><p class="gbsub">Les plus gros scores attendus selon l'écart prévu.</p>${X.co.filter(k=>k.nx&&k.nx.round===R).sort((a,b)=>b.e-a.e).slice(0,3).map(k=>`<div class="fxti" title="${esc(coachTip(k))}">${badge(k.club,"sm")}<span class="fxtn"><b>${esc(k.name)}</b><small>${fr(k.cr)} cr · ${coachShort(k)}</small></span><span class="fxtp"><b>${f5(k.e)}</b><small>pts att.</small></span></div>`).join("")}</div>
       </div>
       <p class="gbsub" style="margin-top:8px">Indicateur, pas une certitude : 6 matchs par club seulement. Joueurs à risque élevé (70+) retirés des conseils, risque 40+ retirés du capitanat, « minutes menacées » = projection −15 %. Crédits au ${esc(D.fantasy.updated||"")}.</p>`}
   /* ---------- Choisis pour moi : mon équipe (10 joueurs + coach) + meilleure combinaison sous budget ---------- */
