@@ -579,6 +579,8 @@ button.gslot:disabled{cursor:default;opacity:.6}
 .fxv .fxtb{margin:0 0 22px;padding:0;border:0;background:none}
 .fxv .fxtb h4{font:800 17px var(--f-display);text-transform:uppercase;letter-spacing:.04em;color:#fff;margin:6px 0 2px}
 .myplus{padding:6px 12px;font-size:13px}
+.mycr{align-self:center;margin-top:-4px;padding:4px 14px;border-radius:999px;background:linear-gradient(180deg,#F6D27A,#C8962E);color:#1A0E33;font:700 13px var(--f-display);text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.mycr b{font-size:19px;margin-right:3px}
 .myin{font-size:12px;font-weight:700;color:#4BE3A0}
 .fxv .fxti:hover{background:rgba(242,199,92,.07)}
 @media (max-width:820px){.lggrid{grid-template-columns:1fr}}
@@ -2147,7 +2149,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
     const mo=e.target.closest("[data-more]");if(mo&&mo.dataset.more!=="cg"){const k=mo.dataset.more;FS["l"+k]+=10;({b:fxBest,t:fxTable,c:fxChk,v:fxBilan})[k]();return}
     const dp=e.target.closest("[data-fxdp]");if(dp){FS.dpos=dp.dataset.fxdp;document.querySelectorAll("[data-fxdp]").forEach(z=>z.setAttribute("aria-pressed",z===dp));fxDef();return}
     const t=e.target.closest("[data-fxt]");if(t){FS.apos=t.dataset.fxt;fxAna();return}}
-  const fxCard=z=>{const sp=window.ELFCard&&ELFCard.season(D,z.p,{mode:"fantasy",cr:z.cr,fpt:z.fpt});return sp?ecard(sp):`<button type="button" class="ec" data-player="${esc(z.p)}">${face(z.p,z.club,"lg")}</button>`};
+  const fxCard=z=>{const sp=window.ELFCard&&ELFCard.season(D,z.p,{mode:"fantasy",cr:z.cr,fpt:z.fpt});return (sp?ecard(sp):`<button type="button" class="ec" data-player="${esc(z.p)}">${face(z.p,z.club,"lg")}</button>`)+`<span class="mycr"><b>${fr(z.cr)}</b> crédits</span>`};
   const inTeam=p=>FA.ro.some(r=>r.p===p);
   const coachShort=k=>k&&k.nx?`${k.nx.home?"vs":"@"} ${esc(D.clubs[k.nx.opp].name)} · victoire ${Math.round(k.P.w*100)} %`:"";
   /* ---------- Notre ligue : podium + top 10 (league.json) ---------- */
