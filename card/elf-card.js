@@ -5,7 +5,7 @@
    API
    ELFCard.draw(canvas, spec, {scale})  -> dessine la carte d\u00e9tour\u00e9e (908 \u00d7 1220 \u00e0 l'\u00e9chelle 1)
    ELFCard.match(D, row)                -> spec d'une carte de match (row = [pid, match, club, min, \u00e9val, +/-, note])
-   ELFCard.season(D, pid, {mode})       -> spec d'une carte de saison ; mode "note" (d\u00e9faut) ou "eval"
+   ELFCard.season(D, pid, {mode})       -> spec d'une carte de saison ; mode "note" (d\u00e9faut), "eval" ou "fantasy" ({cr, fpt})
    ELFCard.locked(code)                 -> spec du dos \u00ab \u00c0 d\u00e9bloquer \u00bb (Jeux)
    ELFCard.canvas(spec, widthPx)        -> <canvas> pr\u00eat \u00e0 ins\u00e9rer, net sur \u00e9cran Retina
    ELFCard.tier(note)                   -> "legende" | "or" | "argent" | "bronze"
@@ -168,6 +168,7 @@
     var pl = D.players[pid] || {}, club = pl.club || s.club, rounds = (D.matches || []).filter(function (m) { return m.hs != null; }).map(function (m) { return m.round; });
     var foot = "SAISON " + (D.season || "") + (rounds.length ? "  \u00b7  J1 \u00c0 J" + Math.max.apply(null, rounds) : "");
     var ppg = s.ppg != null ? [["PTS", fr1(s.ppg)]] : [];
+    if (o.mode === "fantasy") return { pid: pid, name: pl.name, club: club, color: clubOf(D, club).color, big: s.ev, note: s.note, tier: o.tier, label: "\u00c9VAL MOY.", stats: [["CR\u00c9DITS", o.cr != null ? fr1(o.cr) : "\u2013"], ["PTS FANT.", o.fpt != null ? fr1(o.fpt) : "\u2013"], ["NOTE", fr1(s.note)], ["MIN", String(Math.round(s.min))]], footer: "FANTASY  \u00b7  " + foot, fr: isFR(D, pid) };
     if (o.mode === "eval") return { pid: pid, name: pl.name, club: club, color: clubOf(D, club).color, big: s.ev, note: s.note, tier: o.tier, label: "\u00c9VAL MOY.", stats: [["MATCHS", String(s.n)]].concat(ppg, [["NOTE", fr1(s.note)], ["MIN", String(Math.round(s.min))]]), footer: foot, fr: isFR(D, pid) };
     return { pid: pid, name: pl.name, club: club, color: clubOf(D, club).color, big: s.note, note: s.note, tier: o.tier, label: o.label, stats: [["MATCHS", String(s.n)]].concat(ppg, [["\u00c9VAL", fr1(s.ev)], ["MIN", String(Math.round(s.min))]]), footer: foot, fr: isFR(D, pid) };
   }
