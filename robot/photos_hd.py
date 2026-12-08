@@ -13,24 +13,30 @@ os.makedirs("photos-hd", exist_ok=True)
 j = get(f"https://api-live.euroleague.net/v2/competitions/E/seasons/{SEASON}/people?personType=J")
 items = j.get("data", j) if isinstance(j, dict) else j
 heads = {}
+# un joueur transféré a une ligne par club dans la saison : on garde la photo du club actuel (ligne active, la plus récente)
+items = sorted(items, key=lambda x: (bool(x.get("active")), str(x.get("startDate") or "")))
 for x in items:
     u = (x.get("images") or {}).get("headshot")
     if u:
         code = str(x["person"]["code"]); heads["P" + code.zfill(6)] = u; heads["P" + code] = u  # codes alphabétiques anciens (Llull : PTGB)
+# source de chaque détourage : si l'EuroLeague publie une nouvelle photo (transfert), on la retélécharge
+SRCF = "photos-hd/sources.json"
+SRC = json.load(open(SRCF)) if os.path.exists(SRCF) else {}
+base = lambda u: u.split("?")[0]
 ok = miss = 0
 # photos remplacées à la main (ex. joueur transféré) : jamais écrasées, même avec --all
 MANUEL = set(json.load(open("photos-hd/manuel.json"))) if os.path.exists("photos-hd/manuel.json") else set()
 for p in sorted(want):
     f = f"photos-hd/{p}.webp"
     if p in MANUEL: continue
-    if os.path.exists(f) and "--all" not in sys.argv: continue
     u = heads.get(p)
+    if os.path.exists(f) and "--all" not in sys.argv and (not u or SRC.get(p) == base(u)): continue
     if not u: miss += 1; continue
     try:
         im = Image.open(io.BytesIO(get(u, True))).convert("RGBA")
         if im.getchannel("A").getextrema()[0] == 255: miss += 1; continue  # pas de détourage
         im = im.resize((450, int(450 * im.height / im.width)), Image.LANCZOS)
-        im.save(f, "WEBP", quality=82, method=6); ok += 1
+        im.save(f, "WEBP", quality=82, method=6); ok += 1; SRC[p] = base(u)
     except Exception as e:
         print(p, "erreur", e); miss += 1
 # écussons des clubs en HD (logos-hd/<code>.webp, 256 px, fond transparent)
@@ -50,6 +56,7 @@ try:
         except Exception as e: print("écusson", code, "erreur", e)
 except Exception as e:
     print("écussons indisponibles :", e)
+json.dump(SRC, open(SRCF, "w"), separators=(",", ":"), sort_keys=True)
 have = sorted(x[:-5] for x in os.listdir("photos-hd") if x.endswith(".webp"))
 json.dump(have, open("photos-hd/index.json", "w"), separators=(",", ":"))
 print(f"{ok} détourages ajoutés, {miss} sans détourage, {len(have)} au total")
