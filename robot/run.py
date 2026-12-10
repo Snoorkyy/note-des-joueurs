@@ -27,7 +27,7 @@ def api(t, code):
 
 T = lambda x: (x or "").strip()
 PT = {'2FGM':'2','3FGM':'3','FTM':'1','2FGA':'x','3FGA':'y','FTA':'z','O':'O','D':'D','AS':'A','ST':'S','TO':'T','FV':'B',
-      'AG':'G','CM':'F','OF':'f','RV':'R','IN':'I','OUT':'U','CMU':'u','CMU_FL':'u','CMU_DI':'u','CMT':'t','CMT1':'t',
+      'AG':'G','CM':'F','OF':'f','RV':'R','IN':'I','OUT':'U','CMU':'u','CMU_FL':'u','CMU_DI':'u','CMD':'u','CMT':'t','CMT1':'t',
       'CMT2':'t','CMTI':'t','C':'c','CCH':'k'}
 IGN = {'B','BP','EP','EG','JB','TOUT','TOUT_TV','FTC'}
 
