@@ -70,6 +70,25 @@ html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;
 #ctr{position:absolute;top:1cqw;left:1cqw;z-index:10;display:flex;gap:.6cqw;opacity:0;transition:opacity .3s}
 #stage:hover #ctr{opacity:1}
 #ctr button{font:700 1.1cqw 'Barlow Condensed';background:rgba(10,13,33,.8);color:#fff;border:1px solid var(--viol);padding:.4cqw .9cqw;cursor:pointer}
+/* transition violette */
+#wipe{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+#wipe .w{position:absolute;top:-10%;bottom:-10%;left:-15%;width:130%;transform:translateX(-120%) skewX(-14deg);transition:transform .45s cubic-bezier(.7,0,.3,1)}
+#wipe .w1{background:var(--viol);transition-delay:0s}
+#wipe .w2{background:var(--vio2);transition-delay:.06s}
+#wipe .w3{background:linear-gradient(115deg,var(--vio) 0%,#4a2683 55%,var(--vio2) 100%);transition-delay:.12s;display:grid;place-items:center}
+#wipe .w3 img{width:26cqw;transform:skewX(14deg);opacity:0;transition:opacity .25s .25s}
+#wipe.in .w{transform:translateX(0) skewX(-14deg)}
+#wipe.in .w3 img{opacity:1}
+#wipe.out .w{transform:translateX(120%) skewX(-14deg)}
+#wipe.out .w1{transition-delay:.12s}#wipe.out .w3{transition-delay:0s}
+#wipe.out .w3 img{opacity:0;transition-delay:0s}
+#wipe.snap .w{transition:none!important}
+/* sous-titres */
+#sub{left:10cqw;right:10cqw;bottom:9.4cqw;text-align:center;opacity:0;transition:opacity .25s}
+#sub.on{opacity:1}
+#sub .tag{display:inline-block;background:var(--vio);border-left:.32cqw solid var(--viol);font-weight:800;font-size:1.25cqw;letter-spacing:.2cqw;padding:.2cqw 1cqw;margin-bottom:.5cqw;clip-path:polygon(0 0,100% 0,calc(100% - .6cqw) 100%,0 100%)}
+#sub p{font-weight:600;font-size:2.35cqw;line-height:1.38}
+#sub p span{background:rgba(10,13,33,.88);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.1cqw .7cqw;border-bottom:.16cqw solid var(--viol)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -105,6 +124,8 @@ html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;
       <div id="src"><small>SOURCES</small><span>EUROLEAGUE · BASKETNEWS · EUROHOOPS</span></div></div>
   </div>
 
+  <div id="sub" class="ov"><span class="tag" id="subT"></span><p><span id="subP"></span></p></div>
+  <div id="wipe"><div class="w w1"></div><div class="w w2"></div><div class="w w3"><img id="wLogo" alt=""></div></div>
   <div id="ctr"><button id="bPrev">◀ Précédent</button><button id="bNext">Suivant ▶</button><button id="bFs">Plein écran</button></div>
   <div id="go"><div style="display:flex;gap:1.5cqw"><button id="bGo">▶ VERSION 5 MIN</button><button id="bLong">▶ ÉMISSION COMPLÈTE</button></div></div>
 </div>
@@ -138,7 +159,12 @@ const SHOW = [
   C('PRS','3:25','3:55','LE FRANÇAIS DU MATCH : NADIR HIFI, STEP-BACK ET AND-ONE', true),
   C('PRS','1:12','1:42','LE TEMPS FORT : DUNK PUIS TIR DE FELIZ'),
   C('PRS','8:04','8:36','LA FIN DE MATCH', false, '9e VICTOIRE DE RANG'),
-  {type:'clip', vid:'tJW2LnRmCww', in:'14:02', out:'14:36', t:'LA RÉACTION : LE COACH DE PARIS', s:'« LE REAL N\'A JAMAIS AUSSI PEU MARQUÉ CETTE SAISON »', short:true},
+  {type:'clip', vid:'tJW2LnRmCww', in:'14:02', out:'14:36', t:'LA RÉACTION : LE COACH DE PARIS', s:'« LE REAL N\'A JAMAIS AUSSI PEU MARQUÉ CETTE SAISON »', short:true, chy:3.5, tag:'COACH DE PARIS · TRADUCTION', subs:[
+    [3.5, 12, "Le Real n'a jamais aussi peu marqué cette saison : 75 points, pour la meilleure attaque de l'EuroLeague."],
+    [12, 20, "On avait parlé de défense au retour de la trêve, et notre défense a clairement franchi un cap."],
+    [20, 25, "Ce n'est pas le match qu'on attendait. On imaginait un match à 90 ou 100 points, comme tout le monde."],
+    [25, 29.5, "C'était rapide, mais ce n'était pas beau."],
+    [29.5, 34, "Les deux équipes ont raté beaucoup de tirs ouverts, sans doute en jouant trop vite par moments."]]},
   C('DUB','5:40','6:10','LE FRANÇAIS DU MATCH : ELIE OKOBO À 3 POINTS', true, '7 JOUEURS À 10 POINTS OU PLUS'),
   C('DUB','0:30','1:00','LE TEMPS FORT : ACTION DE JEFFRIES ET SLAM'),
   C('DUB','8:24','8:54','LA FIN DE MATCH'),
@@ -159,24 +185,6 @@ const SHOW = [
   {type:'news', club:'ZAL', dur:14, short:true, t:'TOMAS MASIULIS QUITTE LE ZALGIRIS', p:'Moins de 24 heures après la défaite 93-107 face à Baskonia, sifflée par le public de Kaunas, l\'entraîneur a annoncé sa démission, une décision personnelle. Son assistant Mantas Sernius assure l\'intérim.', src:'COMMUNIQUÉ DU ZALGIRIS · EUROLEAGUE'},
   {type:'card', dur:9, short:true}
 ];
-const VO = ["Bonsoir et bienvenue dans Le Débrief, l'émission d'EuroLeague France. Au programme de cette seizième journée : dix matchs, les moments forts, les Français et les infos officielles.", "Avant le derby d'Athènes, une info officielle : Olympiacos a dû se passer de Sasha Vezenkov, touché par un spasme musculaire au biceps. Tyler Dorsey et Jean Montero étaient aussi forfaits.", "Panathinaikos reçoit Olympiacos. Côté français, Evan Fournier régale avec ce step-back.", "Le temps fort : un contre, puis un and-one de Fournier. Panathinaikos met fin à onze défaites consécutives face à son rival en EuroLeague.", "Score final : 83 à 76. Panathinaikos rejoint Olympiacos en tête du classement.", "Direction Belgrade. Le Partizan reçoit le Barça, et le Français du match, c'est Killian Hayes, qui conclut la contre-attaque.", "Le temps fort : le buzzer-beater de Kyle Allman.", "Le Partizan s'impose 83 à 76. Première victoire face au Barça en EuroLeague depuis 2010, quatrième succès de suite pour les Serbes, cinquième défaite d'affilée pour Barcelone.", "À Paris, Nadir Hifi fait lever la salle : step-back et and-one face au Real Madrid.", "Le temps fort : un dunk, puis le tir d'Andrés Feliz.", "Paris l'emporte 80 à 75 et signe une neuvième victoire de rang.", "Après le match, le coach parisien souligne que le Real n'avait jamais aussi peu marqué cette saison, et que sa défense a franchi un cap.", "À Dubaï, Élie Okobo envoie à trois points.", "Le temps fort : l'action de DaQuan Jeffries et ce slam.", "Dubaï écrase Besiktas 103 à 82, avec sept joueurs à dix points ou plus.", "À Bologne, la Virtus inaugure l'Unipol Hall. Le Français Aliou Diarra conclut cet alley-oop.", "Le temps fort : l'action de Jaylen Hoard.", "Victoire 100 à 87 de la Virtus face au Maccabi, pour la première européenne dans sa nouvelle salle.", "Soirée difficile pour LDLC ASVEL à Tel Aviv. Hugo Besson s'offre tout de même ce and-one.", "Le temps fort : une interception et un gros dunk.", "L'Hapoel s'impose largement, 110 à 81.", "À Valence, un panier au buzzer juste avant la mi-temps.", "Le temps fort : ce gros dunk.", "L'Étoile Rouge de Belgrade s'impose 117 à 104 à Valence.", "Info officielle : Moses Wright, le pivot de l'Armani Olimpia Milan, est élu MVP de la journée. C'est déjà son troisième titre cette saison, après les journées treize et quatorze.", "Milan domine le Bayern Munich. Voici le temps fort.", "Victoire milanaise, 81 à 66.", "À Kaunas, Baskonia passe la barre des cent points.", "Le Zalgiris s'incline 93 à 107 devant son public.", "Et moins de vingt-quatre heures après cette défaite, Tomas Masiulis a annoncé sa démission, une décision personnelle. Son assistant Mantas Sernius assure l'intérim.", "C'est la fin de ce Débrief. Retrouvez les notes des joueurs sur euroleague-france point com. À très vite pour la dix-septième journée."];
-SHOW.forEach((x, i) => { x.vo = VO[i] || ''; });
-// voix off masculine (synthese vocale du navigateur)
-let VOICE = null;
-const pickVoice = () => {
-  const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang));
-  VOICE = v.find(x => /thomas|nicolas|paul|henri|mathieu|daniel|male|homme/i.test(x.name)) || v[0] || null;
-};
-try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
-const say = txt => {
-  try {
-    speechSynthesis.cancel();
-    if (!txt) return;
-    const u = new SpeechSynthesisUtterance(txt);
-    u.lang = 'fr-FR'; if (VOICE) u.voice = VOICE; u.rate = 1.03; u.pitch = 0.9;
-    speechSynthesis.speak(u);
-  } catch (e) {}
-};
 let LIST = SHOW;
 const LOGOS = 'https://note-des-joueurs.pages.dev/logos-hd/';
 const FLASH = [
@@ -227,25 +235,38 @@ window.onYouTubeIframeAPIReady = () => {
   });
 };
 
+const wipe = $('wipe');
+$('wLogo').src = $('logo').src;
+let busy = false;
+const wipeIn = () => { wipe.classList.remove('out','snap'); wipe.classList.add('in'); };
+const wipeOut = () => { if (!wipe.classList.contains('in')) return; wipe.classList.remove('in'); wipe.classList.add('out');
+  setTimeout(() => { wipe.classList.add('snap'); wipe.classList.remove('out'); }, 700); };
+function goTo(i) {
+  if (busy) return; busy = true;
+  wipeIn();
+  setTimeout(() => { busy = false; show(i); }, 520);
+}
 function show(i) {
   clearTimeout(timer); clearInterval(watch);
   if (i < 0) i = 0;
   if (i >= LIST.length) { idx = LIST.length - 1; return; }
   idx = i;
   const st = LIST[i];
-  say(st.vo);
+  $('sub').classList.remove('on');
   $('news').classList.toggle('on', st.type === 'news');
   if (st.type === 'news') {
     $('chy').classList.remove('on'); if (ready) player.pauseVideo();
     $('card').classList.add('off'); $('logo').style.opacity = .9;
     $('nLogo').src = LOGOS + st.club + '.webp'; $('nT').textContent = st.t; $('nP').textContent = st.p; $('nS').textContent = 'SOURCE : ' + st.src;
-    timer = setTimeout(() => show(i + 1), st.dur * 1000);
+    setTimeout(wipeOut, 150);
+    timer = setTimeout(() => goTo(i + 1), st.dur * 1000);
   } else if (st.type === 'card') {
     $('chy').classList.remove('on');
     if (ready) player.pauseVideo();
     const c = $('card'); c.classList.remove('off'); $('logo').style.opacity = 0;
     c.querySelectorAll('h1,.j,p').forEach(e => { e.style.animation = 'none'; e.offsetHeight; e.style.animation = ''; });
-    timer = setTimeout(() => show(i + 1), st.dur * 1000);
+    setTimeout(wipeOut, 150);
+    timer = setTimeout(() => goTo(i + 1), st.dur * 1000);
   } else {
     $('card').classList.add('off'); $('logo').style.opacity = .9;
     $('chyT').textContent = st.t; $('chyS').textContent = st.s;
@@ -255,8 +276,16 @@ function show(i) {
     player.loadVideoById({videoId: st.vid, startSeconds: a, endSeconds: b});
     watch = setInterval(() => {
       const t = player.getCurrentTime ? player.getCurrentTime() : 0;
-      if (t >= b - 3) $('chy').classList.remove('on');
-      if (t >= b - 0.15 || player.getPlayerState() === 0) { clearInterval(watch); show(i + 1); }
+      const st8 = player.getPlayerState ? player.getPlayerState() : -1;
+      if (st8 === 1 && t >= a - 0.5) wipeOut();
+      const r = t - a;
+      if (t >= b - 3 || (st.chy && r >= st.chy)) $('chy').classList.remove('on');
+      if (st.subs) {
+        const cur = st.subs.find(([x, y]) => r >= x && r < y);
+        if (cur) { $('subT').textContent = st.tag; if ($('subP').textContent !== cur[2]) $('subP').textContent = cur[2]; }
+        $('sub').classList.toggle('on', !!cur);
+      }
+      if (t >= b - 0.6 || st8 === 0) { clearInterval(watch); goTo(i + 1); }
     }, 150);
   }
 }
@@ -269,8 +298,8 @@ const start = long => {
 };
 $('bGo').addEventListener('click', () => start(false));
 $('bLong').addEventListener('click', () => start(true));
-$('bNext').addEventListener('click', () => show(idx + 1));
-$('bPrev').addEventListener('click', () => show(idx - 1));
+$('bNext').addEventListener('click', () => goTo(idx + 1));
+$('bPrev').addEventListener('click', () => goTo(idx - 1));
 $('bFs').addEventListener('click', () => { const s = $('stage'); (s.requestFullscreen ? s.requestFullscreen() : Promise.reject()).catch(() => {}); });
 }
 </script>
