@@ -190,7 +190,7 @@ const M = {
 const C = (m, i, o, t, short) => ({type:'clip', m, vid:M[m].vid, in:i, out:o, short:!!short});
 const SHOW = [
   {type:'card', dur:11, short:true},
-  {type:'news', club:'OLY', dur:14, t:'OLYMPIACOS SANS VEZENKOV POUR LE DERBY', p:'Le club a confirmé avant le match l\'absence de Sasha Vezenkov, touché par un spasme musculaire au biceps. Tyler Dorsey et Jean Montero étaient également forfaits.', src:'OLYMPIACOS · EUROLEAGUE'},
+  {type:'news', grp:'PAO', club:'OLY', dur:14, t:'OLYMPIACOS SANS VEZENKOV POUR LE DERBY', p:'Le club a confirmé avant le match l\'absence de Sasha Vezenkov, touché par un spasme musculaire au biceps. Tyler Dorsey et Jean Montero étaient également forfaits.', src:'OLYMPIACOS · EUROLEAGUE'},
   C('PAO','2:58','3:28','LE FRANÇAIS DU MATCH : STEP-BACK D\'EVAN FOURNIER', false, ''),
   C('PAO','5:50','6:20','LE TEMPS FORT : CONTRE PUIS AND-ONE DE FOURNIER', true, 'FIN DE 11 DÉFAITES DE SUITE DANS LE DERBY'),
   C('PAO','7:50','8:20','LA FIN DE MATCH', false, ''),
@@ -221,15 +221,23 @@ const SHOW = [
   C('FEN','3:26','3:56','LE FRANÇAIS DU MATCH', true),
   C('FEN','6:14','6:44','LE TEMPS FORT'),
   C('FEN','8:10','8:40','LA FIN DE MATCH'),
-  {type:'news', club:'MIL', img:'mvp-j16-wright.jpg', pos:'right center', dur:14, short:true, t:'MOSES WRIGHT, MVP DE LA JOURNÉE 16', p:'Le pivot de l\'Armani Olimpia Milan est désigné MVP de la J16 par l\'EuroLeague, après la victoire 81-66 contre le Bayern. Il avait déjà été élu MVP des journées 13 et 14.', src:'EUROLEAGUE'},
+  {type:'news', grp:'MIL', club:'MIL', img:'mvp-j16-wright.jpg', pos:'right center', dur:14, short:true, t:'MOSES WRIGHT, MVP DE LA JOURNÉE 16', p:'Le pivot de l\'Armani Olimpia Milan est désigné MVP de la J16 par l\'EuroLeague, après la victoire 81-66 contre le Bayern. Il avait déjà été élu MVP des journées 13 et 14.', src:'EUROLEAGUE'},
   C('MIL','1:52','2:22','LE TEMPS FORT', true, ''),
   C('MIL','7:05','7:35','LA FIN DE MATCH', false, ''),
   C('ZAL','6:40','7:10','LE TEMPS FORT', true, 'BASKONIA PASSE LA BARRE DES 100 POINTS'),
   C('ZAL','8:15','8:45','LA FIN DE MATCH', false, ''),
-  {type:'news', club:'ZAL', img:'masiulis-demission.jpg', pos:'center top', dur:14, short:true, t:'TOMAS MASIULIS QUITTE LE ZALGIRIS', p:'Moins de 24 heures après la défaite 93-107 face à Baskonia, sifflée par le public de Kaunas, l\'entraîneur a annoncé sa démission, une décision personnelle. Son assistant Mantas Sernius assure l\'intérim.', src:'COMMUNIQUÉ DU ZALGIRIS · EUROLEAGUE'},
+  {type:'news', grp:'ZAL', club:'ZAL', img:'masiulis-demission.jpg', pos:'center top', dur:14, short:true, t:'TOMAS MASIULIS QUITTE LE ZALGIRIS', p:'Moins de 24 heures après la défaite 93-107 face à Baskonia, sifflée par le public de Kaunas, l\'entraîneur a annoncé sa démission, une décision personnelle. Son assistant Mantas Sernius assure l\'intérim.', src:'COMMUNIQUÉ DU ZALGIRIS · EUROLEAGUE'},
   {type:'card', dur:9, short:true}
 ];
-['PAO','PAR','PRS','DUB','VIR','HTA','VBC','FEN','MIL','ZAL'].forEach(k => {
+const PRI = ['PAO','PRS','HTA','FEN','PAR','VBC','DUB','VIR','MIL','ZAL'];
+{ // ordre de priorité des matchs
+  const head = SHOW[0], tail = SHOW[SHOW.length - 1], mid = SHOW.slice(1, -1);
+  const out = [head];
+  PRI.forEach(k => mid.forEach(x => { if ((x.grp || x.m) === k) out.push(x); }));
+  mid.forEach(x => { if (!out.includes(x)) out.push(x); });
+  out.push(tail); SHOW.length = 0; out.forEach(x => SHOW.push(x));
+}
+PRI.forEach(k => {
   let j = -1; SHOW.forEach((x, n) => { if (x.m === k) j = n; });
   if (j >= 0) SHOW.splice(j + 1, 0, {type:'cards', m:k, dur:9, short:true});
 });
@@ -314,7 +322,7 @@ function show(i) {
   if (i >= LIST.length) { idx = LIST.length - 1; return; }
   idx = i;
   const st = LIST[i];
-  document.querySelectorAll('#nav .mt').forEach(e => e.classList.toggle('cur', e.dataset.m === st.m));
+  document.querySelectorAll('#nav .mt').forEach(e => e.classList.toggle('cur', e.dataset.m === (st.grp || st.m)));
   $('yt').style.transition = 'none'; $('yt').style.transform = ''; $('subP').textContent = '';
   $('sub').classList.remove('on'); clearTimeout(srcTimer); $('srcTag').classList.remove('on');
   $('news').classList.toggle('on', st.type === 'news');
@@ -402,17 +410,17 @@ function show(i) {
   }
 }
 
-const ORDER = ['PAO','PAR','PRS','DUB','VIR','HTA','VBC','FEN','MIL','ZAL'];
+const ORDER = PRI;
 ORDER.forEach(k => {
   const bt = document.createElement('button'); bt.className = 'mt'; bt.dataset.m = k; bt.title = M[k].s;
   const [x, y] = M[k].s.match(/(\d+)-(\d+)/).slice(1).map(Number);
   bt.innerHTML = `<img src="${LG(M[k].a)}" alt=""><img src="${LG(M[k].b)}" alt=""><b>${x > y ? `<em>${x}</em>` : x}-${y > x ? `<em>${y}</em>` : y}</b>`;
-  bt.addEventListener('click', e => { e.stopPropagation(); if ($('go')) startAt(true, k); else { const j = LIST.findIndex(x => x.m === k); if (j >= 0) goTo(j); } });
+  bt.addEventListener('click', e => { e.stopPropagation(); if ($('go')) startAt(true, k); else { const j = LIST.findIndex(x => (x.grp || x.m) === k); if (j >= 0) goTo(j); } });
   $('mts').appendChild(bt);
 });
 let navT = null;
 $('stage').addEventListener('click', () => { $('nav').classList.add('show'); clearTimeout(navT); navT = setTimeout(() => $('nav').classList.remove('show'), 4000); });
-const startAt = (long, k) => { LIST = long ? SHOW : SHOW.filter(x => x.short); $('go').remove(); const j = Math.max(0, LIST.findIndex(x => x.m === k)); wipe.classList.remove('out'); wipe.classList.add('snap', 'in'); setTimeout(() => wipe.classList.remove('snap'), 50); const go = () => ready ? show(j) : setTimeout(go, 200); go(); };
+const startAt = (long, k) => { LIST = long ? SHOW : SHOW.filter(x => x.short); $('go').remove(); const j = Math.max(0, LIST.findIndex(x => (x.grp || x.m) === k)); wipe.classList.remove('out'); wipe.classList.add('snap', 'in'); setTimeout(() => wipe.classList.remove('snap'), 50); const go = () => ready ? show(j) : setTimeout(go, 200); go(); };
 const start = long => {
   LIST = long ? SHOW : SHOW.filter(x => x.short);
   $('go').remove();
