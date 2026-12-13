@@ -15,7 +15,7 @@ html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;
 #yt iframe{width:100%;height:100%;pointer-events:none;transform:scale(1.22);transform-origin:50% 50%}
 #yt{transform-origin:0 0;transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
 .ov{position:absolute;pointer-events:none}
-#logo{top:4.4cqw;right:3.2cqw;width:15.6cqw;opacity:0;transition:opacity .6s}
+#logo{top:6.6cqw;right:2.6cqw;width:11cqw;opacity:0;transition:opacity .6s}
 /* chyron */
 #chy{left:4.2cqw;bottom:14.2cqw;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1);opacity:0;transform:translateX(-3cqw)}
 #chy.on{opacity:1;transform:none}
@@ -99,12 +99,12 @@ html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;
 #srcTag small{background:var(--viol);color:var(--night);font-weight:800;font-size:1.05cqw;letter-spacing:.15cqw;padding:.3cqw .8cqw;display:flex;align-items:center}
 #srcTag span{background:var(--vio);font-weight:700;font-size:1.3cqw;letter-spacing:.12cqw;padding:.25cqw 1cqw;clip-path:polygon(0 0,100% 0,calc(100% - .6cqw) 100%,0 100%);padding-right:1.4cqw}
 /* barre de navigation par match */
-#nav{position:absolute;left:0;right:0;top:0;z-index:10;display:flex;align-items:center;gap:.8cqw;padding:.8cqw 1cqw;background:linear-gradient(180deg,rgba(10,13,33,.95),rgba(10,13,33,.75));border-bottom:.16cqw solid var(--viol);opacity:0;pointer-events:none;transition:opacity .3s}
+#nav{position:absolute;left:0;right:0;top:0;z-index:10;display:flex;align-items:center;gap:.6cqw;padding:.7cqw .8cqw;background:linear-gradient(180deg,rgba(10,13,33,.95),rgba(10,13,33,.75));border-bottom:.16cqw solid var(--viol);opacity:0;pointer-events:none;transition:opacity .3s}
 #stage:hover #nav,#nav.show{opacity:1;pointer-events:auto}
 #nav button{font:700 1.15cqw 'Barlow Condensed';background:rgba(61,31,107,.6);color:#fff;border:1px solid var(--viol);padding:.45cqw .8cqw;cursor:pointer;white-space:nowrap}
-#nav .mt{display:flex;align-items:center;gap:.3cqw;padding:.3cqw .55cqw}
-#nav .mt img{width:2.7cqw;height:2.7cqw;object-fit:contain}
-#nav .mt i{font-style:normal;font-size:1cqw;color:#c7bdf2}
+#nav .mt{display:flex;align-items:center;gap:.25cqw;padding:.3cqw .4cqw}
+#nav .mt img{width:2.5cqw;height:2.5cqw;object-fit:contain}
+#nav .mt i{display:none}
 #nav .mt.cur{background:var(--viol)}
 #nav .sp{flex:1}
 /* cartes des notes */
@@ -163,7 +163,7 @@ html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;
   <div id="srcTag" class="ov"><small>SOURCE</small><span id="srcT"></span></div>
   <div id="sub" class="ov"><span class="tag" id="subT"></span><p><span id="subP"></span></p></div>
   <div id="wipe"><div class="w w1"></div><div class="w w2"></div><div class="w w3"><img id="wLogo" alt=""></div></div>
-  <div id="nav"><button id="bPrev">◀</button><span id="mts" style="display:flex;gap:.5cqw"></span><span class="sp"></span><button id="bNext">▶</button><button id="bFs">Plein écran</button></div>
+  <div id="nav"><button id="bPrev">◀</button><span id="mts" style="display:flex;gap:.45cqw;flex:1;justify-content:center"></span><button id="bNext">▶</button><button id="bFs">Plein écran</button></div>
   <div id="go"><div style="display:flex;gap:1.5cqw"><button id="bGo">▶ VERSION 5 MIN</button><button id="bLong">▶ ÉMISSION COMPLÈTE</button></div></div>
 </div>
 
@@ -179,6 +179,7 @@ const M = {
   DUB:{vid:'epBTgmh-nZQ', s:'DUBAI BASKETBALL 103-82 BESIKTAS', a:'DUB', b:'BES', w:'VICTOIRE DE DUBAÏ', fr:'ELIE OKOBO'},
   VIR:{vid:'hGl5xuj3eFA', s:'VIRTUS BOLOGNA 100-87 MACCABI TEL AVIV', a:'VIR', b:'TEL', w:'VICTOIRE DE LA VIRTUS', fr:'ALIOU DIARRA, JAYLEN HOARD'},
   HTA:{vid:'J-nJ_ro7vag', s:'HAPOEL TEL AVIV 110-81 LDLC ASVEL', a:'HTA', b:'ASV', w:'VICTOIRE DE L\'HAPOEL', fr:'HUGO BESSON'},
+  FEN:{vid:'YQ42m7EtizI', s:'FENERBAHCE 86-79 ANADOLU EFES', a:'ULK', b:'IST', w:'VICTOIRE DU FENERBAHCE', fr:'STRAZEL'},
   VBC:{vid:'jIYWf6ZEicg', s:'VALENCIA BASKET 104-117 CRVENA ZVEZDA', a:'PAM', b:'RED', w:'VICTOIRE DE L\'ÉTOILE ROUGE', fr:''},
   MIL:{vid:'zzLXYMEjD5A', s:'OLIMPIA MILAN 81-66 BAYERN MUNICH', a:'MIL', b:'MUN', w:'VICTOIRE DE MILAN', fr:''},
   ZAL:{vid:'Tju0_8BggBg', s:'ZALGIRIS 93-107 BASKONIA', a:'ZAL', b:'BAS', w:'VICTOIRE DE BASKONIA', fr:''}
@@ -215,6 +216,9 @@ const SHOW = [
   C('VBC','3:20','3:50','LE FRANÇAIS DU MATCH : BUZZER DE LA MI-TEMPS', false, ''),
   C('VBC','6:05','6:35','LE TEMPS FORT : GROS DUNK', true, ''),
   C('VBC','7:40','8:10','LA FIN DE MATCH', false, ''),
+  C('FEN','3:26','3:56','LE FRANÇAIS DU MATCH', true),
+  C('FEN','6:14','6:44','LE TEMPS FORT'),
+  C('FEN','8:10','8:40','LA FIN DE MATCH'),
   {type:'news', club:'MIL', img:'mvp-j16-wright.jpg', pos:'right center', dur:14, short:true, t:'MOSES WRIGHT, MVP DE LA JOURNÉE 16', p:'Le pivot de l\'Armani Olimpia Milan est désigné MVP de la J16 par l\'EuroLeague, après la victoire 81-66 contre le Bayern. Il avait déjà été élu MVP des journées 13 et 14.', src:'EUROLEAGUE'},
   C('MIL','1:52','2:22','LE TEMPS FORT', true, ''),
   C('MIL','7:05','7:35','LA FIN DE MATCH', false, ''),
@@ -223,7 +227,7 @@ const SHOW = [
   {type:'news', club:'ZAL', img:'masiulis-demission.jpg', pos:'center top', dur:14, short:true, t:'TOMAS MASIULIS QUITTE LE ZALGIRIS', p:'Moins de 24 heures après la défaite 93-107 face à Baskonia, sifflée par le public de Kaunas, l\'entraîneur a annoncé sa démission, une décision personnelle. Son assistant Mantas Sernius assure l\'intérim.', src:'COMMUNIQUÉ DU ZALGIRIS · EUROLEAGUE'},
   {type:'card', dur:9, short:true}
 ];
-['PAO','PAR','PRS','DUB','VIR','HTA','VBC','MIL','ZAL'].forEach(k => {
+['PAO','PAR','PRS','DUB','VIR','HTA','VBC','FEN','MIL','ZAL'].forEach(k => {
   let j = -1; SHOW.forEach((x, n) => { if (x.m === k) j = n; });
   if (j >= 0) SHOW.splice(j + 1, 0, {type:'cards', m:k, dur:9, short:true});
 });
@@ -239,6 +243,7 @@ const frNames = k => {
 fetch('../data.json', {cache:'no-cache'}).then(x => x.json()).then(x => { D = x; }).catch(() => {});
 let LIST = SHOW;
 const LOGOS = 'https://note-des-joueurs.pages.dev/logos-hd/';
+const LG = c => LOGOS + (c === 'ASV' ? 'ASV_w' : c) + '.webp';
 const FLASH = [
   "MOSES WRIGHT (ARMANI OLIMPIA MILAN) ÉLU MVP DE LA JOURNÉE 16",
   "OFFICIEL : TOMAS MASIULIS QUITTE LE BANC DU ZALGIRIS, MANTAS SERNIUS ASSURE L'INTÉRIM",
@@ -314,9 +319,9 @@ function show(i) {
   $('cards').classList.toggle('on', st.type === 'cards');
   if (st.type === 'cards') {
     $('chy').classList.remove('on'); if (ready) player.pauseVideo();
-    $('card').classList.add('off'); $('logo').style.opacity = .9;
+    $('card').classList.add('off'); $('logo').style.opacity = 0;
     const mm = M[st.m];
-    $('cT').innerHTML = `<img src="${LOGOS + mm.a}.webp" alt="">${mm.s}<img src="${LOGOS + mm.b}.webp" alt="">`;
+    $('cT').innerHTML = `<img src="${LG(mm.a)}" alt="">${mm.s}<img src="${LG(mm.b)}" alt="">`;
     const row = $('cR'); row.innerHTML = '';
     if (D && window.ELFCard) {
       const mt = D.matches.find(x => x.round === 16 && x.home === mm.a);
@@ -361,7 +366,7 @@ function show(i) {
     if (showChy) setTimeout(() => $('chy').classList.add('on'), 900);
     const a = sec(st.in), b = sec(st.out);
     if (st.zoom) { $('yt').style.transform = st.zoom; }
-    player.loadVideoById({videoId: st.vid, startSeconds: a, endSeconds: b + 4});
+    player.loadVideoById({videoId: st.vid, startSeconds: Math.max(0, a - 1.5), endSeconds: b + 4});
     try { player.unloadModule('captions'); } catch (e) {}
     // sous-titres progressifs : morceaux courts, mots qui apparaissent au rythme de la parole
     const CH = [];
@@ -374,7 +379,7 @@ function show(i) {
     watch = setInterval(() => {
       const t = player.getCurrentTime ? player.getCurrentTime() : 0;
       const st8 = player.getPlayerState ? player.getPlayerState() : -1;
-      if (st8 === 1 && t >= a - 0.3) { if (!playSince) playSince = Date.now(); else if (Date.now() - playSince > 350) { wipeOut(); if (!srcShown) { srcShown = true; setTimeout(() => flashSrc(st.src || 'EUROLEAGUE TV'), 400); } } } else playSince = 0;
+      if (st8 === 1 && t >= a) { if (!playSince) playSince = Date.now(); else if (Date.now() - playSince > 250) { wipeOut(); if (!srcShown) { srcShown = true; setTimeout(() => flashSrc(st.src || 'EUROLEAGUE TV'), 400); } } } else playSince = 0;
       const r = t - a;
       if (t >= b - 3 || r >= chyDur) $('chy').classList.remove('on');
       if (st.subs) {
@@ -392,10 +397,10 @@ function show(i) {
   }
 }
 
-const ORDER = ['PAO','PAR','PRS','DUB','VIR','HTA','VBC','MIL','ZAL'];
+const ORDER = ['PAO','PAR','PRS','DUB','VIR','HTA','VBC','FEN','MIL','ZAL'];
 ORDER.forEach(k => {
   const bt = document.createElement('button'); bt.className = 'mt'; bt.dataset.m = k; bt.title = M[k].s;
-  bt.innerHTML = `<img src="${LOGOS + M[k].a}.webp" alt=""><i>VS</i><img src="${LOGOS + M[k].b}.webp" alt="">`;
+  bt.innerHTML = `<img src="${LG(M[k].a)}" alt=""><i>VS</i><img src="${LG(M[k].b)}" alt="">`;
   bt.addEventListener('click', e => { e.stopPropagation(); if ($('go')) startAt(true, k); else { const j = LIST.findIndex(x => x.m === k); if (j >= 0) goTo(j); } });
   $('mts').appendChild(bt);
 });
