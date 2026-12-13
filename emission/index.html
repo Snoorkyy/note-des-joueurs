@@ -11,8 +11,8 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;color:#fff;overflow:hidden}
 #stage{position:relative;width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;margin:auto;top:50%;transform:translateY(-50%);background:var(--night);overflow:hidden;container-type:inline-size}
-#yt{position:absolute;inset:0;width:100%;height:100%}
-#yt iframe{width:100%;height:100%;pointer-events:none;transform:translateY(-6.4%) scale(1.15);transform-origin:50% 100%}
+#yt{position:absolute;left:0;top:0;right:0;bottom:3.6cqw}
+#yt iframe{width:100%;height:100%;pointer-events:none;transform:scale(1.15);transform-origin:50% 100%}
 #yt{transform-origin:0 0;transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
 .ov{position:absolute;pointer-events:none}
 #logo{top:4.8cqw;right:2.6cqw;width:11cqw;opacity:0;transition:opacity .6s}
@@ -200,7 +200,7 @@ const SHOW = [
   C('PRS','3:25','3:55','LE FRANÇAIS DU MATCH : NADIR HIFI, STEP-BACK ET AND-ONE', true, ''),
   C('PRS','1:12','1:42','LE TEMPS FORT : DUNK PUIS TIR DE FELIZ', false, ''),
   C('PRS','8:04','8:36','LA FIN DE MATCH', false, '9e VICTOIRE DE RANG'),
-  {type:'clip', m:'PRS', own:true, vid:'tJW2LnRmCww', in:'14:02', out:'14:36', t:'LA RÉACTION : LE COACH DE PARIS', s:'« LE REAL N\'A JAMAIS AUSSI PEU MARQUÉ CETTE SAISON »', short:true, chy:3.5, zoom:'translate(-60.6%,-50.1%) scale(2.087)', tag:'COACH DE PARIS · TRADUCTION', subs:[
+  {type:'clip', m:'PRS', own:true, vid:'tJW2LnRmCww', in:'14:02', out:'14:36', t:'LA RÉACTION : LE COACH DE PARIS', s:'« LE REAL N\'A JAMAIS AUSSI PEU MARQUÉ CETTE SAISON »', short:true, chy:3.5, zoom:'translate(-60.2%,-60.7%) scale(2.087)', tag:'COACH DE PARIS · TRADUCTION', subs:[
     [3.5, 12, "Le Real n'a jamais aussi peu marqué cette saison : 75 points, pour la meilleure attaque de l'EuroLeague."],
     [12, 20, "On avait parlé de défense au retour de la trêve, et notre défense a clairement franchi un cap."],
     [20, 25, "Ce n'est pas le match qu'on attendait. On imaginait un match à 90 ou 100 points, comme tout le monde."],
@@ -411,7 +411,7 @@ ORDER.forEach(k => {
 });
 let navT = null;
 $('stage').addEventListener('click', () => { $('nav').classList.add('show'); clearTimeout(navT); navT = setTimeout(() => $('nav').classList.remove('show'), 4000); });
-const startAt = (long, k) => { LIST = long ? SHOW : SHOW.filter(x => x.short); $('go').remove(); const j = Math.max(0, LIST.findIndex(x => x.m === k)); const go = () => ready ? show(j) : setTimeout(go, 200); go(); };
+const startAt = (long, k) => { LIST = long ? SHOW : SHOW.filter(x => x.short); $('go').remove(); const j = Math.max(0, LIST.findIndex(x => x.m === k)); wipe.classList.remove('out'); wipe.classList.add('snap', 'in'); setTimeout(() => wipe.classList.remove('snap'), 50); const go = () => ready ? show(j) : setTimeout(go, 200); go(); };
 const start = long => {
   LIST = long ? SHOW : SHOW.filter(x => x.short);
   $('go').remove();
