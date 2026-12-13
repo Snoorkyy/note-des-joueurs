@@ -13,6 +13,7 @@ html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;
 #stage{position:relative;width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;margin:auto;top:50%;transform:translateY(-50%);background:var(--night);overflow:hidden;container-type:inline-size}
 #yt{position:absolute;inset:0;width:100%;height:100%}
 #yt iframe{width:100%;height:100%;pointer-events:none}
+#yt{transform-origin:0 0;transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
 .ov{position:absolute;pointer-events:none}
 #logo{top:4.4cqw;right:3.2cqw;width:15.6cqw;opacity:0;transition:opacity .6s}
 /* chyron */
@@ -164,7 +165,7 @@ const SHOW = [
   C('PRS','3:25','3:55','LE FRANÇAIS DU MATCH : NADIR HIFI, STEP-BACK ET AND-ONE', true),
   C('PRS','1:12','1:42','LE TEMPS FORT : DUNK PUIS TIR DE FELIZ'),
   C('PRS','8:04','8:36','LA FIN DE MATCH', false, '9e VICTOIRE DE RANG'),
-  {type:'clip', vid:'tJW2LnRmCww', in:'14:02', out:'14:36', t:'LA RÉACTION : LE COACH DE PARIS', s:'« LE REAL N\'A JAMAIS AUSSI PEU MARQUÉ CETTE SAISON »', short:true, chy:3.5, tag:'COACH DE PARIS · TRADUCTION', subs:[
+  {type:'clip', vid:'tJW2LnRmCww', in:'14:02', out:'14:36', t:'LA RÉACTION : LE COACH DE PARIS', s:'« LE REAL N\'A JAMAIS AUSSI PEU MARQUÉ CETTE SAISON »', short:true, chy:3.5, zoom:'translate(-76.2%,-94.8%) scale(2.4)', tag:'COACH DE PARIS · TRADUCTION', subs:[
     [3.5, 12, "Le Real n'a jamais aussi peu marqué cette saison : 75 points, pour la meilleure attaque de l'EuroLeague."],
     [12, 20, "On avait parlé de défense au retour de la trêve, et notre défense a clairement franchi un cap."],
     [20, 25, "Ce n'est pas le match qu'on attendait. On imaginait un match à 90 ou 100 points, comme tout le monde."],
@@ -260,6 +261,7 @@ function show(i) {
   if (i >= LIST.length) { idx = LIST.length - 1; return; }
   idx = i;
   const st = LIST[i];
+  $('yt').style.transition = 'none'; $('yt').style.transform = ''; $('subP').textContent = '';
   $('sub').classList.remove('on'); clearTimeout(srcTimer); $('srcTag').classList.remove('on');
   $('news').classList.toggle('on', st.type === 'news');
   if (st.type === 'news') {
@@ -281,7 +283,15 @@ function show(i) {
     $('chy').classList.remove('on');
     setTimeout(() => $('chy').classList.add('on'), 600);
     const a = sec(st.in), b = sec(st.out);
+    if (st.zoom) { $('yt').style.transform = st.zoom; }
     player.loadVideoById({videoId: st.vid, startSeconds: a, endSeconds: b + 4});
+    try { player.unloadModule('captions'); } catch (e) {}
+    // sous-titres progressifs : morceaux courts, mots qui apparaissent au rythme de la parole
+    const CH = [];
+    (st.subs || []).forEach(([x, y, txt]) => {
+      const w = txt.split(' '), n = Math.ceil(w.length / 9), per = Math.ceil(w.length / n), d = (y - x) / n;
+      for (let k = 0; k < n; k++) CH.push([x + k * d, x + (k + 1) * d, w.slice(k * per, (k + 1) * per)]);
+    });
     let playSince = 0, srcShown = false;
     watch = setInterval(() => {
       const t = player.getCurrentTime ? player.getCurrentTime() : 0;
@@ -290,8 +300,13 @@ function show(i) {
       const r = t - a;
       if (t >= b - 3 || (st.chy && r >= st.chy)) $('chy').classList.remove('on');
       if (st.subs) {
-        const cur = st.subs.find(([x, y]) => r >= x && r < y);
-        if (cur) { $('subT').textContent = st.tag; if ($('subP').textContent !== cur[2]) $('subP').textContent = cur[2]; }
+        const cur = CH.find(([x, y]) => r >= x && r < y);
+        if (cur) {
+          $('subT').textContent = st.tag;
+          const [x, y, w] = cur, k = Math.min(w.length, 1 + Math.floor((r - x) / Math.max(.2, (y - x - .5)) * w.length));
+          const txt = w.slice(0, k).join(' ');
+          if ($('subP').textContent !== txt) $('subP').textContent = txt;
+        }
         $('sub').classList.toggle('on', !!cur);
       }
       if (t >= b - 0.55 || st8 === 0) { clearInterval(watch); goTo(i + 1); }
