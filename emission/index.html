@@ -12,10 +12,10 @@
 html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;color:#fff;overflow:hidden}
 #stage{position:relative;width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;margin:auto;top:50%;transform:translateY(-50%);background:var(--night);overflow:hidden;container-type:inline-size}
 #yt{position:absolute;inset:0;width:100%;height:100%}
-#yt iframe{width:100%;height:100%;pointer-events:none;transform:scale(1.22);transform-origin:50% 50%}
+#yt iframe{width:100%;height:100%;pointer-events:none;transform:translateY(-6.4%) scale(1.15);transform-origin:50% 100%}
 #yt{transform-origin:0 0;transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
 .ov{position:absolute;pointer-events:none}
-#logo{top:6.6cqw;right:2.6cqw;width:11cqw;opacity:0;transition:opacity .6s}
+#logo{top:4.8cqw;right:2.6cqw;width:11cqw;opacity:0;transition:opacity .6s}
 /* chyron */
 #chy{left:4.2cqw;bottom:8.4cqw;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1);opacity:0;transform:translateX(-3cqw)}
 #chy.on{opacity:1;transform:none}
@@ -99,14 +99,14 @@ html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;
 #srcTag small{background:var(--viol);color:var(--night);font-weight:800;font-size:1.05cqw;letter-spacing:.15cqw;padding:.3cqw .8cqw;display:flex;align-items:center}
 #srcTag span{background:var(--vio);font-weight:700;font-size:1.3cqw;letter-spacing:.12cqw;padding:.25cqw 1cqw;clip-path:polygon(0 0,100% 0,calc(100% - .6cqw) 100%,0 100%);padding-right:1.4cqw}
 /* barre de navigation par match */
-#nav{position:absolute;left:0;right:0;top:0;z-index:10;display:flex;align-items:center;gap:.6cqw;padding:.7cqw .8cqw;background:linear-gradient(180deg,rgba(10,13,33,.95),rgba(10,13,33,.75));border-bottom:.16cqw solid var(--viol);opacity:0;pointer-events:none;transition:opacity .3s}
+#nav{position:absolute;left:0;right:0;top:0;z-index:10;display:flex;align-items:center;gap:.5cqw;padding:.35cqw .7cqw;background:linear-gradient(180deg,rgba(10,13,33,.95),rgba(10,13,33,.75));border-bottom:.16cqw solid var(--viol);opacity:0;pointer-events:none;transition:opacity .3s}
 #stage:hover #nav,#nav.show{opacity:1;pointer-events:auto}
-#nav button{font:700 1.15cqw 'Barlow Condensed';background:rgba(61,31,107,.6);color:#fff;border:1px solid var(--viol);padding:.45cqw .8cqw;cursor:pointer;white-space:nowrap}
-#nav .mt{display:grid;grid-template-columns:auto auto;justify-items:center;align-items:center;column-gap:.3cqw;row-gap:.1cqw;padding:.3cqw .45cqw .2cqw}
-#nav .mt b{grid-column:1/3;font-weight:700;font-size:1.05cqw;letter-spacing:.05cqw;line-height:1;color:#c7bdf2}
+#nav button{font:700 1cqw 'Barlow Condensed';background:rgba(61,31,107,.6);color:#fff;border:1px solid var(--viol);padding:.3cqw .7cqw;cursor:pointer;white-space:nowrap}
+#nav .mt{display:grid;grid-template-columns:auto auto;justify-items:center;align-items:center;column-gap:.3cqw;row-gap:.1cqw;padding:.2cqw .4cqw .15cqw}
+#nav .mt b{grid-column:1/3;font-weight:700;font-size:.9cqw;letter-spacing:.05cqw;line-height:1;color:#c7bdf2}
 #nav .mt b em{font-style:normal;color:#fff;font-weight:800}
 #nav .mt.cur b{color:var(--night)}#nav .mt.cur b em{color:var(--night)}
-#nav .mt img{width:2.5cqw;height:2.5cqw;object-fit:contain}
+#nav .mt img{width:1.9cqw;height:1.9cqw;object-fit:contain}
 #nav .mt i{display:none}
 #nav .mt.cur{background:var(--viol)}
 #nav .sp{flex:1}
@@ -200,7 +200,7 @@ const SHOW = [
   C('PRS','3:25','3:55','LE FRANÇAIS DU MATCH : NADIR HIFI, STEP-BACK ET AND-ONE', true, ''),
   C('PRS','1:12','1:42','LE TEMPS FORT : DUNK PUIS TIR DE FELIZ', false, ''),
   C('PRS','8:04','8:36','LA FIN DE MATCH', false, '9e VICTOIRE DE RANG'),
-  {type:'clip', m:'PRS', own:true, vid:'tJW2LnRmCww', in:'14:02', out:'14:36', t:'LA RÉACTION : LE COACH DE PARIS', s:'« LE REAL N\'A JAMAIS AUSSI PEU MARQUÉ CETTE SAISON »', short:true, chy:3.5, zoom:'translate(-54.6%,-73.1%) scale(1.967)', tag:'COACH DE PARIS · TRADUCTION', subs:[
+  {type:'clip', m:'PRS', own:true, vid:'tJW2LnRmCww', in:'14:02', out:'14:36', t:'LA RÉACTION : LE COACH DE PARIS', s:'« LE REAL N\'A JAMAIS AUSSI PEU MARQUÉ CETTE SAISON »', short:true, chy:3.5, zoom:'translate(-60.6%,-50.1%) scale(2.087)', tag:'COACH DE PARIS · TRADUCTION', subs:[
     [3.5, 12, "Le Real n'a jamais aussi peu marqué cette saison : 75 points, pour la meilleure attaque de l'EuroLeague."],
     [12, 20, "On avait parlé de défense au retour de la trêve, et notre défense a clairement franchi un cap."],
     [20, 25, "Ce n'est pas le match qu'on attendait. On imaginait un match à 90 ou 100 points, comme tout le monde."],
@@ -377,11 +377,13 @@ function show(i) {
       const w = txt.split(' '), n = Math.ceil(w.length / 9), per = Math.ceil(w.length / n), d = (y - x) / n;
       for (let k = 0; k < n; k++) CH.push([x + k * d, x + (k + 1) * d, w.slice(k * per, (k + 1) * per)]);
     });
-    let playSince = 0, srcShown = false;
+    let playSince = 0, srcShown = false, sawPre = false; const loadAt = Date.now();
     watch = setInterval(() => {
       const t = player.getCurrentTime ? player.getCurrentTime() : 0;
       const st8 = player.getPlayerState ? player.getPlayerState() : -1;
-      if (st8 === 1 && t >= a) { if (!playSince) playSince = Date.now(); else if (Date.now() - playSince > 250) { wipeOut(); if (!srcShown) { srcShown = true; setTimeout(() => flashSrc(st.src || 'EUROLEAGUE TV'), 400); } } } else playSince = 0;
+      let vidOk = false; try { vidOk = player.getVideoData().video_id === st.vid; } catch (e) {}
+      if (vidOk && st8 === 1 && (t < a - 0.2 || Date.now() - loadAt > 5000)) sawPre = true;
+      if (sawPre && st8 === 1 && t >= a) { if (!playSince) playSince = Date.now(); else if (Date.now() - playSince > 250) { wipeOut(); if (!srcShown) { srcShown = true; setTimeout(() => flashSrc(st.src || 'EUROLEAGUE TV'), 400); } } } else playSince = 0;
       const r = t - a;
       if (t >= b - 3 || r >= chyDur) $('chy').classList.remove('on');
       if (st.subs) {
