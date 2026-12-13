@@ -62,10 +62,10 @@ html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;
 #news .ph{position:absolute;top:0;bottom:0;right:0;width:58cqw;background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%);display:none}
 #news.img .bx{width:44cqw}
 #news.img .ph{display:block}#news.img .lg{display:none}
-#news .bx{position:absolute;left:7.8cqw;top:9.5cqw;width:52cqw}
+#news .bx{position:absolute;left:7.8cqw;top:8cqw;width:52cqw}
 #news .bd{display:inline-block;background:var(--viol);color:var(--night);font-weight:800;font-size:1.6cqw;letter-spacing:.25cqw;padding:.3cqw 1.2cqw}
-#news h2{font-weight:800;font-size:5.4cqw;line-height:.95;margin:1.6cqw 0 1.8cqw;letter-spacing:.05cqw}
-#news p{font-weight:500;font-size:2.15cqw;line-height:1.3;color:#d6d0f2;border-left:.32cqw solid var(--viol);padding-left:1.4cqw}
+#news h2{font-weight:800;font-size:4.7cqw;line-height:.95;margin:1.6cqw 0 1.8cqw;letter-spacing:.05cqw}
+#news p{font-weight:500;font-size:1.95cqw;line-height:1.3;color:#d6d0f2;border-left:.32cqw solid var(--viol);padding-left:1.4cqw}
 #news .so{margin-top:2cqw;font-weight:700;font-size:1.3cqw;letter-spacing:.15cqw;color:#9c90cc}
 #news.on h2{animation:up .7s .15s both cubic-bezier(.2,.8,.2,1)}#news.on p{animation:fade .6s .5s both}
 /* start screen */
@@ -173,7 +173,7 @@ html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;
   </div>
 
   <div id="news"><div class="glow"></div><div class="ph" id="nPh"></div><div class="lg"><img id="nLogo" alt=""></div>
-    <div class="bx"><span class="bd">INFO OFFICIELLE</span><h2 id="nT"></h2><p id="nP"></p><div class="so" id="nS"></div></div></div>
+    <div class="bx"><span class="bd" id="nB">INFO OFFICIELLE</span><h2 id="nT"></h2><p id="nP"></p><div class="so" id="nS"></div></div></div>
 
   <div id="bump"><div class="glow"></div><div class="bar"></div><div class="tm l"><img id="bA" alt=""><span id="bAn"></span></div><div class="sc"><b id="bS"></b><small>LE RÉSUMÉ</small></div><div class="tm r"><img id="bB" alt=""><span id="bBn"></span></div></div>
   <div id="cards"><div class="glow"></div><div class="hd"><span class="bd">LES NOTES EUROLEAGUE FRANCE</span><h2 id="cT"></h2></div><div class="row" id="cR"></div></div>
@@ -250,6 +250,9 @@ const SHOW = [
   C('ZAL','6:45.3','7:03.6','LE TEMPS FORT', true, 'BASKONIA PASSE LA BARRE DES 100 POINTS'),
   C('ZAL','8:19.1','8:39.3','LA FIN DE MATCH', false, ''),
   {type:'news', grp:'ZAL', after:true, club:'ZAL', img:'masiulis-demission.jpg', pos:'center top', dur:14, short:true, t:'TOMAS MASIULIS QUITTE LE ZALGIRIS', p:'Moins de 24 heures après la défaite 93-107 face à Baskonia, sifflée par le public de Kaunas, l\'entraîneur a annoncé sa démission, une décision personnelle. Son assistant Mantas Sernius assure l\'intérim.', src:'COMMUNIQUÉ DU ZALGIRIS · EUROLEAGUE'},
+  {type:'news', grp:'HTA', badge:'REVUE DE PRESSE', club:'ASV', dur:14, short:true, t:'L\'ASVEL TOUT PRÈS D\'ÊTRE VENDUE AUX FRÈRES BUSS', p:'Tony Parker et le fonds associé à Jesse et Joey Buss, anciens dirigeants des Lakers, approchent d\'un accord pour la cession des parts majoritaires, autour de 50 M€. Exclusivité jusqu\'à fin décembre. Rien d\'officiel à ce stade.', src:'L\'ÉQUIPE (13/12/2026)'},
+  {type:'news', grp:'HTA', after:true, badge:'REVUE DE PRESSE', club:'HTA', dur:12, short:true, t:'HAPOEL TEL AVIV : ITOUDIS SUR LA SELLETTE', p:'Le club envisagerait de se séparer de Dimitris Itoudis. Avant le large succès contre l\'ASVEL, l\'Hapoel restait sur six défaites en sept matchs d\'EuroLeague, puis a gâché 19 points d\'avance à Eilat en championnat.', src:'ONE (ISRAËL), REPRIS PAR EUROHOOPS'},
+  {type:'news', badge:'REVUE DE PRESSE', club:'', dur:12, short:true, t:'NBA EUROPE : ADAM SILVER MAINTIENT LE CAP', p:'Le patron de la NBA assure que la ligue européenne lancée avec la FIBA démarrera bien la saison prochaine. Côté EuroLeague, Chus Bueno repousse tout accord avec la NBA à la saison 2028-29.', src:'EUROHOOPS (12/12/2026)'},
   {type:'card', dur:9, short:true}
 ];
 const PRI = ['PAO','PRS','HTA','FEN','PAR','VBC','DUB','VIR','MIL','ZAL'];
@@ -288,6 +291,8 @@ let LIST = SHOW;
 const LOGOS = 'https://note-des-joueurs.pages.dev/logos-hd/';
 const LG = c => LOGOS + (c === 'ASV' ? 'ASV_w' : c) + '.webp';
 const FLASH = [
+  "SELON L'ÉQUIPE, LES FRÈRES BUSS TOUT PROCHES DE RACHETER L'ASVEL (ENVIRON 50 M€)",
+  "NBA EUROPE : ADAM SILVER CONFIRME UN LANCEMENT LA SAISON PROCHAINE",
   "MOSES WRIGHT (ARMANI OLIMPIA MILAN) ÉLU MVP DE LA JOURNÉE 16",
   "OFFICIEL : TOMAS MASIULIS QUITTE LE BANC DU ZALGIRIS, MANTAS SERNIUS ASSURE L'INTÉRIM",
   "OLYMPIACOS PRIVÉ DE SASHA VEZENKOV (SPASME AU BICEPS) POUR LE DERBY",
@@ -421,7 +426,7 @@ function show(i) {
     { const k = nextClip(i + 1); if (k >= 0) preload(k, timeUntil(i, k)); }
     $('chy').classList.remove('on'); if (ready) { try { player.mute(); } catch (e) {} }
     $('card').classList.add('off'); $('logo').style.opacity = .9;
-    $('nLogo').src = LOGOS + st.club + '.webp'; $('news').classList.toggle('img', !!st.img); $('nPh').style.backgroundImage = st.img ? `url(${st.img})` : ''; $('nPh').style.backgroundPosition = st.pos || 'center'; $('nT').textContent = st.t; $('nP').textContent = st.p; $('nS').textContent = 'SOURCE : ' + st.src;
+    $('nB').textContent = st.badge || 'INFO OFFICIELLE'; $('nLogo').src = st.club ? LG(st.club) : $('logo').src; $('news').classList.toggle('img', !!st.img); $('nPh').style.backgroundImage = st.img ? `url(${st.img})` : ''; $('nPh').style.backgroundPosition = st.pos || 'center'; $('nT').textContent = st.t; $('nP').textContent = st.p; $('nS').textContent = (st.badge ? 'D\'APRÈS ' : 'SOURCE : ') + st.src;
     setTimeout(wipeOut, 150);
     timer = setTimeout(() => goTo(i + 1), st.dur * 1000);
   } else if (st.type === 'card') {
