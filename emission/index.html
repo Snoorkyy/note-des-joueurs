@@ -377,11 +377,12 @@ function show(i) {
       const w = txt.split(' '), n = Math.ceil(w.length / 9), per = Math.ceil(w.length / n), d = (y - x) / n;
       for (let k = 0; k < n; k++) CH.push([x + k * d, x + (k + 1) * d, w.slice(k * per, (k + 1) * per)]);
     });
-    let playSince = 0, srcShown = false, sawPre = false; const loadAt = Date.now();
+    let playSince = 0, srcShown = false, sawPre = false, ccOff = false; const loadAt = Date.now();
     watch = setInterval(() => {
       const t = player.getCurrentTime ? player.getCurrentTime() : 0;
       const st8 = player.getPlayerState ? player.getPlayerState() : -1;
       let vidOk = false; try { vidOk = player.getVideoData().video_id === st.vid; } catch (e) {}
+      if (vidOk && st8 === 1 && !ccOff) { ccOff = true; try { player.setOption('captions', 'track', {}); player.unloadModule('captions'); player.unloadModule('cc'); } catch (e) {} }
       if (vidOk && st8 === 1 && (t < a - 0.2 || Date.now() - loadAt > 5000)) sawPre = true;
       if (sawPre && st8 === 1 && t >= a) { if (!playSince) playSince = Date.now(); else if (Date.now() - playSince > 250) { wipeOut(); if (!srcShown) { srcShown = true; setTimeout(() => flashSrc(st.src || 'EUROLEAGUE TV'), 400); } } } else playSince = 0;
       const r = t - a;
