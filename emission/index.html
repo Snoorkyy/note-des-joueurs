@@ -454,14 +454,15 @@ function show(i) {
       const w = txt.split(' '), n = Math.ceil(w.length / 9), per = Math.ceil(w.length / n), d = (y - x) / n;
       for (let k = 0; k < n; k++) CH.push([x + k * d, x + (k + 1) * d, w.slice(k * per, (k + 1) * per)]);
     });
-    let playSince = 0, srcShown = false, sawPre = preOk, ccOff = false; const loadAt = Date.now();
+    let shown = false, pauses = 0, playSince = 0, srcShown = false, sawPre = preOk, ccOff = false; const loadAt = Date.now();
     watch = setInterval(() => {
       const t = player.getCurrentTime ? player.getCurrentTime() : 0;
       const st8 = player.getPlayerState ? player.getPlayerState() : -1;
       let vidOk = false; try { vidOk = player.getVideoData().video_id === st.vid; } catch (e) {}
       if (vidOk && st8 === 1 && !ccOff) { ccOff = true; P.forEach(q => { try { q.setOption('captions', 'track', {}); q.unloadModule('captions'); q.unloadModule('cc'); } catch (e) {} }); }
       if (vidOk && st8 === 1 && (t < a - 0.2 || Date.now() - loadAt > 7000)) sawPre = true;
-      if (sawPre && vidOk && st8 === 1 && t >= a - 0.25) { if (!playSince) playSince = Date.now(); else if (Date.now() - playSince > 150 || preOk) { wipeOut(); try { player.setVolume(0); player.unMute(); } catch (e) {} fadeVol(100, 500); if (!srcShown) { srcShown = true; setTimeout(() => flashSrc(st.src || 'EUROLEAGUE TV'), 400); } } } else playSince = 0;
+      if (!shown && sawPre && vidOk && st8 === 1 && t >= a - 0.25) { if (!playSince) playSince = Date.now(); else if (Date.now() - playSince > 150 || preOk) { shown = true; wipeOut(); try { player.setVolume(0); player.unMute(); } catch (e) {} fadeVol(100, 500); setTimeout(() => flashSrc(st.src || 'EUROLEAGUE TV'), 400); } } else if (!shown) playSince = 0;
+      if (shown && st8 === 2) { pauses++; if (pauses === 3) { try { player.playVideo(); } catch (e) {} } if (pauses === 10) { try { player.mute(); player.playVideo(); } catch (e) {} } }
       const r = t - a;
       if (t >= b - 3 || r >= chyDur) $('chy').classList.remove('on');
       if (st.subs) {
