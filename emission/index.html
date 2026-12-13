@@ -244,7 +244,8 @@ const wipeOut = () => { if (!wipe.classList.contains('in')) return; wipe.classLi
 function goTo(i) {
   if (busy) return; busy = true;
   wipeIn();
-  setTimeout(() => { busy = false; show(i); }, 520);
+  setTimeout(() => { try { if (ready) player.pauseVideo(); } catch (e) {} }, 470);
+  setTimeout(() => { busy = false; show(i); }, 560);
 }
 function show(i) {
   clearTimeout(timer); clearInterval(watch);
@@ -273,11 +274,12 @@ function show(i) {
     $('chy').classList.remove('on');
     setTimeout(() => $('chy').classList.add('on'), 600);
     const a = sec(st.in), b = sec(st.out);
-    player.loadVideoById({videoId: st.vid, startSeconds: a, endSeconds: b});
+    player.loadVideoById({videoId: st.vid, startSeconds: a, endSeconds: b + 4});
+    let playSince = 0;
     watch = setInterval(() => {
       const t = player.getCurrentTime ? player.getCurrentTime() : 0;
       const st8 = player.getPlayerState ? player.getPlayerState() : -1;
-      if (st8 === 1 && t >= a - 0.5) wipeOut();
+      if (st8 === 1 && t >= a - 0.3) { if (!playSince) playSince = Date.now(); else if (Date.now() - playSince > 350) wipeOut(); } else playSince = 0;
       const r = t - a;
       if (t >= b - 3 || (st.chy && r >= st.chy)) $('chy').classList.remove('on');
       if (st.subs) {
@@ -285,7 +287,7 @@ function show(i) {
         if (cur) { $('subT').textContent = st.tag; if ($('subP').textContent !== cur[2]) $('subP').textContent = cur[2]; }
         $('sub').classList.toggle('on', !!cur);
       }
-      if (t >= b - 0.6 || st8 === 0) { clearInterval(watch); goTo(i + 1); }
+      if (t >= b - 0.55 || st8 === 0) { clearInterval(watch); goTo(i + 1); }
     }, 150);
   }
 }
