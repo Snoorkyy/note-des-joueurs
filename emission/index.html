@@ -12,6 +12,7 @@
 html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;color:#fff;overflow:hidden}
 #stage{position:relative;width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;margin:auto;top:50%;transform:translateY(-50%);background:var(--night);overflow:hidden;container-type:inline-size}
 #yt{position:absolute;left:0;top:0;right:0;bottom:3.6cqw;overflow:hidden}
+#yt iframe.idle{opacity:0}
 #yt iframe{position:absolute;width:117cqw;height:65.81cqw;left:-1cqw;bottom:0;pointer-events:none}
 #yt{transform-origin:0 0;transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
 .ov{position:absolute;pointer-events:none}
@@ -154,7 +155,7 @@ html,body{height:100%;background:#000;font-family:'Barlow Condensed',sans-serif;
 </head>
 <body>
 <div id="stage">
-  <div id="yt"><div id="player"></div></div>
+  <div id="yt"><div id="player"></div><div id="player2"></div></div>
 
   <div id="card">
     <div class="glow"></div>
@@ -326,13 +327,27 @@ pos[0] = 0;
 requestAnimationFrame(loop);
 
 let player, ready = false, idx = -1, timer = null, watch = null;
+// deux lecteurs : le suivant se charge en coulisses pendant que l'autre joue (aucun habillage YouTube visible au démarrage)
+const P = [null, null]; let cur = 0, nReady = 0, pre = null;
+const PV = {controls: 0, modestbranding: 1, rel: 0, iv_load_policy: 3, playsinline: 1, disablekb: 1, fs: 0, cc_load_policy: 0, autoplay: 0};
+const frame = k => { try { return P[k].getIframe(); } catch (e) { return null; } };
+const setActive = k => { cur = k; player = P[k]; [0, 1].forEach(n => { const f = frame(n); if (f) f.classList.toggle('idle', n !== k); }); };
 window.onYouTubeIframeAPIReady = () => {
-  player = new YT.Player('player', {
-    videoId: 'iCV4LWghrQA',
-    playerVars: {controls: 0, modestbranding: 1, rel: 0, iv_load_policy: 3, playsinline: 1, disablekb: 1, fs: 0, cc_load_policy: 0, showinfo: 0, autoplay: 0},
-    events: {onReady: () => { ready = true; }}
+  ['player', 'player2'].forEach((id, k) => {
+    P[k] = new YT.Player(id, { videoId: 'iCV4LWghrQA', playerVars: PV,
+      events: {onReady: () => { try { P[k].mute(); } catch (e) {} if (++nReady === 2) { setActive(0); ready = true; } }} });
   });
 };
+const nextClip = j => { for (let k = j; k < LIST.length; k++) if (LIST[k].type === 'clip') return k; return -1; };
+const preload = (k, gap) => {
+  if (!ready || k < 0) return; if (pre && pre.k === k) return;
+  const st = LIST[k], o = P[1 - cur], a = sec(st.in), b = sec(st.out);
+  try { o.mute(); o.loadVideoById({videoId: st.vid, startSeconds: Math.max(0, a - gap), endSeconds: b + 4}); } catch (e) { return; }
+  pre = {k, vid: st.vid};
+  setTimeout(() => { try { o.setOption('captions', 'track', {}); o.unloadModule('captions'); o.unloadModule('cc'); } catch (e) {} }, 1200);
+};
+// temps avant l'affichage de l'étape k quand on est au début de l'étape j (hors clip)
+const timeUntil = (j, k) => { let t = 0; for (let n = j; n < k; n++) t += (LIST[n].dur || 0) + 0.56; return t; };
 
 const wipe = $('wipe');
 $('wLogo').src = $('logo').src;
@@ -364,6 +379,7 @@ function show(i) {
   $('cards').classList.toggle('on', st.type === 'cards');
   $('bump').classList.toggle('on', st.type === 'bump');
   if (st.type === 'bump') {
+    { const k = nextClip(i + 1); if (k >= 0) preload(k, timeUntil(i, k)); }
     $('chy').classList.remove('on'); if (ready) { try { player.mute(); } catch (e) {} }
     $('card').classList.add('off'); $('logo').style.opacity = 0;
     const mm = M[st.grp], nm = mm.s.split(/\s\d+-\d+\s/), [x, y] = mm.s.match(/(\d+)-(\d+)/).slice(1).map(Number);
@@ -375,6 +391,7 @@ function show(i) {
     return;
   }
   if (st.type === 'cards') {
+    { const k = nextClip(i + 1); if (k >= 0) preload(k, timeUntil(i, k)); }
     $('chy').classList.remove('on'); if (ready) { try { player.mute(); } catch (e) {} }
     $('card').classList.add('off'); $('logo').style.opacity = 0;
     const mm = M[st.m];
@@ -401,12 +418,14 @@ function show(i) {
     setTimeout(wipeOut, 150);
     timer = setTimeout(() => goTo(i + 1), st.dur * 1000);
   } else if (st.type === 'news') {
+    { const k = nextClip(i + 1); if (k >= 0) preload(k, timeUntil(i, k)); }
     $('chy').classList.remove('on'); if (ready) { try { player.mute(); } catch (e) {} }
     $('card').classList.add('off'); $('logo').style.opacity = .9;
     $('nLogo').src = LOGOS + st.club + '.webp'; $('news').classList.toggle('img', !!st.img); $('nPh').style.backgroundImage = st.img ? `url(${st.img})` : ''; $('nPh').style.backgroundPosition = st.pos || 'center'; $('nT').textContent = st.t; $('nP').textContent = st.p; $('nS').textContent = 'SOURCE : ' + st.src;
     setTimeout(wipeOut, 150);
     timer = setTimeout(() => goTo(i + 1), st.dur * 1000);
   } else if (st.type === 'card') {
+    { const k = nextClip(i + 1); if (k >= 0) setTimeout(() => preload(k, timeUntil(i, k) - 1.5), 1500); }
     $('chy').classList.remove('on');
     if (ready) { try { player.mute(); } catch (e) {} }
     const c = $('card'); c.classList.remove('off'); $('logo').style.opacity = 0;
@@ -423,8 +442,11 @@ function show(i) {
     if (showChy) setTimeout(() => $('chy').classList.add('on'), 900);
     const a = sec(st.in), b = sec(st.out);
     if (st.zoom) { $('yt').style.transform = st.zoom; }
-    player.loadVideoById({videoId: st.vid, startSeconds: Math.max(0, a - 1.5), endSeconds: b + 4});
-    try { player.unloadModule('captions'); } catch (e) {}
+    let preOk = false;
+    if (pre && pre.k === i) { let v = ''; try { v = P[1 - cur].getVideoData().video_id; } catch (e) {} if (v === st.vid) { try { player.mute(); } catch (e) {} setActive(1 - cur); preOk = true; } }
+    pre = null;
+    if (!preOk) player.loadVideoById({videoId: st.vid, startSeconds: Math.max(0, a - 3.5), endSeconds: b + 4});
+    let preDone = false;
     // sous-titres progressifs : morceaux courts, mots qui apparaissent au rythme de la parole
     const CH = [];
     (st.subs || []).forEach(([x, y, txt]) => {
@@ -432,14 +454,14 @@ function show(i) {
       const w = txt.split(' '), n = Math.ceil(w.length / 9), per = Math.ceil(w.length / n), d = (y - x) / n;
       for (let k = 0; k < n; k++) CH.push([x + k * d, x + (k + 1) * d, w.slice(k * per, (k + 1) * per)]);
     });
-    let playSince = 0, srcShown = false, sawPre = false, ccOff = false; const loadAt = Date.now();
+    let playSince = 0, srcShown = false, sawPre = preOk, ccOff = false; const loadAt = Date.now();
     watch = setInterval(() => {
       const t = player.getCurrentTime ? player.getCurrentTime() : 0;
       const st8 = player.getPlayerState ? player.getPlayerState() : -1;
       let vidOk = false; try { vidOk = player.getVideoData().video_id === st.vid; } catch (e) {}
-      if (vidOk && st8 === 1 && !ccOff) { ccOff = true; try { player.setOption('captions', 'track', {}); player.unloadModule('captions'); player.unloadModule('cc'); } catch (e) {} }
-      if (vidOk && st8 === 1 && (t < a - 0.2 || Date.now() - loadAt > 5000)) sawPre = true;
-      if (sawPre && st8 === 1 && t >= a) { if (!playSince) playSince = Date.now(); else if (Date.now() - playSince > 250) { wipeOut(); try { player.setVolume(0); player.unMute(); } catch (e) {} fadeVol(100, 500); if (!srcShown) { srcShown = true; setTimeout(() => flashSrc(st.src || 'EUROLEAGUE TV'), 400); } } } else playSince = 0;
+      if (vidOk && st8 === 1 && !ccOff) { ccOff = true; P.forEach(q => { try { q.setOption('captions', 'track', {}); q.unloadModule('captions'); q.unloadModule('cc'); } catch (e) {} }); }
+      if (vidOk && st8 === 1 && (t < a - 0.2 || Date.now() - loadAt > 7000)) sawPre = true;
+      if (sawPre && vidOk && st8 === 1 && t >= a - 0.25) { if (!playSince) playSince = Date.now(); else if (Date.now() - playSince > 150 || preOk) { wipeOut(); try { player.setVolume(0); player.unMute(); } catch (e) {} fadeVol(100, 500); if (!srcShown) { srcShown = true; setTimeout(() => flashSrc(st.src || 'EUROLEAGUE TV'), 400); } } } else playSince = 0;
       const r = t - a;
       if (t >= b - 3 || r >= chyDur) $('chy').classList.remove('on');
       if (st.subs) {
@@ -452,6 +474,7 @@ function show(i) {
         }
         $('sub').classList.toggle('on', !!cur);
       }
+      if (!preDone && vidOk && t >= b - 5) { preDone = true; const k = nextClip(i + 1); if (k >= 0) preload(k, (b - t) + 0.6 + timeUntil(i + 1, k)); }
       if (t >= b - 0.55 || st8 === 0) { clearInterval(watch); goTo(i + 1); }
     }, 150);
   }
