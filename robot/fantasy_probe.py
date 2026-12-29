@@ -1,27 +1,16 @@
 import json,os,re,sys,urllib.request
 sys.path.insert(0,os.path.dirname(__file__));import fantasy_league as F
 tk=os.environ["FANTASY_TOKEN"].strip().strip('"\'')
-def sh(v,n=500):return json.dumps(v,ensure_ascii=False)[:n]
-c=F._get("/leagues/10/config")["data"];print("cfg",list(c));
-for k in("previous_matchday","current_matchday","next_matchday"):print(k,sh(c.get(k)))
-md=c["previous_matchday"]["id"]
-def t(p):
+def sh(v,n=700):return json.dumps(v,ensure_ascii=False)[:n]
+c=F._get("/leagues/10/config")["data"];L=c["current_players_list_id"];print("cfg list",L,sh(c.get("current_round")),sh(c.get("matchdays"),500))
+r=F._get(f"/tournaments/{F.TOURNAMENT}",tk);print("TOUR",sh({k:v for k,v in r["data"].items() if k not in("user","owner")},1500))
+for p in(f"/players-lists/{L}/players",f"/players-lists/{L}",f"/players_lists/{L}/players",f"/lists/{L}/players",f"/leagues/10/players-lists/{L}/players",f"/leagues/10/players-lists/{L}",f"/players-lists/{L}/players?page=1"):
     try:
-        r=F._get(p,tk);d=r.get("data",r) if isinstance(r,dict) else r
-        print("OK",p,[k for k in r if k!="data"] if isinstance(r,dict) else"",type(d).__name__,len(d) if hasattr(d,"__len__") else"");return r
+        x=F._get(p,tk);print("OK",p,sh(x,1500))
     except Exception as e:print("--",p,str(e)[:60])
-for p in(f"/tournaments/{F.TOURNAMENT}/standings",f"/tournaments/{F.TOURNAMENT}/standings?matchday={md}"):
-    r=t(p)
-    if r:
-        d=r["data"];print(sh({k:v for k,v in r.items() if k!="data"}));print([(x["name"],x.get("position"),x.get("matchday_pts"),x.get("total_pts")) for x in d[:4]],{k:d[0][k] for k in d[0] if k!="user"})
-t(f"/tournaments/{F.TOURNAMENT}")
-nx=(c.get("current_matchday") or c.get("next_matchday") or {}).get("id",md)
-for p in("/leagues/10/players","/leagues/10/market","/players?league_id=10",f"/leagues/10/matchdays/{nx}/players",f"/matchdays/{nx}/players",f"/leagues/10/players?matchday={nx}","/leagues/10/stats","/leagues/10/players/stats"):
-    r=t(p)
-    if r:print(sh(r,900))
+def g(u):return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=90).read().decode("utf8","ignore")
 B="https://euroleaguefantasy.euroleaguebasketball.net/"
-def g(u):return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=60).read().decode("utf8","ignore")
-for u in("main.dart.js","flutter_bootstrap.js",""):
-    try:
-        s=g(B+u);print(u,len(s));q=sorted(set(re.findall(r'["\'`](/?[a-z\-]*(?:players|market|roster|matchdays|leagues|stats)[A-Za-z0-9_/\-?=&$.{}]{0,60})["\'`]',s)));print(q[:150]);print(re.findall(r'(?:src|href)="([^"]+js)"',s)[:8])
-    except Exception as e:print(u,str(e)[:80])
+h=g(B);b=g(B+"flutter_bootstrap.js");print(re.findall(r'<base[^>]*>|<script[^>]*>',h)[:8],re.findall(r'"mainJsPath":"[^"]+"|"entrypointBaseUrl":"[^"]+"|main\.dart[^"\']{0,20}',b+h)[:6])
+for n in set(re.findall(r'main\.dart[A-Za-z0-9._\-]*\.js',b+h)):
+    s=g(B+n);print(n,len(s))
+    q=set(re.findall(r'"([^"\s]{0,90}(?:players|market|roster|players-list|stats)[^"\s]{0,60})"',s));print(sorted(x for x in q if "/" in x and "assets" not in x)[:160])
