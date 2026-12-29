@@ -1,0 +1,20 @@
+name: Fantasy (classement et prix)
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "Mettre « 1 » pour un simple diagnostic (n'écrit rien)"
+        required: false
+permissions:
+  contents: write
+jobs:
+  fantasy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Diagnostic
+        if: ${{ github.event.inputs.probe }}
+        env:
+          FANTASY_TOKEN: ${{ secrets.FANTASY_TOKEN }}
+        run: python3 robot/fantasy_probe.py
