@@ -1,20 +1,30 @@
-name: Fantasy (classement et prix)
+name: Classement Fantasy
+# Met à jour « Notre ligue » (league.json) sur la page Fantasy, 4 fois par jour. Le jeu calcule les points à la fin de chaque journée.
 on:
+  schedule:
+    - cron: "17 5,10,16,22 * * *"   # 6h17, 11h17, 17h17, 23h17 heure de Paris (hiver)
   workflow_dispatch:
-    inputs:
-      probe:
-        description: "Mettre « 1 » pour un simple diagnostic (n'écrit rien)"
-        required: false
 permissions:
   contents: write
+concurrency:
+  group: fantasy
+  cancel-in-progress: false
 jobs:
-  fantasy:
+  classement:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Diagnostic
-        if: ${{ github.event.inputs.probe }}
+      - name: Lire le classement du jeu
         env:
           FANTASY_TOKEN: ${{ secrets.FANTASY_TOKEN }}
-        run: python3 robot/fantasy_probe.py
+        run: python3 robot/fantasy_update.py
+      - name: Publier
+        run: |
+          git config user.name "Robot EuroLeague France"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add league.json
+          git diff --cached --quiet && { echo "Rien à publier."; exit 0; }
+          git commit -q -m "Classement Fantasy à jour"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 8; done
+          exit 1

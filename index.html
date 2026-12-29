@@ -2155,7 +2155,7 @@ html.cardui .flag,html.cardui .fl{filter:none}
   /* ---------- Notre ligue : podium + top 10 (league.json) ---------- */
   let LG=null;
   function fxLeague(){const el=$("#fxleague");if(!el)return;
-    const lk=$("#promo-go"),go=lk?lk.href:"",pts=v=>String(v).replace(".",",");
+    const lk=$("#promo-go"),go=lk?lk.href:"",pts=v=>(+v).toLocaleString("fr-FR",{maximumFractionDigits:2});
     const draw=L=>{if(!L||!L.top||!L.top.length){el.hidden=true;return}const T=L.top;
       const pod=i=>T[i]?`<div class="pod p${i+1}"><div class="lgc"><span class="lgm">${i+1}</span><b class="lgt">${esc(T[i][0])}</b><small>${esc(T[i][1])}</small><span class="lgp">${pts(T[i][2])}<em>pts</em></span></div><div class="plinth">${i+1}</div></div>`:"";
       el.innerHTML=`<div class="lghead"><div><h3 class="fxh">🏆 Notre ligue</h3><p class="label">Championnat EuroLeague France · classement général après la J${L.round} · ${L.n} équipes</p></div>${go?`<a class="vbtn lgjoin" href="${esc(go)}" target="_blank" rel="noopener">Rejoindre la ligue</a>`:""}</div>
