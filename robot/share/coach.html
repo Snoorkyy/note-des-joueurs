@@ -5,15 +5,15 @@
 @font-face{font-family:SS;font-weight:700;src:url(a/source-sans-3-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:SS;font-weight:700;src:url(a/source-sans-3-latin-ext-700-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:1200px;height:1200px;overflow:hidden;background:#05091C;font-family:SS;color:#F4F6FF}
-.c{position:relative;width:1200px;height:1200px;overflow:hidden;background:radial-gradient(60% 40% at 90% 5%,rgba(255,181,71,.30),transparent 70%),radial-gradient(70% 45% at 0% 100%,rgba(0,58,255,.40),transparent 70%),linear-gradient(180deg,#0A1236,#05091C 70%)}
+body{width:1200px;height:1200px;overflow:hidden;background:#0C061B;font-family:SS;color:#F8F6FD}
+.c{position:relative;width:1200px;height:1200px;overflow:hidden;background:radial-gradient(60% 40% at 90% 5%,rgba(255,181,71,.30),transparent 70%),radial-gradient(70% 45% at 0% 100%,rgba(0,58,255,.40),transparent 70%),linear-gradient(180deg,#180C34,#0C061B 70%)}
 .top{position:absolute;left:56px;right:56px;top:44px;display:flex;justify-content:space-between;align-items:center}
-.pill{font-family:SC;font-weight:800;font-size:22px;letter-spacing:.18em;color:#05091C;background:#FFB547;padding:9px 18px;border-radius:999px}
+.pill{font-family:SC;font-weight:800;font-size:22px;letter-spacing:.18em;color:#0C061B;background:#FFB547;padding:9px 18px;border-radius:999px}
 .top img{height:48px}
-.k{position:absolute;left:56px;top:122px;font-family:SC;font-weight:800;font-size:26px;letter-spacing:.2em;color:#8E9AC4}
+.k{position:absolute;left:56px;top:122px;font-family:SC;font-weight:800;font-size:26px;letter-spacing:.2em;color:#9E8EC4}
 h1{position:absolute;left:56px;right:330px;top:156px;font-family:SC;font-weight:800;font-size:86px;line-height:.9;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.by{position:absolute;left:58px;top:250px;font-family:SC;font-weight:700;font-size:32px;color:#C2CBEF}.by b{color:#FFB547}
-.tot{position:absolute;right:56px;top:136px;width:250px;height:150px;border-radius:30px;background:linear-gradient(150deg,#FFB547,#FF5A64);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#140C00;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.by{position:absolute;left:58px;top:250px;font-family:SC;font-weight:700;font-size:32px;color:#D0C2EF}.by b{color:#FFB547}
+.tot{position:absolute;right:56px;top:136px;width:250px;height:150px;border-radius:30px;background:linear-gradient(150deg,#FFB547,#BFACEC);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#140C00;box-shadow:0 20px 50px rgba(0,0,0,.45)}
 .tot b{font-family:SC;font-weight:800;font-size:84px;line-height:.9}.tot span{font-family:SC;font-weight:800;font-size:22px;letter-spacing:.18em}
 /* terrain */
 .court{position:absolute;left:56px;right:56px;top:320px;height:690px;border-radius:36px;overflow:hidden;
@@ -29,8 +29,8 @@ h1{position:absolute;left:56px;right:330px;top:156px;font-family:SC;font-weight:
 .p .nm{font-family:SC;font-weight:800;font-size:28px;line-height:.95;text-transform:uppercase;margin-top:10px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .p .row{display:flex;align-items:center;gap:8px;margin-top:8px}
 .p .cl{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center}.p .cl img{width:26px;height:26px;object-fit:contain}
-.p .cl.t{width:auto;padding:0 10px;border-radius:999px;font-family:SC;font-weight:800;font-size:18px;color:#0B1638}
-.p .pt{min-width:84px;height:44px;padding:0 10px;border-radius:12px;background:#fff;color:#0B1638;display:grid;place-items:center;font-family:SC;font-weight:800;font-size:30px}
+.p .cl.t{width:auto;padding:0 10px;border-radius:999px;font-family:SC;font-weight:800;font-size:18px;color:#190D36}
+.p .pt{min-width:84px;height:44px;padding:0 10px;border-radius:12px;background:#fff;color:#190D36;display:grid;place-items:center;font-family:SC;font-weight:800;font-size:30px}
 .p.cp .pt{background:#FFB547}
 .p .x2{font-family:SC;font-weight:800;font-size:20px;color:#FFB547}
 .bench{position:absolute;left:56px;right:56px;top:1030px;display:flex;gap:10px}
@@ -39,10 +39,10 @@ h1{position:absolute;left:56px;right:330px;top:156px;font-family:SC;font-weight:
 .b .bp img{position:absolute;left:50%;top:3px;width:150%;transform:translateX(-50%)}
 .b .bp .ini{position:absolute;inset:0;display:grid;place-items:center;font-family:SC;font-weight:800;font-size:24px;color:#fff}
 .b .n{font-family:SC;font-weight:800;font-size:19px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.b .v{font-family:SC;font-weight:700;font-size:17px;color:#8E9AC4;white-space:nowrap}.b .v b{color:#fff}
+.b .v{font-family:SC;font-weight:700;font-size:17px;color:#9E8EC4;white-space:nowrap}.b .v b{color:#fff}
 .b.coach{border-color:rgba(255,181,71,.45)}
-.foot{position:absolute;left:56px;right:56px;bottom:22px;display:flex;justify-content:space-between;font-family:SC;font-weight:800;font-size:22px;letter-spacing:.14em;color:#8E9AC4}.foot b{color:#fff}
-.st3{position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,#002395 0 33.3%,#fff 33.3% 66.6%,#ED2939 66.6%)}
+.foot{position:absolute;left:56px;right:56px;bottom:22px;display:flex;justify-content:space-between;font-family:SC;font-weight:800;font-size:22px;letter-spacing:.14em;color:#9E8EC4}.foot b{color:#fff}
+.st3{position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,#452396 0 33.3%,#fff 33.3% 66.6%,#7D56D7 66.6%)}
 </style></head><body><div class="c"><div id="x"></div><div class="foot"><b>EUROLEAGUE-FRANCE.COM</b><span>CHAMPIONNAT EUROLEAGUE FRANCE · FANTASY CHALLENGE</span></div><div class="st3"></div></div>
 <script>
 const f1=n=>(Math.round(n*10)/10).toFixed(1).replace('.0','').replace('.',',');
