@@ -39,6 +39,18 @@ def fin(d, i):
             "message": ("Tous les résultats, top 5, Français et classement." if J else "Résultats du soir, top 5 et Français.") + " Touche pour vérifier et publier.",
             "click": f"{SITE}/stories/#" + (f"j{m['round']}" if J else jour), "priority": 4, "tags": ["checkered_flag"]}
 
+def carrousel(d, i, maintenant=None):
+    """Fin de journée : le carrousel (dessiné par la page) est annoncé le lendemain à 11 h, demandé le 30/12/2026."""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    m = next(x for x in d["matches"] if x["id"] == i); M = [x for x in d["matches"] if x["round"] == m["round"]]
+    if len(M) < 10: return None
+    h = datetime.fromisoformat(max(x["date"] for x in M) + "T11:00:00").replace(tzinfo=ZoneInfo("Europe/Paris")) + timedelta(days=1); r = m["round"]
+    msg = {"title": f"Carrousel journée {r} prêt", "message": "Mets ta photo de match, vérifie le titre et la légende, puis publie.", "click": f"{SITE}/stories/#carrousel-j{r}", "priority": 4, "tags": ["basketball"]}
+    s = int(h.timestamp())
+    if s > (maintenant or time.time()) + 60: msg["delay"] = str(s)
+    return msg
+
 def annonce(ident, quand, dry):
     from datetime import datetime
     p = next(x for x in json.load(open(os.path.join(ROOT, "stories", "pret.json"), encoding="utf-8")) if x["id"] == ident)
@@ -79,6 +91,6 @@ if __name__ == "__main__":
         if ids:
             if not dry: en_ligne(ids)
             d = json.load(open(os.path.join(ROOT, "data.json"), encoding="utf-8")); L = [match(d, i) for i in ids]
-            if "--fin" in sys.argv: L += [x for x in [fin(d, ids[-1])] if x]
+            if "--fin" in sys.argv: L += [x for x in [fin(d, ids[-1]), fin(d, ids[-1]) and carrousel(d, ids[-1])] if x]
             for x in L: ok = envoyer(x, dry) and ok
     sys.exit(0 if ok else 1)

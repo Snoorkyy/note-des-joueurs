@@ -2,6 +2,7 @@
 // Secrets Cloudflare (jamais dans ce dépôt, qui est public) : IG_TOKEN = clé Meta du robot, IG_CODE = code choisi par Démian.
 // GET  -> {pret} ; GET + en-tête x-code -> {pret, compte, publiees:[clés des 24 h]} (vérifie la clé sans rien publier)
 // POST corps JSON {carrousel, images:[numéros], legende} + x-code -> publie UN carrousel préparé dans stories/pret.json (30/12/2026) ; même réponse, un carrousel ne sort qu'une fois.
+// POST corps image/jpeg + x-depot : garde une image de carrousel (24 h) et rend {depot:id} ; le JSON du carrousel cite alors {depots:[ids], identifies}.
 // POST corps image/jpeg 1080x1920 + en-tête x-code -> {ok, id} ou {ok, deja:true} si la même image a déjà été publiée depuis moins de 24 h.
 const PAGE = "110960224167051", G = "https://graph.facebook.com/v23.0/", JOUR = 864e5;
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -103,16 +104,30 @@ async function mener(env, h, cle, img, creer, patience) {
 }
 
 async function carrousel(request, env, q) {
-  const lu = await env.ASSETS.fetch(new URL("/stories/pret.json", request.url)), p = (await lu.json()).find(x => x.id === q.carrousel && x.type === "carrousel");
-  if (!p) return J({ error: "Ce carrousel n'est plus disponible" }, 404);
-  const N = [...new Set((Array.isArray(q.images) ? q.images : p.images.map((_, i) => i)).map(Number))].filter(i => p.images[i]).sort((a, b) => a - b).slice(0, 10);
-  if (N.length < 2) return J({ error: "Il faut au moins 2 images pour un carrousel" }, 400);
-  const legende = String(typeof q.legende === "string" ? q.legende : p.legende || "").trim();
+  const id = String(q.carrousel || ""); let images, tags, legende = q.legende;
+  if (!/^carrousel-[\w-]{1,60}$/.test(id)) return J({ error: "Ce carrousel n'est plus disponible" }, 404);
+  const lien = u => new URL(u, request.url).href;
+  if (Array.isArray(q.depots)) {                    // images dessinées sur le téléphone, déposées juste avant
+    const D = q.depots.slice(0, 10).filter(d => /^[0-9a-f]{24}$/.test(d));
+    const n = await env.DB.prepare("SELECT COUNT(*) n FROM insta WHERE etat='depot' AND id IN (" + D.map(() => "?").join(",") + ")").bind(...D).first().catch(() => ({ n: 0 }));
+    // Déjà publié : les dépôts ont été effacés, la ligne du carrousel répond « déjà » dans mener().
+    if (n.n !== D.length && !await env.DB.prepare("SELECT id FROM insta WHERE h=?").bind(await sha("carrousel:" + id)).first()) return J({ error: "Images perdues en route. Réessaie." }, 409);
+    images = D.map(d => lien("/i/" + d + ".jpg")); tags = q.identifies;
+  } else {
+    const lu = await env.ASSETS.fetch(new URL("/stories/pret.json", request.url)), p = (await lu.json()).find(x => x.id === id && x.type === "carrousel" && x.images);
+    if (!p) return J({ error: "Ce carrousel n'est plus disponible" }, 404);
+    const N = [...new Set((Array.isArray(q.images) ? q.images : p.images.map((_, i) => i)).map(Number))].filter(i => p.images[i]).sort((a, b) => a - b).slice(0, 10);
+    images = N.map(i => lien("/stories/" + p.images[i].src)); tags = (p.identifies || []).filter(t => N.includes(t.image)).map(t => ({ ...t, image: N.indexOf(t.image) }));
+    if (typeof legende !== "string") legende = p.legende;
+  }
+  legende = String(legende || "").trim();
+  tags = (Array.isArray(tags) ? tags : []).filter(t => t && /^[\w.]{1,30}$/.test(t.compte)).slice(0, 10);
+  if (images.length < 2) return J({ error: "Il faut au moins 2 images pour un carrousel" }, 400);
   if (legende.length > 2200) return J({ error: "Légende trop longue (2 200 caractères maximum)" }, 400);
-  return mener(env, await sha("carrousel:" + p.id), p.id, null, async () => {
+  const rep = await mener(env, await sha("carrousel:" + id), id, null, async () => {
     const ig = (await compte(env)).id; let note;
-    const enfants = await Promise.all(N.map(async i => {
-      const o = { image_url: new URL("/stories/" + p.images[i].src, request.url).href, is_carousel_item: "true" }, T = (p.identifies || []).filter(t => t.image === i).map(t => ({ username: t.compte, x: t.x, y: t.y }));
+    const enfants = await Promise.all(images.map(async (u, i) => {
+      const o = { image_url: u, is_carousel_item: "true" }, T = tags.filter(t => t.image === i).map(t => ({ username: t.compte, x: +t.x || .5, y: +t.y || .3 }));
       if (T.length) try { return (await graph(env, ig + "/media", { ...o, user_tags: JSON.stringify(T) })).id; } catch (e) { note = "L'identification sur la photo a été refusée par Instagram : ajoute-la à la main (Modifier, Identifier)."; }
       return (await graph(env, ig + "/media", o)).id;
     }));
@@ -125,6 +140,8 @@ async function carrousel(request, env, q) {
     }
     return { c: (await graph(env, ig + "/media", { media_type: "CAROUSEL", children: enfants.join(","), caption: legende })).id, note };
   }, 3e4);
+  if (rep.status === 200) await env.DB.prepare("DELETE FROM insta WHERE etat='depot'").run().catch(() => {});
+  return rep;
 }
 
 async function publier({ request, env }) {
@@ -135,6 +152,12 @@ async function publier({ request, env }) {
   }
   const img = await request.arrayBuffer(), o = new Uint8Array(img);
   if (o.length < 5000 || o.length > 1500000 || o[0] !== 0xFF || o[1] !== 0xD8) return J({ error: "Image refusée" }, 400);
+  if (request.headers.get("x-depot")) {
+    const id = hex(crypto.getRandomValues(new Uint8Array(12)));
+    await env.DB.prepare("DELETE FROM insta WHERE etat='depot' AND ts<?").bind(Date.now() - JOUR).run();
+    await env.DB.prepare("INSERT INTO insta (id,h,img,etat,cle,ts) VALUES (?,?,?,'depot','',?)").bind(id, "depot:" + id, img, Date.now()).run();
+    return J({ ok: true, depot: id });
+  }
   const cle = (request.headers.get("x-cle") || "").replace(/[^\w-]/g, "").slice(0, 80);
   return mener(env, await sha(img), cle, img, async id => {
     const ig = (await compte(env)).id, url = new URL("/i/" + id + ".jpg", request.url).href;

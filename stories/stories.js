@@ -18,7 +18,7 @@
     })));
   }
   var IM = {};
-  function img(u) { return IM[u] || (IM[u] = new Promise(function (ok) { var i = new Image(); i.crossOrigin = "anonymous"; i.onload = function () { ok(i); }; i.onerror = function () { delete IM[u]; ok(null); }; i.src = B + u; })); }
+  function img(u) { return IM[u] || (IM[u] = new Promise(function (ok) { var i = new Image(); i.crossOrigin = "anonymous"; i.onload = function () { ok(i); }; i.onerror = function () { delete IM[u]; ok(null); }; i.src = /^(blob|data):/.test(u) ? u : B + u; })); }
   function lg(x, g, a, b, c, d, st) { var r = x.createLinearGradient(a, b, c, d); st.forEach(function (s) { r.addColorStop(s[0], s[1]); }); x.fillStyle = r; }
   function rg(x, cx, cy, r, c, sy) { x.save(); x.translate(cx, cy); x.scale(1, sy || 1); var g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, c); g.addColorStop(1, c.replace(/[\d.]+\)$/, "0)")); x.fillStyle = g; x.fillRect(-r, -r, 2 * r, 2 * r); x.restore(); }
   async function fond(x, H, dy) {
@@ -208,7 +208,7 @@
     add("couverture", "Couverture", async function (x) {
       var p = O.photo && await img(O.photo.src), t = O.titre || ["Ce qu’il faut", "retenir"];
       if (p) { lg(x, 0, 0, 0, 0, HC, [[0, "#240A64"], [1, "#240A64"]]); x.fillRect(0, 0, W, HC); photo(x, p, O.photo, 0, 0, W, 960); lg(x, 0, 0, 0, 0, 230, [[0, "rgba(24,6,70,.62)"], [1, "rgba(24,6,70,0)"]]); x.fillRect(0, 0, W, 230); voile(x, 560, 962); x.fillStyle = "#240A64"; x.fillRect(0, 960, W, 390); rg(x, 540, 1400, 760, "rgba(110,58,226,.75)", .55); }
-      else { var im = await detoure(mvp[0]); joueur(x, im, 540, 120, 1240); voile(x, 640, 1000); x.fillStyle = "#240A64"; x.fillRect(0, 1000, W, 350); }
+      else { var im = await detoure(O.vedette || mvp[0]); joueur(x, im, 540, 120, 1240); voile(x, 640, 1000); x.fillStyle = "#240A64"; x.fillRect(0, 1000, W, 350); }
       await marque(x, O.logo === "gauche" ? 60 : 772, 54, 250); surt(x, O.surtitre || "L’essentiel de la " + k, 540, 900, 46, "center");
       x.font = "400 100px 'ELF Anton'"; var z1 = Math.min(212, 968 / x.measureText(CAP(t[0])).width * 100), z2 = Math.min(212, 968 / x.measureText(CAP(t[1])).width * 100), ech = Math.min(1, 312 / ((z1 + z2) * .9)); z1 *= ech; z2 *= ech; var y1 = 930 + z1 * .9 + 8, y2 = y1 + z2 * .9 + 34, d = (1296 - y2) / 2; d = Math.max(-10, d); T(x, CAP(t[0]), 540, y1 + d, z1, { a: "center" }); T(x, CAP(t[1]), 540, y2 + d, z2, { a: "center", deg: 1 }); });
 
@@ -272,5 +272,32 @@
       y += hb + 16; var mq = Math.abs(q.hs - q.as), eg = ec.filter(function (u) { return Math.abs(u.hs - u.as) === mq; }).length, bl = [["+" + Math.abs(g.hs - g.as), "plus gros écart", g], [String(mq), (mq > 1 ? "points" : "point") + " d’écart" + (eg > 1 ? ", " + eg + " fois" : ""), q]]; for (var u = 0; u < 2; u++) { var X3 = u ? 548 : 60, f = bl[u]; tuile(x, X3, y, 472, 190); var tw = T(x, f[0], X3 + 24, y + 116, 104, {}).w; T(x, f[1], X3 + 26, y + 166, 36, { f: "ELF Barlow", max: 420, c: LI }); logo(x, await L(f[2].home), X3 + 286, y + 78, 84); logo(x, await L(f[2].away), X3 + 404, y + 78, 84); } });
     return out;
   }
-  window.ELFStories = { carrousel: carrousel, presentation: presentation, accents: accents, match: match, soir: soir, journee: journee, jour: jour, noms: CO };
+  /* Titre de une et légende écrits tout seuls à la fin d'une journée (30/12/2026). Une vraie phrase sur deux lignes ; variantes pour ne pas se répéter. */
+  function une(D, r) {
+    var M = D.matches.filter(function (m) { return m.round === r; }), ids = M.map(function (m) { return m.id; }), R = D.notes.filter(function (n) { return ids.indexOf(n[1]) >= 0; }).sort(function (a, b) { return b[6] - a[6] || b[4] - a[4]; }), s = D.standings, rang = {}, D2 = { matches: D.matches.filter(function (m) { return m.round < r; }) };
+    if (s && s.round === r) s.rows.forEach(function (q) { rang[q[1]] = q[0]; });
+    var v = function (a) { return a[r % a.length]; }, C = {}; ["PRS", "ASV"].forEach(function (c) { var m = M.find(function (q) { return q.home === c || q.away === c; }); if (!m) return; var a = serie({ matches: D.matches.filter(function (q) { return q.round <= r; }) }, c), b = serie(D2, c); C[c] = { m: m, g: a.v, n: a.n, av: b, sc: m.home === c ? m.hs + "-" + m.as : m.as + "-" + m.hs, ec: Math.abs(m.hs - m.as) }; });
+    var P = C.PRS, A = C.ASV, L = [], K = "PRS", t, detail, bilanC = function (c, x) { return (x.n > 1 ? x.n + "e " + (x.g ? "victoire" : "défaite") + " de suite" : (x.g ? "victoire " : "défaite ") + x.sc) + (rang[c] ? " et une " + rang[c] + (rang[c] === 1 ? "re" : "e") + " place" : ""); };
+    if (P && P.g && P.av.n >= 3 && !P.av.v) L.push([9, "PRS", v([["Paris relève", "enfin la tête"], ["Paris retrouve", "enfin le sourire"]])]);
+    if (A && A.g && A.av.n >= 3 && !A.av.v) L.push([9.5, "ASV", v([["La LDLC ASVEL", "relève la tête"], ["La LDLC ASVEL", "respire enfin"]])]);
+    if (P && A && P.g && A.g) L.push([8.5, "", v([["Journée parfaite", "pour nos clubs"], ["Nos deux clubs", "font le plein"]])]);
+    if (P && P.g && P.n >= 3) L.push([8, "PRS", v([["Paris ne", "s’arrête plus"], ["Rien n’arrête", "ce Paris-là"], ["Paris enchaîne", "et y croit"]])]);
+    if (A && A.g && A.n >= 3) L.push([8, "ASV", v([["La LDLC ASVEL", "ne s’arrête plus"], ["La LDLC ASVEL", "enchaîne encore"]])]);
+    if (P && !P.g && P.n >= 3) L.push([7, "PRS", v([["Paris ne voit", "pas le bout"], ["Paris n’y", "arrive plus"], ["Paris ne", "s’en sort plus"]])]);
+    if (P && P.g) L.push([6.5, "PRS", v([["Paris fait", "le travail"], ["Paris prend", "la victoire"], ["Paris répond", "présent"]])]);
+    if (A && A.g) L.push([6, "ASV", v([["La LDLC ASVEL", "fait le travail"], ["La LDLC ASVEL", "répond présent"]])]);
+    if (P && A && !P.g && !A.g) L.push([5.5, "", v([["Journée noire", "pour nos clubs"], ["Rien ne va", "pour nos clubs"]])]);
+    if (R[0]) L.push([R[0][6] >= 10 ? 8.8 : R[0][6] >= 9.5 ? 5.2 : 4, R[0][2], [nom(D, R[0][0]) + " était", v(["injouable", "intenable"])], R[0]]);
+    L.sort(function (a, b) { return b[0] - a[0]; }); t = L[0][2]; K = L[0][1];
+    var m0 = R[0], pr = (D.players[m0[0]].name.split(",")[1] || "").trim(), mv = pr + " " + nom(D, m0[0]), x = C[K];
+    detail = x ? bilanC(K, x) + (x.g ? " 📈" : " 📉") : K === "" ? "Paris " + P.sc + " et la LDLC ASVEL " + A.sc : "noté " + f1(m0[6]).replace("10,0", "10") + " avec " + CO[m0[2]];
+    var eq = s && s.round === r ? s.rows.filter(function (u) { return u[3] === s.rows[9][3]; }) : [], NB = ["", "", "", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf"];
+    var l2 = mv + " est notre MVP de la journée avec " + f1(m0[6]).replace("10,0", "10") + "." + (eq.length > 2 ? " Et " + (NB[eq.length] || eq.length) + " équipes sont à " + eq[0][3] + "-" + eq[0][4] + " : tout est ouvert." : "");
+    var q = v(["Ton MVP de la journée, c’est qui ? 👇", "Qui t’a le plus impressionné ? 👇", "Quelle note tu changes ? 👇"]);
+    var ph = O_PH[K], cm = x ? x.m : M.find(function (q) { return q.id === m0[1]; });
+    return { titre: t, club: K, match: CO[cm.home] + " – " + CO[cm.away], photo: ph || null, vedette: x ? (R.find(function (n) { return n[2] === K; }) || m0)[0] : m0[0],
+      legende: function (T) { T = T || t; return T.join(" ").trim() + " : " + detail + "\n\n" + l2 + "\n\n" + q + "\n\n#EuroLeague #EuroLeagueFrance #ParisBasketball #ASVEL #LDLCASVEL"; } };
+  }
+  var O_PH = { PRS: { src: "stories/ph/paris-1.webp", x: .186, y: .055, w: .6 } };   /* photos de secours, par club */
+  window.ELFStories = { une: une, carrousel: carrousel, presentation: presentation, accents: accents, match: match, soir: soir, journee: journee, jour: jour, noms: CO };
 })();
