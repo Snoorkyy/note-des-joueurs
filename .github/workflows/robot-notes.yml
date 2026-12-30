@@ -5,6 +5,8 @@ on:
   schedule:
     # mardi-vendredi seulement (seuls soirs de matchs EuroLeague 2026-27), toutes les 10 min de 18h à 1h heure de Paris (hiver) ;
     # en plus, robot/run.py s'arrête aussitôt si aucun match n'est au calendrier ce soir-là.
+    # 30/12/2026 : départ dès l'après-midi (le 29/12, GitHub n'a rien lancé avant 23h27) ; robot/soir.py attend ensuite la fin des matchs.
+    - cron: "8,23,38,53 13-16 * * 2-5"
     - cron: "*/10 17-23 * * 2-5"
     - cron: "*/10 0 * * 3-6"
   workflow_dispatch:
@@ -23,13 +25,14 @@ on:
         required: false
 permissions:
   contents: write
+  actions: write        # relais : le robot se relance lui-même si la soirée dépasse la durée maximale d'un passage
 concurrency:
   group: robot-notes
   cancel-in-progress: false
 jobs:
   notes:
     runs-on: ubuntu-latest
-    timeout-minutes: 215
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
       - name: Contrôle (sans publication)
@@ -41,13 +44,14 @@ jobs:
           CODES: ${{ github.event.inputs.codes }}
           SHARE: ${{ github.event.inputs.share }}
           STORY: ${{ github.event.inputs.story }}
+          GH_TOKEN: ${{ github.token }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           git config user.name "Robot EuroLeague France"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           pw_ready=0; start=$(date +%s); final=0
           # GitHub ne déclenche le cron qu'environ toutes les 50 min : le passage reste donc actif et revérifie
-          # toutes les 2 min tant qu'un match du soir est en cours (3 h 20 max), pour publier quelques minutes après la fin.
+          # toutes les 2 min tant qu'un match du soir reste à noter (5 h 40 max, puis relais), pour publier quelques minutes après la fin.
           while :; do
             published=0
             for attempt in 1 2 3; do
@@ -59,7 +63,7 @@ jobs:
               else python3 robot/run.py; fi
               rc=$?
               set -e
-              [ $rc -ne 0 ] && final=$rc
+              final=$rc
               [ -f robot/commit_msg.txt ] || break
               if [ -f robot/share_queue.json ]; then
                 if [ $pw_ready = 0 ]; then pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null && pw_ready=1; fi
@@ -73,10 +77,18 @@ jobs:
               echo "Conflit de publication, nouvel essai ($attempt)"; sleep 10
             done
             [ -n "$CODES$SHARE$STORY" ] && break
+            python3 robot/soir.py || echo "0 0" > robot/soir.txt
+            read -r n attente < robot/soir.txt || true
             p=$(cat robot/pending.txt 2>/dev/null || echo 0)
-            [ "$p" -gt 0 ] 2>/dev/null || break
-            [ $(( $(date +%s) - start )) -lt 12000 ] || { echo "Fin de veille (3 h 20)."; break; }
-            echo "$p match(s) en cours : nouveau passage dans 2 min."; sleep 120
+            if [ "${n:-0}" -le 0 ] && [ "$p" -le 0 ]; then break; fi
+            [ "${n:-0}" -gt 0 ] || attente=0
+            reste=$(( 20400 - ( $(date +%s) - start ) ))
+            if [ "$reste" -le 120 ]; then
+              echo "Durée maximale atteinte : relais."; gh workflow run robot-notes.yml -R "$GITHUB_REPOSITORY" --ref main || echo "::warning::relais impossible"; break
+            fi
+            [ "$attente" -ge 120 ] || attente=120
+            [ "$attente" -le "$reste" ] || attente=$reste
+            echo "${n:-0} match(s) à noter ce soir : nouveau passage dans $(( attente / 60 )) min."; sleep "$attente"
           done
           echo "RC=$final" >> "$GITHUB_ENV"
           exit $final

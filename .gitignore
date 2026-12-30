@@ -2,3 +2,5 @@ __pycache__/
 robot/commit_msg.txt
 robot/share_queue.json
 robot/newsletter_meta.json
+robot/soir.txt
+robot/pending.txt

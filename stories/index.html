@@ -1,0 +1,41 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Stories prêtes · EuroLeague France</title>
+<link rel="icon" href="embleme.webp"><link rel="apple-touch-icon" href="embleme.webp"><link rel="stylesheet" href="saira.css">
+<style>
+@font-face{font-family:Anton;src:url(anton.woff2)}@font-face{font-family:Barlow;font-weight:700;src:url(barlow.woff2)}
+*{box-sizing:border-box;margin:0}body{background:#3D1A86;background:linear-gradient(170deg,#5A2BB5,#3D1A86 60%) fixed;color:#fff;font:700 18px/1.3 Barlow,Arial;padding:18px 0 90px;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:auto}header{padding:0 16px 14px}header img{width:170px;display:block;margin-bottom:12px}h1{font:400 38px/1.12 Anton;text-transform:uppercase}#etat{color:#d9c8ff;margin-top:6px}
+section{margin:22px 0 0}h2{font:400 26px/1.15 Anton;text-transform:uppercase;padding:0 16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}h2 small{font:700 17px Barlow;color:#d9c8ff;text-transform:none}
+.r{display:flex;gap:12px;overflow-x:auto;padding:12px 16px 6px;scroll-snap-type:x proximity;scroll-padding-left:16px}.s{flex:0 0 43%;max-width:230px;scroll-snap-align:start}
+.s button{all:unset;display:block;width:100%;cursor:pointer}.v{aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#2A1266;display:grid;place-items:center;color:#c9b6ff}.v img{width:100%;height:100%;object-fit:cover;display:block}
+.s p{margin-top:7px;font-size:17px}button:focus-visible,.b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.b{display:block;width:calc(100% - 32px);margin:8px 16px 0;border:0;border-radius:10px;background:#fff;color:#3D1A86;font:400 21px/1 Anton;text-transform:uppercase;padding:16px;cursor:pointer}.b[disabled]{opacity:.45}.b.o{background:#7A49DE;color:#fff}
+.n{background:#fff;color:#3D1A86;border-radius:5px;font:700 14px Barlow;padding:2px 7px}
+</style></head><body><main><header><img src="logo.webp" alt="EuroLeague France"><h1>Stories prêtes</h1><p id="etat">Chargement…</p></header><div id="liste"></div></main>
+<script src="../card/elf-card.js"></script><script src="stories.js"></script>
+<script>
+const $=s=>document.querySelector(s),AS=location.search.includes('assistant');let sig='',vus=new Set;
+const net=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').toLowerCase();
+async function jpg(s){const c=document.createElement('canvas');await s.draw(c);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));c.width=c.height=1;return b}
+function telecharger(fs){for(const f of fs){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}}
+async function envoyer(fs){if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs})}catch(e){if(e.name!=='AbortError')telecharger(fs)}}else telecharger(fs)}
+let file=Promise.resolve();
+function bloc(titre,sous,id,S,neuf){
+  const se=document.createElement('section'),h=document.createElement('h2');h.textContent=titre;const sm=document.createElement('small');sm.textContent=sous;h.append(sm);if(neuf){const n=document.createElement('span');n.className='n';n.textContent='Nouveau';h.append(n)}
+  const r=document.createElement('div');r.className='r';const b=document.createElement('button');b.className='b o';b.textContent='Préparer les '+S.length+' stories';const F=[];
+  S.forEach((s,i)=>{const d=document.createElement('div');d.className='s';d.innerHTML='<button><div class="v">…</div></button><p></p>';d.querySelector('p').textContent=s.titre;d.querySelector('button').setAttribute('aria-label','Partager : '+s.titre);d.querySelector('button').onclick=()=>F[i]?envoyer([F[i]]):go();r.append(d)});
+  let lance=0;const go=()=>{if(lance)return;lance=1;b.disabled=true;b.textContent='Préparation…';file=file.then(async()=>{for(let i=0;i<S.length;i++){const bl=await jpg(S[i]);F[i]=new File([bl],net(id+'-'+(i+1)+'-'+S[i].key)+'.jpg',{type:'image/jpeg'});const im=new Image;im.alt=S[i].titre;im.src=URL.createObjectURL(bl);r.children[i].querySelector('.v').replaceChildren(im)}b.disabled=false;b.className='b';b.textContent='Partager les '+S.length+' stories'}).catch(()=>{lance=0;b.disabled=false;b.textContent='Réessayer'})};
+  b.onclick=()=>F.length===S.length&&!b.disabled?envoyer(F):go();se.append(h,r,b);se.go=go;return se}
+async function charger(){
+  let D;try{D=await(await fetch('../data.json?'+Date.now(),{cache:'no-store'})).json()}catch(e){$('#etat').textContent='Connexion impossible, nouvel essai dans une minute.';return}
+  ELFStories.accents(D);window.DATA=D;if(AS)return;const s=D.updated+'|'+D.matches.length;const nb=D.matches.filter(m=>!vus.has(m.id)).length;
+  $('#etat').textContent='Notes à jour le '+ELFStories.jour(D.updated.slice(0,10))+' à '+D.updated.slice(11).replace(':','h')+'. Touche une story pour la partager.';
+  if(s===sig)return;const premier=!sig;sig=s;const L=$('#liste');L.replaceChildren();
+  const jours=[...new Set(D.matches.map(m=>m.date))].sort().reverse().slice(0,3);let ouvert=0;
+  jours.forEach((d,i)=>{const M=D.matches.filter(m=>m.date===d).reverse(),r=M[0].round,B=[];
+    const der=D.matches.filter(m=>m.round===r).map(m=>m.date).sort().pop()===d,JR=der?ELFStories.journee(D,r):[];if(JR.length)B.push(bloc('Journée '+r,'toute la journée','J'+r,JR));
+    const SO=ELFStories.soir(D,d);if(SO.length)B.push(bloc('Le soir',ELFStories.jour(d),d,SO));
+    M.forEach(m=>B.push(bloc(ELFStories.noms[m.home]+' '+m.hs+'-'+m.as+' '+ELFStories.noms[m.away],ELFStories.jour(m.date),m.id,ELFStories.match(D,m.id),!premier&&!vus.has(m.id))));
+    B.forEach(b=>{L.append(b);if(i===0&&ouvert<3){ouvert++;b.go()}})});
+  D.matches.forEach(m=>vus.add(m.id))}
+charger();if(!AS){setInterval(charger,60000);document.addEventListener('visibilitychange',()=>document.hidden||charger())}
+</script></body></html>
