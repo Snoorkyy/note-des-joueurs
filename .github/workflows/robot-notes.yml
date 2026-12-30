@@ -1,12 +1,13 @@
 name: Robot notes EuroLeague
 # Note automatiquement les matchs terminés, publie data.json (Cloudflare Pages redéploie le site),
-# et c'est tout (12/11/2026 : plus de post X, de notification ni de story).
+# puis prévient Démian sur son téléphone (ntfy) avec le lien des stories à valider (30/12/2026). Rien n'est posté sur les réseaux.
 on:
   schedule:
     # mardi-vendredi seulement (seuls soirs de matchs EuroLeague 2026-27), toutes les 10 min de 18h à 1h heure de Paris (hiver) ;
     # en plus, robot/run.py s'arrête aussitôt si aucun match n'est au calendrier ce soir-là.
     # 30/12/2026 : départ dès l'après-midi (le 29/12, GitHub n'a rien lancé avant 23h27) ; robot/soir.py attend ensuite la fin des matchs.
-    - cron: "8,23,38,53 13-16 * * 2-5"
+    # Mesuré en décembre : GitHub lance le cron 4 à 5 h en retard, parfois plus. On vise donc dès 6 h du matin ; un passage suffit pour la soirée.
+    - cron: "8,38 5-16 * * 2-5"
     - cron: "*/10 17-23 * * 2-5"
     - cron: "*/10 0 * * 3-6"
   workflow_dispatch:
@@ -23,6 +24,9 @@ on:
       story:
         description: "Publier (ou republier) la story Instagram de matchs déjà publiés (ex. 99)"
         required: false
+      notif:
+        description: "Renvoyer la notification de matchs déjà publiés (ex. E2026-195) — n'écrit rien"
+        required: false
 permissions:
   contents: write
   actions: write        # relais : le robot se relance lui-même si la soirée dépasse la durée maximale d'un passage
@@ -38,8 +42,14 @@ jobs:
       - name: Contrôle (sans publication)
         if: ${{ github.event.inputs.check }}
         run: python3 robot/run.py --check "${{ github.event.inputs.check }}"
+      - name: Notification seule
+        if: ${{ github.event.inputs.notif }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          MATCHS: ${{ github.event.inputs.notif }}
+        run: python3 robot/notif.py match "$MATCHS"
       - name: Noter et publier sur le site (veille toutes les 2 min tant qu'un match est en cours)
-        if: ${{ !github.event.inputs.check }}
+        if: ${{ !github.event.inputs.check && !github.event.inputs.notif }}
         env:
           CODES: ${{ github.event.inputs.codes }}
           SHARE: ${{ github.event.inputs.share }}
@@ -49,7 +59,7 @@ jobs:
         run: |
           git config user.name "Robot EuroLeague France"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          pw_ready=0; start=$(date +%s); final=0
+          pw_ready=0; start=$(date +%s); final=0; alerte=0
           # GitHub ne déclenche le cron qu'environ toutes les 50 min : le passage reste donc actif et revérifie
           # toutes les 2 min tant qu'un match du soir reste à noter (5 h 40 max, puis relais), pour publier quelques minutes après la fin.
           while :; do
@@ -76,6 +86,12 @@ jobs:
               if git push -q origin HEAD:main; then echo "Publié."; published=1; break; fi
               echo "Conflit de publication, nouvel essai ($attempt)"; sleep 10
             done
+            if [ "$published" = 1 ] && grep -q "^Notes auto" robot/commit_msg.txt; then
+              python3 robot/notif.py match "$(cat robot/commit_msg.txt)" --fin || true
+            fi
+            if [ "$final" != 0 ] && [ "$alerte" = 0 ]; then
+              alerte=1; python3 robot/notif.py alerte "Un match terminé est bloqué par les contrôles du robot. Nouvel essai toutes les 2 minutes." || true
+            fi
             [ -n "$CODES$SHARE$STORY" ] && break
             python3 robot/soir.py || echo "0 0" > robot/soir.txt
             read -r n attente < robot/soir.txt || true
