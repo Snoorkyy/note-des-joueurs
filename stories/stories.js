@@ -296,7 +296,7 @@
     var q = v(["Ton MVP de la journée, c’est qui ? 👇", "Qui t’a le plus impressionné ? 👇", "Quelle note tu changes ? 👇"]);
     var ph = O_PH[K], cm = x ? x.m : M.find(function (q) { return q.id === m0[1]; });
     return { titre: t, club: K, match: CO[cm.home] + " – " + CO[cm.away], photo: ph || null, vedette: x ? (R.find(function (n) { return n[2] === K; }) || m0)[0] : m0[0],
-      legende: function (T) { T = T || t; return T.join(" ").trim() + " : " + detail + "\n\n" + l2 + "\n\n" + q + "\n\n#EuroLeague #EuroLeagueFrance #ParisBasketball #ASVEL #LDLCASVEL"; } };
+      legende: function (T) { T = T || t; return T.join(" ").trim() + " : " + detail + "\n\n" + l2 + "\n\n" + q + "\n\n#EuroLeague #EveryGameMatters" + (K === "PRS" ? " #ParisBasketball" : "") + " #Basketball"; } };
   }
   var O_PH = { PRS: { src: "stories/ph/paris-1.webp", x: .186, y: .055, w: .6 } };   /* photos de secours, par club */
   window.ELFStories = { une: une, carrousel: carrousel, presentation: presentation, accents: accents, match: match, soir: soir, journee: journee, jour: jour, noms: CO };
