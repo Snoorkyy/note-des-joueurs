@@ -41,7 +41,7 @@ cfgP.then(function(c){CFG=c||{};
   /* 2. Emission : dernier article de la categorie ; sinon derniere video */
   var E=arts.filter(function(a){return a.emi})[0];
   var P=E?Promise.resolve(E):get(S+'wp-json/wp/v2/posts?categories=30&per_page=1&_embed=wp:featuredmedia').then(function(r){var p=r[0],d=document.createElement('textarea');d.innerHTML=p.title.rendered;return{id:String(p.id),url:p.link,t:d.value,img:(((p._embedded||{})['wp:featuredmedia']||[])[0]||{}).source_url||''}});
-  P.then(function(e){var q=((CFG.emission||{})[e.id]||{}).q;if(!q){var i=e.t.indexOf('?');q=i>8?e.t.slice(0,i+1):split(e.t)[0]}
+  P.then(function(e){var ec=(CFG.emission||{})[e.id]||{},q=ec.q;if(ec.img)e.img=B+'wp/home/'+ec.img+'.webp';if(!q){var i=e.t.indexOf('?');q=i>8?e.t.slice(0,i+1):split(e.t)[0]}
     $('.emi').innerHTML='<a class="bd" href="'+esc(e.url)+'"><img src="'+esc(e.img)+'" alt="" loading="lazy"><span class="q"><span>Final4Four, l’émission</span><strong>'+esc(nbsp(q))+'</strong></span><span class="bt"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1 L15 9 L1 17 Z"></path></svg>Regarder le débat</span></a>';
   }).catch(function(){$('.emi').remove()});
 });
