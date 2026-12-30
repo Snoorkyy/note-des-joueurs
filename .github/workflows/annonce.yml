@@ -3,7 +3,7 @@ name: Notification d'une publication préparée
 on:
   workflow_dispatch:
     inputs:
-      id: { description: "id dans stories/pret.json (ex. carrousel-j20)", required: true }
+      id: { description: "id dans stories/pret.json (ex. carrousel-j20), ou attente = liste sans envoyer", required: true }
       quand: { description: "Heure de livraison, vide = maintenant (ex. 2026-12-31T11:00:00+01:00)", required: false }
 permissions: { contents: read }
 jobs:
@@ -13,4 +13,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - env: { NTFY_TOPIC: "${{ secrets.NTFY_TOPIC }}", ID: "${{ github.event.inputs.id }}", QUAND: "${{ github.event.inputs.quand }}" }
-        run: python3 robot/notif.py annonce "$ID" "$QUAND"
+        run: if [ "$ID" = attente ]; then python3 robot/notif.py attente; else python3 robot/notif.py annonce "$ID" "$QUAND"; fi

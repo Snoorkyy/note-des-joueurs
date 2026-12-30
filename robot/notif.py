@@ -85,6 +85,11 @@ def envoyer(msg, dry):
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; dry = "--dry" in sys.argv; ok = True
     if a[0] == "alerte": ok = envoyer({"title": "Notes en retard", "message": a[1], "priority": 4, "tags": ["warning"]}, dry)
+    elif a[0] == "attente":                                # liste ce que ntfy garde ou a livré depuis 12 h, sans rien envoyer
+        for q in ("poll=1&scheduled=1&since=12h", "poll=1&since=12h", "poll=1&scheduled=1&since=all"):
+            with urllib.request.urlopen(f"https://ntfy.sh/{os.environ['NTFY_TOPIC']}/json?{q}", timeout=20) as f:
+                for l in f.read().decode().splitlines():
+                    if l.strip(): x = json.loads(l); print(q, "|", x.get("event"), time.strftime("%d/%m %H:%M UTC", time.gmtime(x.get("time", 0))), "|", x.get("title"))
     elif a[0] == "annonce": ok = annonce(a[1], a[2] if len(a) > 2 else "", dry)
     else:
         ids = list(dict.fromkeys(re.findall(r"E\d{4}-\d{1,3}", " ".join(a[1:]))))
