@@ -65,10 +65,13 @@ def annonce(ident, quand, dry):
     msg = {**p["notif"], "click": f"{SITE}/stories/#{ident}", "priority": 4, "tags": ["basketball"]}
     if quand: msg["delay"] = str(int(datetime.fromisoformat(quand).timestamp()))
     ok = envoyer(msg, dry)
-    if ok and quand and not dry:                           # contrôle : ntfy la garde bien en attente
-        with urllib.request.urlopen(f"https://ntfy.sh/{os.environ['NTFY_TOPIC']}/json?poll=1&scheduled=1&since=1h", timeout=20) as f:
-            A = [json.loads(l) for l in f.read().decode().splitlines() if l.strip()]
-        ok = any(a.get("title") == msg["title"] and a.get("time") == int(msg["delay"]) for a in A); print("en attente chez ntfy pour", quand, ":", ok)
+    if ok and quand and not dry:                           # contrôle : ntfy la garde bien en attente (visible après quelques secondes)
+        for k in range(8):
+            time.sleep(6)
+            with urllib.request.urlopen(f"https://ntfy.sh/{os.environ['NTFY_TOPIC']}/json?poll=1&scheduled=1&since=1h", timeout=20) as f:
+                A = [json.loads(l) for l in f.read().decode().splitlines() if l.strip()]
+            if any(a.get("title") == msg["title"] and a.get("time") == int(msg["delay"]) for a in A): print("en attente chez ntfy pour", quand); break
+        else: print("::error::notification introuvable dans la file d'attente"); ok = False
     return ok
 
 def envoyer(msg, dry):
