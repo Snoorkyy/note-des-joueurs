@@ -1,0 +1,16 @@
+name: Notification d'une publication préparée
+# Prévient Démian (ntfy) qu'une publication de stories/pret.json est à valider, tout de suite ou à une heure donnée. Rien n'est posté.
+on:
+  workflow_dispatch:
+    inputs:
+      id: { description: "id dans stories/pret.json (ex. carrousel-j20)", required: true }
+      quand: { description: "Heure de livraison, vide = maintenant (ex. 2026-12-31T11:00:00+01:00)", required: false }
+permissions: { contents: read }
+jobs:
+  annonce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - env: { NTFY_TOPIC: "${{ secrets.NTFY_TOPIC }}", ID: "${{ github.event.inputs.id }}", QUAND: "${{ github.event.inputs.quand }}" }
+        run: python3 robot/notif.py annonce "$ID" "$QUAND"

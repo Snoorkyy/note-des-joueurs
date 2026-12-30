@@ -1,1 +1,68 @@
-[{"id": "article-budgets", "titre": "Article", "sous": "Budgets : qui dépense quoi ?", "jusqua": "2027-01-06T23:59:00+01:00", "images": [{"titre": "Qui dépense quoi ?", "src": "pret/article-budgets.jpg"}]}]
+[
+ {
+  "id": "carrousel-j20",
+  "type": "carrousel",
+  "titre": "Carrousel journée 20",
+  "sous": "à publier jeudi à 11 h",
+  "jusqua": "2027-01-02T23:59:00+01:00",
+  "legende": "Paris n’y arrive plus : 4e défaite de suite et une 13e place 📉\n\nZach Leday est notre MVP de la journée avec 9,5. Et six équipes sont à 10-10 : tout est ouvert.\n\nParis va-t-il accrocher le top 10 ? 👇\n\n📸 @crvenazvezdakk\n\n#EuroLeague #EuroLeagueFrance #ParisBasketball #ASVEL #LDLCASVEL",
+  "identifies": [
+   {
+    "image": 0,
+    "compte": "crvenazvezdakk",
+    "x": 0.35,
+    "y": 0.3
+   }
+  ],
+  "notif": {
+   "title": "Carrousel journée 20 prêt",
+   "message": "« Paris n’y arrive plus » : 8 images et la légende. Touche pour vérifier et publier."
+  },
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/j20/1.jpg"
+   },
+   {
+    "titre": "Résultats",
+    "src": "pret/j20/2.jpg"
+   },
+   {
+    "titre": "Classement",
+    "src": "pret/j20/3.jpg"
+   },
+   {
+    "titre": "MVP",
+    "src": "pret/j20/4.jpg"
+   },
+   {
+    "titre": "Les 10 meilleures notes",
+    "src": "pret/j20/5.jpg"
+   },
+   {
+    "titre": "Les Français",
+    "src": "pret/j20/6.jpg"
+   },
+   {
+    "titre": "Nos clubs français",
+    "src": "pret/j20/7.jpg"
+   },
+   {
+    "titre": "Les chiffres",
+    "src": "pret/j20/8.jpg"
+   }
+  ]
+ },
+ {
+  "id": "article-budgets",
+  "titre": "Article",
+  "sous": "Budgets : qui dépense quoi ?",
+  "jusqua": "2027-01-06T23:59:00+01:00",
+  "images": [
+   {
+    "titre": "Qui dépense quoi ?",
+    "src": "pret/article-budgets.jpg"
+   }
+  ]
+ }
+]

@@ -1,6 +1,7 @@
 """Notification sur le téléphone de Démian (application ntfy) dès que les notes sont EN LIGNE et les stories prêtes.
 Demandé le 30/12/2026 : aucune publication ici, la notification ouvre seulement la page où il valide lui-même.
-Usage : python3 robot/notif.py match E2026-195 [E2026-196 …] [--fin] | python3 robot/notif.py alerte "texte"   (--dry : affiche sans envoyer)"""
+Usage : python3 robot/notif.py match E2026-195 [E2026-196 …] [--fin] | python3 robot/notif.py alerte "texte"   (--dry : affiche sans envoyer)
+        python3 robot/notif.py annonce carrousel-j20 [2026-12-31T11:00:00+01:00] : publication préparée dans stories/pret.json, livrée tout de suite ou à l'heure dite (3 jours maximum, ntfy la garde)"""
 import json, os, re, sys, time, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://note-des-joueurs.pages.dev"
@@ -38,6 +39,26 @@ def fin(d, i):
             "message": ("Tous les résultats, top 5, Français et classement." if J else "Résultats du soir, top 5 et Français.") + " Touche pour vérifier et publier.",
             "click": f"{SITE}/stories/#" + (f"j{m['round']}" if J else jour), "priority": 4, "tags": ["checkered_flag"]}
 
+def annonce(ident, quand, dry):
+    from datetime import datetime
+    p = next(x for x in json.load(open(os.path.join(ROOT, "stories", "pret.json"), encoding="utf-8")) if x["id"] == ident)
+    for i in range(45):                                    # la page doit déjà montrer la publication, images comprises
+        try:
+            lire = lambda u: urllib.request.urlopen(urllib.request.Request(f"{SITE}/stories/{u}?{time.time()}", headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read()
+            if any(x["id"] == ident for x in json.loads(lire("pret.json"))) and all(lire(m["src"])[:2] == b"\xff\xd8" for m in p.get("images", [])): break
+        except Exception as e: print("site pas encore prêt :", e)
+        if dry: break
+        time.sleep(8)
+    else: print("::error::publication absente du site, notification non envoyée"); return False
+    msg = {**p["notif"], "click": f"{SITE}/stories/#{ident}", "priority": 4, "tags": ["basketball"]}
+    if quand: msg["delay"] = str(int(datetime.fromisoformat(quand).timestamp()))
+    ok = envoyer(msg, dry)
+    if ok and quand and not dry:                           # contrôle : ntfy la garde bien en attente
+        with urllib.request.urlopen(f"https://ntfy.sh/{os.environ['NTFY_TOPIC']}/json?poll=1&scheduled=1&since=1h", timeout=20) as f:
+            A = [json.loads(l) for l in f.read().decode().splitlines() if l.strip()]
+        ok = any(a.get("title") == msg["title"] and a.get("time") == int(msg["delay"]) for a in A); print("en attente chez ntfy pour", quand, ":", ok)
+    return ok
+
 def envoyer(msg, dry):
     if dry: print(json.dumps(msg, ensure_ascii=False, indent=1)); return True
     topic = os.environ.get("NTFY_TOPIC")
@@ -52,6 +73,7 @@ def envoyer(msg, dry):
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; dry = "--dry" in sys.argv; ok = True
     if a[0] == "alerte": ok = envoyer({"title": "Notes en retard", "message": a[1], "priority": 4, "tags": ["warning"]}, dry)
+    elif a[0] == "annonce": ok = annonce(a[1], a[2] if len(a) > 2 else "", dry)
     else:
         ids = list(dict.fromkeys(re.findall(r"E\d{4}-\d{1,3}", " ".join(a[1:]))))
         if ids:

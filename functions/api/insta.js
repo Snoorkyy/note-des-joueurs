@@ -1,6 +1,7 @@
 // Cloudflare Pages Function — /api/insta : publie UNE story sur l'Instagram EuroLeague France (bouton « Publier » de /stories/).
 // Secrets Cloudflare (jamais dans ce dépôt, qui est public) : IG_TOKEN = clé Meta du robot, IG_CODE = code choisi par Démian.
 // GET  -> {pret} ; GET + en-tête x-code -> {pret, compte, publiees:[clés des 24 h]} (vérifie la clé sans rien publier)
+// POST corps JSON {carrousel, images:[numéros], legende} + x-code -> publie UN carrousel préparé dans stories/pret.json (30/12/2026) ; même réponse, un carrousel ne sort qu'une fois.
 // POST corps image/jpeg 1080x1920 + en-tête x-code -> {ok, id} ou {ok, deja:true} si la même image a déjà été publiée depuis moins de 24 h.
 const PAGE = "110960224167051", G = "https://graph.facebook.com/v23.0/", JOUR = 864e5;
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -43,7 +44,7 @@ export async function onRequestGet({ request, env }) {
   if (!request.headers.get("x-code")) return J({ pret });
   const non = await refuse(request, env); if (non) return non;
   try {
-    const p = await env.DB.prepare("SELECT cle FROM insta WHERE etat='publiée' AND ts>?").bind(Date.now() - JOUR).all();
+    const p = await env.DB.prepare("SELECT cle FROM insta WHERE etat='publiée' AND (ts>? OR cle LIKE 'carrousel-%')").bind(Date.now() - JOUR).all();
     return J({ pret, compte: (await compte(env)).username, publiees: p.results.map(x => x.cle).filter(Boolean) });
   } catch (e) { return J({ error: e.message }, 502); }
 }
@@ -57,7 +58,7 @@ async function finir(env, c, id) {
     if (i) await attendre(1500);
     s = await etat();
     if (s === "PUBLISHED") return ok();
-    if (s === "ERROR" || s === "EXPIRED") throw new Error("Instagram a refusé l'image");
+    if (s === "ERROR" || s === "EXPIRED") throw new Error("Instagram a refusé l'envoi");
     if (s === "FINISHED") break;
   }
   if (s !== "FINISHED") throw new Error("Instagram met trop de temps à lire l'image");
@@ -69,40 +70,76 @@ async function finir(env, c, id) {
   throw err;
 }
 
-async function publier({ request, env }) {
-  const non = await refuse(request, env); if (non) return non;
-  const img = await request.arrayBuffer(), o = new Uint8Array(img);
-  if (o.length < 5000 || o.length > 1500000 || o[0] !== 0xFF || o[1] !== 0xD8) return J({ error: "Image refusée" }, 400);
-  const cle = (request.headers.get("x-cle") || "").replace(/[^\w-]/g, "").slice(0, 80);
-  const DB = env.DB, h = await sha(img);
+// Réserve la ligne h, crée le conteneur Meta avec creer(id), publie, et reprend un envoi interrompu sans doublon.
+async function mener(env, h, cle, img, creer, patience) {
+  const DB = env.DB, oublier = id => DB.prepare("DELETE FROM insta WHERE id=? AND etat='en cours'").bind(id).run();
   await DB.prepare("ALTER TABLE insta ADD COLUMN cont TEXT").run().catch(() => {});
-  await DB.prepare("DELETE FROM insta WHERE ts<?").bind(Date.now() - JOUR).run();
-  const oublier = id => DB.prepare("DELETE FROM insta WHERE id=? AND etat='en cours'").bind(id).run();
-  for (let tour = 0; tour < 14; tour++) {
+  await DB.prepare("DELETE FROM insta WHERE ts<? AND NOT (etat='publiée' AND cle LIKE 'carrousel-%' AND ts>?)").bind(Date.now() - JOUR, Date.now() - 40 * JOUR).run();
+  const fin = Date.now() + 28e3 + patience;
+  while (Date.now() < fin) {
     const id = hex(crypto.getRandomValues(new Uint8Array(12)));
     // La ligne est réservée avant l'appel à Meta : un double appui ne publie qu'une fois.
     const r = await DB.prepare("INSERT OR IGNORE INTO insta (id,h,img,etat,cle,ts) VALUES (?,?,?,'en cours',?,?)").bind(id, h, img, cle, Date.now()).run();
     if (r.meta.changes) {
       try {
-        const ig = (await compte(env)).id, url = new URL("/i/" + id + ".jpg", request.url).href;
-        const c = (await graph(env, ig + "/media", { image_url: url, media_type: "STORIES" })).id;
-        await DB.prepare("UPDATE insta SET cont=? WHERE id=?").bind(c, id).run();
-        return J({ ok: true, id: await finir(env, c, id) });
-      } catch (e) { await oublier(id); return J({ error: "Pas publiée. " + e.message }, 502); }
+        const x = await creer(id), u = await DB.prepare("UPDATE insta SET cont=? WHERE id=?").bind(x.c, id).run();
+        if (!u.meta.changes) continue;               // un autre appel a repris la main : on suit son résultat
+        return J({ ok: true, id: await finir(env, x.c, id), note: x.note });
+      } catch (e) { await oublier(id); return J({ error: "Pas publié. " + e.message }, 502); }
     }
     // Envoi déjà commencé (page quittée, réseau coupé, double appui) : on attend son résultat, puis on le reprend où il en était.
     const v = await DB.prepare("SELECT id,etat,cont,ts FROM insta WHERE h=?").bind(h).first();
     if (!v) continue;
     if (v.etat === "publiée") { if (cle) await DB.prepare("UPDATE insta SET cle=? WHERE h=?").bind(cle, h).run(); return J({ ok: true, deja: true }); }
     const age = Date.now() - v.ts;
-    if (v.cont && age > 12e3) {
+    if (v.cont && age > 12e3 + patience / 2) {
       try { return J({ ok: true, id: await finir(env, v.cont, v.id) }); }
-      catch (e) { await oublier(v.id); return J({ error: "Pas publiée. " + e.message }, 502); }
+      catch (e) { await oublier(v.id); return J({ error: "Pas publié. " + e.message }, 502); }
     }
-    if (!v.cont && age > 25e3) { await oublier(v.id); continue; }
+    if (!v.cont && age > 25e3 + patience) { await oublier(v.id); continue; }
     await attendre(2000);
   }
   return J({ error: "Instagram ne répond pas. Réessaie dans une minute, il n'y aura pas de doublon." }, 504);
+}
+
+async function carrousel(request, env, q) {
+  const lu = await env.ASSETS.fetch(new URL("/stories/pret.json", request.url)), p = (await lu.json()).find(x => x.id === q.carrousel && x.type === "carrousel");
+  if (!p) return J({ error: "Ce carrousel n'est plus disponible" }, 404);
+  const N = [...new Set((Array.isArray(q.images) ? q.images : p.images.map((_, i) => i)).map(Number))].filter(i => p.images[i]).sort((a, b) => a - b).slice(0, 10);
+  if (N.length < 2) return J({ error: "Il faut au moins 2 images pour un carrousel" }, 400);
+  const legende = String(typeof q.legende === "string" ? q.legende : p.legende || "").trim();
+  if (legende.length > 2200) return J({ error: "Légende trop longue (2 200 caractères maximum)" }, 400);
+  return mener(env, await sha("carrousel:" + p.id), p.id, null, async () => {
+    const ig = (await compte(env)).id; let note;
+    const enfants = await Promise.all(N.map(async i => {
+      const o = { image_url: new URL("/stories/" + p.images[i].src, request.url).href, is_carousel_item: "true" }, T = (p.identifies || []).filter(t => t.image === i).map(t => ({ username: t.compte, x: t.x, y: t.y }));
+      if (T.length) try { return (await graph(env, ig + "/media", { ...o, user_tags: JSON.stringify(T) })).id; } catch (e) { note = "L'identification sur la photo a été refusée par Instagram : ajoute-la à la main (Modifier, Identifier)."; }
+      return (await graph(env, ig + "/media", o)).id;
+    }));
+    for (let i = 0; ; i++) {
+      const E = Object.values(await graph(env, "?ids=" + enfants.join(",") + "&fields=status_code")).map(x => x.status_code);
+      if (E.some(s => s === "ERROR" || s === "EXPIRED")) throw new Error("Instagram a refusé une des images");
+      if (E.every(s => s === "FINISHED")) break;
+      if (i > 9) throw new Error("Instagram met trop de temps à lire les images");
+      await attendre(1500);
+    }
+    return { c: (await graph(env, ig + "/media", { media_type: "CAROUSEL", children: enfants.join(","), caption: legende })).id, note };
+  }, 3e4);
+}
+
+async function publier({ request, env }) {
+  const non = await refuse(request, env); if (non) return non;
+  if ((request.headers.get("content-type") || "").startsWith("application/json")) {
+    const q = await request.json().catch(() => ({}));
+    try { return await carrousel(request, env, q); } catch (e) { return J({ error: "Pas publié. " + e.message }, 502); }
+  }
+  const img = await request.arrayBuffer(), o = new Uint8Array(img);
+  if (o.length < 5000 || o.length > 1500000 || o[0] !== 0xFF || o[1] !== 0xD8) return J({ error: "Image refusée" }, 400);
+  const cle = (request.headers.get("x-cle") || "").replace(/[^\w-]/g, "").slice(0, 80);
+  return mener(env, await sha(img), cle, img, async id => {
+    const ig = (await compte(env)).id, url = new URL("/i/" + id + ".jpg", request.url).href;
+    return { c: (await graph(env, ig + "/media", { image_url: url, media_type: "STORIES" })).id };
+  }, 0);
 }
 // waitUntil : l'envoi va au bout même si le téléphone se verrouille ou quitte la page.
 export async function onRequestPost(ctx) { const p = publier(ctx); ctx.waitUntil(p.catch(() => {})); return p; }
