@@ -1,7 +1,8 @@
 """Notification sur le téléphone de Démian (application ntfy) dès que les notes sont EN LIGNE et les stories prêtes.
 Demandé le 30/12/2026 : aucune publication ici, la notification ouvre seulement la page où il valide lui-même.
 Usage : python3 robot/notif.py match E2026-195 [E2026-196 …] [--fin] | python3 robot/notif.py alerte "texte"   (--dry : affiche sans envoyer)
-        python3 robot/notif.py annonce carrousel-j20 [2026-12-31T11:00:00+01:00] : publication préparée dans stories/pret.json, livrée tout de suite ou à l'heure dite (3 jours maximum, ntfy la garde)"""
+        python3 robot/notif.py annonce carrousel-j20 [2026-12-31T11:00:00+01:00] : publication préparée dans stories/pret.json, livrée tout de suite ou à l'heure dite (3 jours maximum, ntfy la garde)
+        python3 robot/notif.py programme : planning des articles (champ « programme » de stories/pret.json)"""
 import json, os, re, sys, time, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://note-des-joueurs.pages.dev"
@@ -74,6 +75,22 @@ def annonce(ident, quand, dry):
         else: print("::error::notification introuvable dans la file d'attente"); ok = False
     return ok
 
+def programme(dry, maintenant=None):
+    """Planning des articles (31/12/2026) : confie à ntfy les notifications des prochaines 48 h, chacune une seule fois. Lancé plusieurs fois par jour, sans dépendre de l'heure exacte de GitHub."""
+    from datetime import datetime
+    t0 = maintenant or time.time(); P = json.load(open(os.path.join(ROOT, "stories", "pret.json"), encoding="utf-8")); ok = True
+    Q = [(int(datetime.fromisoformat(q["quand"]).timestamp()), q) for p in P for q in p.get("programme", [])]
+    Q = sorted((x for x in Q if t0 + 60 < x[0] < t0 + 48 * 3600), key=lambda x: x[0])
+    if not Q: print("rien à programmer"); return True
+    A = []
+    if not dry:
+        with urllib.request.urlopen(f"https://ntfy.sh/{os.environ['NTFY_TOPIC']}/json?poll=1&scheduled=1&since=all", timeout=20) as f: A = [json.loads(l) for l in f.read().decode().splitlines() if l.strip()]
+    for t, q in Q:
+        click = f"{SITE}/stories/#{q['ancre']}"
+        if any(a.get("click") == click and a.get("time") == t for a in A): print("déjà en attente :", q["title"]); continue
+        ok = envoyer({"title": q["title"], "message": q["message"], "click": click, "priority": 4, "tags": ["calendar"], "delay": str(t)}, dry) and ok
+    return ok
+
 def envoyer(msg, dry):
     if dry: print(json.dumps(msg, ensure_ascii=False, indent=1)); return True
     topic = os.environ.get("NTFY_TOPIC")
@@ -93,6 +110,7 @@ if __name__ == "__main__":
             with urllib.request.urlopen(f"https://ntfy.sh/{os.environ['NTFY_TOPIC']}/json?{q}", timeout=20) as f:
                 for l in f.read().decode().splitlines():
                     if l.strip(): x = json.loads(l); print(q, "|", x.get("event"), time.strftime("%d/%m %H:%M UTC", time.gmtime(x.get("time", 0))), "|", x.get("title"))
+    elif a[0] == "programme": ok = programme(dry, float(a[1]) if len(a) > 1 else None)
     elif a[0] == "annonce": ok = annonce(a[1], a[2] if len(a) > 2 else "", dry)
     else:
         ids = list(dict.fromkeys(re.findall(r"E\d{4}-\d{1,3}", " ".join(a[1:]))))

@@ -64,5 +64,712 @@
     "src": "pret/article-budgets.jpg"
    }
   ]
+ },
+ {
+  "id": "carrousel-art-refonte",
+  "type": "carrousel",
+  "titre": "Le nouveau site",
+  "jour": "2027-01-01",
+  "sous": "vendredi 1er janvier",
+  "heure": "18 h",
+  "legende": "Nouvelle année, nouveau site. 🟣\n\nLes notes de tous les joueurs après chaque match, le baromètre des Français, la fantasy, les jeux et l’émission : tout est réuni au même endroit.\n\nTu commences par quoi ? 👇\n\nLe lien est en bio.\n\n📸 Panagiotis Moschandreou / Euroleague Basketball\n\n#EuroLeague #EveryGameMatters",
+  "images": [
+   {
+    "titre": "Page 1",
+    "src": "pret/refonte/1.jpg"
+   },
+   {
+    "titre": "Page 2",
+    "src": "pret/refonte/2.jpg"
+   },
+   {
+    "titre": "Page 3",
+    "src": "pret/refonte/3.jpg"
+   },
+   {
+    "titre": "Page 4",
+    "src": "pret/refonte/4.jpg"
+   },
+   {
+    "titre": "Page 5",
+    "src": "pret/refonte/5.jpg"
+   },
+   {
+    "titre": "Page 6",
+    "src": "pret/refonte/6.jpg"
+   },
+   {
+    "titre": "Page 7",
+    "src": "pret/refonte/7.jpg"
+   },
+   {
+    "titre": "Page 8",
+    "src": "pret/refonte/8.jpg"
+   }
+  ],
+  "x": {
+   "heure": "11 h",
+   "texte": "Nouvelle année, nouveau site. 🟣\n\nLes notes des joueurs après chaque match, le baromètre des Français, la fantasy, les jeux et l’émission.\n\nTu commences par quoi ?\n\nhttps://www.euroleague-france.com/",
+   "images": [
+    "pret/refonte/x1.jpg",
+    "pret/refonte/x2.jpg"
+   ]
+  },
+  "story": "pret/refonte/story.jpg",
+  "lien": "https://www.euroleague-france.com/",
+  "programme": [
+   {
+    "quand": "2027-01-01T11:00:00+01:00",
+    "ancre": "x-carrousel-art-refonte",
+    "title": "X, 11 h : Le nouveau site",
+    "message": "Visuels et texte prêts : partage sur X."
+   },
+   {
+    "quand": "2027-01-01T18:00:00+01:00",
+    "ancre": "carrousel-art-refonte",
+    "title": "Insta, 18 h : Le nouveau site",
+    "message": "8 images et la légende sont prêtes. Touche pour vérifier et publier."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-budgets",
+  "type": "carrousel",
+  "titre": "Les budgets",
+  "jour": "2027-01-02",
+  "sous": "samedi 2 janvier",
+  "heure": "18 h",
+  "legende": "Qui dépense quoi en EuroLeague ? 💰\n\nL’Hapoël Tel-Aviv a le plus gros budget : 70 millions d’euros. Le Panathinaïkos a les plus gros salaires : 34 millions. Paris est à 30,9 millions, la LDLC ASVEL à 24,8.\n\nQuel club en fait le plus avec le moins d’argent ? 👇\n\nL’article complet : lien en bio.\n\n#EuroLeague #EveryGameMatters",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/budgets/1.jpg"
+   },
+   {
+    "titre": "Le détail",
+    "src": "pret/budgets/2.jpg"
+   }
+  ],
+  "x": {
+   "heure": "11 h",
+   "texte": "34 M€ de salaires au Panathinaïkos. 7,9 M€ bruts à la LDLC ASVEL, staff compris.\n\nLes budgets des 20 clubs d’EuroLeague, club par club 👇\nhttps://www.euroleague-france.com/budgets-euroleague-qui-depense-quoi/",
+   "images": [
+    "pret/budgets/x1.jpg",
+    "pret/budgets/x2.jpg"
+   ]
+  },
+  "story": "pret/budgets/story.jpg",
+  "lien": "https://www.euroleague-france.com/budgets-euroleague-qui-depense-quoi/",
+  "programme": [
+   {
+    "quand": "2027-01-02T11:00:00+01:00",
+    "ancre": "x-carrousel-art-budgets",
+    "title": "X, 11 h : Les budgets",
+    "message": "Visuels et texte prêts : partage sur X."
+   },
+   {
+    "quand": "2027-01-02T18:00:00+01:00",
+    "ancre": "carrousel-art-budgets",
+    "title": "Insta, 18 h : Les budgets",
+    "message": "2 images et la légende sont prêtes. Touche pour vérifier et publier."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-duree",
+  "type": "carrousel",
+  "titre": "14 minutes de plus",
+  "jour": "2027-01-03",
+  "sous": "dimanche 3 janvier",
+  "heure": "18 h",
+  "legende": "Tu trouves que les matchs sont de plus en plus longs ? Tu as raison. ⏱️\n\n1 h 46 en 2016, 2 heures aujourd’hui. Et le dernier quart-temps est le premier responsable.\n\nTrop long, ou tu en veux encore ? 👇\n\nL’article complet : lien en bio.\n\nChiffres au 29 décembre.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/duree/1.jpg"
+   },
+   {
+    "titre": "Le détail",
+    "src": "pret/duree/2.jpg"
+   },
+   {
+    "titre": "À retenir",
+    "src": "pret/duree/3.jpg"
+   }
+  ],
+  "x": {
+   "heure": "11 h",
+   "texte": "Un match d’EuroLeague dure 14 minutes de plus qu’en 2016.\n\nNous avons chronométré plus de 3 000 matchs. Et la vidéo n’explique pas tout 👇\nhttps://www.euroleague-france.com/duree-matchs-euroleague-14-minutes-de-plus-en-dix-ans/",
+   "images": [
+    "pret/duree/x1.jpg",
+    "pret/duree/x2.jpg"
+   ]
+  },
+  "story": "pret/duree/story.jpg",
+  "lien": "https://www.euroleague-france.com/duree-matchs-euroleague-14-minutes-de-plus-en-dix-ans/",
+  "brouillon": 105409,
+  "slug": "duree-matchs-euroleague-14-minutes-de-plus-en-dix-ans",
+  "programme": [
+   {
+    "quand": "2027-01-03T11:00:00+01:00",
+    "ancre": "x-carrousel-art-duree",
+    "title": "X, 11 h : 14 minutes de plus",
+    "message": "Mets l’article en ligne, puis partage sur X."
+   },
+   {
+    "quand": "2027-01-03T18:00:00+01:00",
+    "ancre": "carrousel-art-duree",
+    "title": "Insta, 18 h : 14 minutes de plus",
+    "message": "3 images et la légende sont prêtes. Touche pour vérifier et publier."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-barometre",
+  "type": "carrousel",
+  "titre": "Baromètre des Français",
+  "jour": "2027-01-04",
+  "sous": "lundi 4 janvier",
+  "heure": "18 h",
+  "legende": "Zacharie Perrin, numéro 1 des Français en décembre. 🇫🇷\n\n6,8 de moyenne en trois matchs avec Baskonia, d’un cheveu devant Théo Maledon. Sylvain Francisco complète le podium.\n\nTon Français du mois, c’est qui ? 👇\n\nLe classement complet : lien en bio.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/barometre/1.jpg"
+   },
+   {
+    "titre": "Le détail",
+    "src": "pret/barometre/2.jpg"
+   }
+  ],
+  "x": {
+   "heure": "11 h",
+   "texte": "Perrin 6,8. Maledon 6,8. Francisco 6,3.\n\nLe baromètre des Français d’EuroLeague pour décembre est en ligne. Hifi recule à la 12e place.\n\nD’accord avec ce classement ? 👇\nhttps://www.euroleague-france.com/francais-euroleague/",
+   "images": [
+    "pret/barometre/x1.jpg",
+    "pret/barometre/x2.jpg"
+   ]
+  },
+  "story": "pret/barometre/story.jpg",
+  "lien": "https://www.euroleague-france.com/francais-euroleague/",
+  "programme": [
+   {
+    "quand": "2027-01-04T11:00:00+01:00",
+    "ancre": "x-carrousel-art-barometre",
+    "title": "X, 11 h : Baromètre des Français",
+    "message": "Visuels et texte prêts : partage sur X."
+   },
+   {
+    "quand": "2027-01-04T18:00:00+01:00",
+    "ancre": "carrousel-art-barometre",
+    "title": "Insta, 18 h : Baromètre des Français",
+    "message": "2 images et la légende sont prêtes. Touche pour vérifier et publier."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-chal",
+  "type": "carrousel",
+  "titre": "Le challenge vidéo",
+  "jour": "2027-01-08",
+  "sous": "vendredi 8 janvier",
+  "x": {
+   "heure": "11 h",
+   "texte": "Le chiffre du vendredi : 92 %.\n\nC’est la part des matchs d’EuroLeague avec au moins un challenge vidéo. Il n’existait pas avant 2021.\n\nPour ou contre ? 👇\nhttps://www.euroleague-france.com/challenge-video-euroleague-evolution/",
+   "images": [
+    "pret/chal/x1.jpg",
+    "pret/chal/x2.jpg"
+   ]
+  },
+  "story": "pret/chal/story.jpg",
+  "lien": "https://www.euroleague-france.com/challenge-video-euroleague-evolution/",
+  "brouillon": 105425,
+  "slug": "challenge-video-euroleague-evolution",
+  "programme": [
+   {
+    "quand": "2027-01-08T11:00:00+01:00",
+    "ancre": "x-carrousel-art-chal",
+    "title": "X, 11 h : Le challenge vidéo",
+    "message": "Mets l’article en ligne, puis partage sur X. Ajoute la story avec le lien."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-rot",
+  "type": "carrousel",
+  "titre": "69 changements par match",
+  "jour": "2027-01-10",
+  "sous": "dimanche 10 janvier",
+  "heure": "18 h",
+  "legende": "69 changements par match en EuroLeague. 🔄\n\nC’est 33 % de plus qu’en 2016. Paris fait entrer 54 joueurs par match. L’Olympiacos ? 19.\n\nRotation large ou cadres à fond ? 👇\n\nL’article complet : lien en bio.\n\nChiffres au 29 décembre.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters #ParisBasketball",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/rot/1.jpg"
+   },
+   {
+    "titre": "Le détail",
+    "src": "pret/rot/2.jpg"
+   },
+   {
+    "titre": "À retenir",
+    "src": "pret/rot/3.jpg"
+   }
+  ],
+  "x": {
+   "heure": "11 h",
+   "texte": "Paris : 54 entrées en jeu par match.\nOlympiacos : 19.\n\nDeux équipes, deux planètes. Les rotations explosent en EuroLeague 👇\nhttps://www.euroleague-france.com/remplacements-rotations-euroleague-evolution/",
+   "images": [
+    "pret/rot/x1.jpg",
+    "pret/rot/x2.jpg"
+   ]
+  },
+  "story": "pret/rot/story.jpg",
+  "lien": "https://www.euroleague-france.com/remplacements-rotations-euroleague-evolution/",
+  "brouillon": 105422,
+  "slug": "remplacements-rotations-euroleague-evolution",
+  "programme": [
+   {
+    "quand": "2027-01-10T11:00:00+01:00",
+    "ancre": "x-carrousel-art-rot",
+    "title": "X, 11 h : 69 changements par match",
+    "message": "Mets l’article en ligne, puis partage sur X."
+   },
+   {
+    "quand": "2027-01-10T18:00:00+01:00",
+    "ancre": "carrousel-art-rot",
+    "title": "Insta, 18 h : 69 changements par match",
+    "message": "3 images et la légende sont prêtes. Touche pour vérifier et publier."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-orb",
+  "type": "carrousel",
+  "titre": "Le rebond offensif",
+  "jour": "2027-01-15",
+  "sous": "vendredi 15 janvier",
+  "x": {
+   "heure": "11 h",
+   "texte": "Le chiffre du vendredi : 14,6.\n\nC’est le nombre de rebonds offensifs que Valence prend à chaque match. Paris est quatrième.\n\nLe grand retour du rebond offensif 👇\nhttps://www.euroleague-france.com/rebonds-offensifs-euroleague-evolution/",
+   "images": [
+    "pret/orb/x1.jpg",
+    "pret/orb/x2.jpg"
+   ]
+  },
+  "story": "pret/orb/story.jpg",
+  "lien": "https://www.euroleague-france.com/rebonds-offensifs-euroleague-evolution/",
+  "brouillon": 105434,
+  "slug": "rebonds-offensifs-euroleague-evolution",
+  "programme": [
+   {
+    "quand": "2027-01-15T11:00:00+01:00",
+    "ancre": "x-carrousel-art-orb",
+    "title": "X, 11 h : Le rebond offensif",
+    "message": "Mets l’article en ligne, puis partage sur X. Ajoute la story avec le lien."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-pts",
+  "type": "carrousel",
+  "titre": "174 points par match",
+  "jour": "2027-01-17",
+  "sous": "dimanche 17 janvier",
+  "heure": "18 h",
+  "legende": "87-87. 🔥\n\nC’est le score moyen d’un match d’EuroLeague cette saison. 174 points au total, 16 de plus qu’en 2016. Meilleure attaque : le Real Madrid.\n\nTu préfères ce basket-là ou les 65-62 d’avant ? 👇\n\nL’article complet : lien en bio.\n\nChiffres au 29 décembre.\n\n📸 Angel Martinez / Euroleague Basketball\n\n#EuroLeague #EveryGameMatters",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/pts/1.jpg"
+   },
+   {
+    "titre": "Le détail",
+    "src": "pret/pts/2.jpg"
+   },
+   {
+    "titre": "À retenir",
+    "src": "pret/pts/3.jpg"
+   }
+  ],
+  "x": {
+   "heure": "11 h",
+   "texte": "174 points par match : l’EuroLeague n’a jamais autant marqué depuis dix ans.\n\nTu préfères ça ou les 65-62 d’avant ? 👇\nhttps://www.euroleague-france.com/points-par-match-euroleague-evolution/",
+   "images": [
+    "pret/pts/x1.jpg",
+    "pret/pts/x2.jpg"
+   ]
+  },
+  "story": "pret/pts/story.jpg",
+  "lien": "https://www.euroleague-france.com/points-par-match-euroleague-evolution/",
+  "brouillon": 105428,
+  "slug": "points-par-match-euroleague-evolution",
+  "programme": [
+   {
+    "quand": "2027-01-17T11:00:00+01:00",
+    "ancre": "x-carrousel-art-pts",
+    "title": "X, 11 h : 174 points par match",
+    "message": "Mets l’article en ligne, puis partage sur X."
+   },
+   {
+    "quand": "2027-01-17T18:00:00+01:00",
+    "ancre": "carrousel-art-pts",
+    "title": "Insta, 18 h : 174 points par match",
+    "message": "3 images et la légende sont prêtes. Touche pour vérifier et publier."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-debat",
+  "type": "carrousel",
+  "titre": "Tu siffles quoi ?",
+  "jour": "2027-01-18",
+  "sous": "lundi 18 janvier",
+  "heure": "18 h",
+  "legende": "Tu siffles quoi ? 👀\n\nCinq affirmations sur les règles de l’EuroLeague. Vrai ou faux ? Donne tes réponses en commentaire avant de passer à la page 3.\n\nTon score sur 5 ? 👇\n\nLes 20 règles qui font débat : lien en bio.\n\n📸 Olympiacos BC\n\n#EuroLeague #EveryGameMatters",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/debat/1.jpg"
+   },
+   {
+    "titre": "Le détail",
+    "src": "pret/debat/2.jpg"
+   },
+   {
+    "titre": "À retenir",
+    "src": "pret/debat/3.jpg"
+   }
+  ],
+  "x": {
+   "heure": "11 h",
+   "texte": "Vrai ou faux : le défenseur doit être immobile pour obtenir un passage en force ?\n\nLa réponse, et 19 autres règles qui font débat chaque semaine 👇\nhttps://www.euroleague-france.com/regles-euroleague-faute-disruptive-challenge-video/",
+   "images": [
+    "pret/debat/x1.jpg",
+    "pret/debat/x2.jpg"
+   ]
+  },
+  "story": "pret/debat/story.jpg",
+  "lien": "https://www.euroleague-france.com/regles-euroleague-faute-disruptive-challenge-video/",
+  "brouillon": 105357,
+  "slug": "regles-euroleague-faute-disruptive-challenge-video",
+  "programme": [
+   {
+    "quand": "2027-01-18T11:00:00+01:00",
+    "ancre": "x-carrousel-art-debat",
+    "title": "X, 11 h : Tu siffles quoi ?",
+    "message": "Mets l’article en ligne, puis partage sur X."
+   },
+   {
+    "quand": "2027-01-18T18:00:00+01:00",
+    "ancre": "carrousel-art-debat",
+    "title": "Insta, 18 h : Tu siffles quoi ?",
+    "message": "3 images et la légende sont prêtes. Touche pour vérifier et publier."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-cap",
+  "type": "carrousel",
+  "titre": "La taxe du Panathinaïkos",
+  "jour": "2027-01-19",
+  "sous": "mardi 19 janvier",
+  "heure": "18 h",
+  "legende": "3 065 691 €. 💸\n\nC’est la taxe payée par le Panathinaïkos pour avoir dépassé le seuil de salaires la saison dernière. Quatre clubs ont payé. À l’inverse, la LDLC ASVEL a dû verser 1,28 million à ses joueurs, faute de dépenser assez.\n\nCette règle rend-elle l’EuroLeague plus juste ? 👇\n\nL’article complet : lien en bio.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/cap/1.jpg"
+   },
+   {
+    "titre": "Le détail",
+    "src": "pret/cap/2.jpg"
+   },
+   {
+    "titre": "À retenir",
+    "src": "pret/cap/3.jpg"
+   }
+  ],
+  "x": {
+   "heure": "11 h",
+   "texte": "Le Panathinaïkos a payé 3 M€ de taxe pour ses salaires. Au barème plein, c’était plus du double.\n\nLe salary cap de l’EuroLeague, expliqué simplement 👇\nhttps://www.euroleague-france.com/salary-cap-euroleague-2026-2027/",
+   "images": [
+    "pret/cap/x1.jpg",
+    "pret/cap/x2.jpg"
+   ]
+  },
+  "story": "pret/cap/story.jpg",
+  "lien": "https://www.euroleague-france.com/salary-cap-euroleague-2026-2027/",
+  "brouillon": 105356,
+  "slug": "salary-cap-euroleague-2026-2027",
+  "programme": [
+   {
+    "quand": "2027-01-19T11:00:00+01:00",
+    "ancre": "x-carrousel-art-cap",
+    "title": "X, 11 h : La taxe du Panathinaïkos",
+    "message": "Mets l’article en ligne, puis partage sur X."
+   },
+   {
+    "quand": "2027-01-19T18:00:00+01:00",
+    "ancre": "carrousel-art-cap",
+    "title": "Insta, 18 h : La taxe du Panathinaïkos",
+    "message": "3 images et la légende sont prêtes. Touche pour vérifier et publier."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-deux",
+  "type": "carrousel",
+  "titre": "55 % à 2 points",
+  "jour": "2027-01-22",
+  "sous": "vendredi 22 janvier",
+  "x": {
+   "heure": "11 h",
+   "texte": "Le chiffre du vendredi : 58,7 %.\n\nC’est la réussite de l’Olympiacos à 2 points, la meilleure de la ligue.\n\nEt si le vrai progrès de l’EuroLeague était là ? 👇\nhttps://www.euroleague-france.com/reussite-a-2-points-euroleague-evolution/",
+   "images": [
+    "pret/deux/x1.jpg",
+    "pret/deux/x2.jpg"
+   ]
+  },
+  "story": "pret/deux/story.jpg",
+  "lien": "https://www.euroleague-france.com/reussite-a-2-points-euroleague-evolution/",
+  "brouillon": 105440,
+  "slug": "reussite-a-2-points-euroleague-evolution",
+  "programme": [
+   {
+    "quand": "2027-01-22T11:00:00+01:00",
+    "ancre": "x-carrousel-art-deux",
+    "title": "X, 11 h : 55 % à 2 points",
+    "message": "Mets l’article en ligne, puis partage sur X. Ajoute la story avec le lien."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-trois",
+  "type": "carrousel",
+  "titre": "55 tirs à 3 points",
+  "jour": "2027-01-24",
+  "sous": "dimanche 24 janvier",
+  "heure": "18 h",
+  "legende": "55 tirs à 3 points par match en EuroLeague. 🎯\n\nDix de plus qu’en 2016. Et l’adresse ? Elle baisse : 37,2 % à l’époque, 35,9 % aujourd’hui. Paris est l’équipe qui tire le plus de loin.\n\nTrop de 3 points ? 👇\n\nL’article complet : lien en bio.\n\nChiffres au 29 décembre.\n\n📸 Srdjan Stevanovic / Euroleague Basketball\n\n#EuroLeague #EveryGameMatters #ParisBasketball",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/trois/1.jpg"
+   },
+   {
+    "titre": "Le détail",
+    "src": "pret/trois/2.jpg"
+   },
+   {
+    "titre": "À retenir",
+    "src": "pret/trois/3.jpg"
+   }
+  ],
+  "x": {
+   "heure": "11 h",
+   "texte": "On tire dix 3 points de plus par match qu’en 2016. Et on en rentre moins souvent.\n\nParis est l’équipe qui en prend le plus 👇\nhttps://www.euroleague-france.com/tirs-a-3-points-euroleague-evolution/",
+   "images": [
+    "pret/trois/x1.jpg",
+    "pret/trois/x2.jpg"
+   ]
+  },
+  "story": "pret/trois/story.jpg",
+  "lien": "https://www.euroleague-france.com/tirs-a-3-points-euroleague-evolution/",
+  "brouillon": 105431,
+  "slug": "tirs-a-3-points-euroleague-evolution",
+  "programme": [
+   {
+    "quand": "2027-01-24T11:00:00+01:00",
+    "ancre": "x-carrousel-art-trois",
+    "title": "X, 11 h : 55 tirs à 3 points",
+    "message": "Mets l’article en ligne, puis partage sur X."
+   },
+   {
+    "quand": "2027-01-24T18:00:00+01:00",
+    "ancre": "carrousel-art-trois",
+    "title": "Insta, 18 h : 55 tirs à 3 points",
+    "message": "3 images et la légende sont prêtes. Touche pour vérifier et publier."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-fau",
+  "type": "carrousel",
+  "titre": "43 fautes par match",
+  "jour": "2027-01-25",
+  "sous": "lundi 25 janvier",
+  "heure": "18 h",
+  "legende": "43 fautes par match en EuroLeague cette saison. 🚨\n\nLe total le plus élevé depuis 2016. Le plus sage : l’Olympiacos (18,1). Le plus sanctionné : Besiktas (24,1), juste devant Paris.\n\nTrop de coups de sifflet, ou pas assez ? 👇\n\nL’article complet : lien en bio.\n\nChiffres au 29 décembre.\n\n📸 Srdjan Stevanovic / Euroleague Basketball\n\n#EuroLeague #EveryGameMatters #ParisBasketball",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/fau/1.jpg"
+   },
+   {
+    "titre": "Le détail",
+    "src": "pret/fau/2.jpg"
+   },
+   {
+    "titre": "À retenir",
+    "src": "pret/fau/3.jpg"
+   }
+  ],
+  "x": {
+   "heure": "11 h",
+   "texte": "43 fautes par match. L’EuroLeague siffle plus que jamais depuis dix ans.\n\nLes deux clubs français sont dans les quatre plus sanctionnés 👇\nhttps://www.euroleague-france.com/fautes-euroleague-evolution-par-saison/",
+   "images": [
+    "pret/fau/x1.jpg",
+    "pret/fau/x2.jpg"
+   ]
+  },
+  "story": "pret/fau/story.jpg",
+  "lien": "https://www.euroleague-france.com/fautes-euroleague-evolution-par-saison/",
+  "brouillon": 105413,
+  "slug": "fautes-euroleague-evolution-par-saison",
+  "programme": [
+   {
+    "quand": "2027-01-25T11:00:00+01:00",
+    "ancre": "x-carrousel-art-fau",
+    "title": "X, 11 h : 43 fautes par match",
+    "message": "Mets l’article en ligne, puis partage sur X."
+   },
+   {
+    "quand": "2027-01-25T18:00:00+01:00",
+    "ancre": "carrousel-art-fau",
+    "title": "Insta, 18 h : 43 fautes par match",
+    "message": "3 images et la légende sont prêtes. Touche pour vérifier et publier."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-lf",
+  "type": "carrousel",
+  "titre": "Les lancers francs",
+  "jour": "2027-01-29",
+  "sous": "vendredi 29 janvier",
+  "x": {
+   "heure": "11 h",
+   "texte": "Le chiffre du vendredi : 23,5.\n\nC’est le nombre de lancers francs que le Real Madrid tire à chaque match. Paris en a sept de moins.\n\nToute l’évolution 👇\nhttps://www.euroleague-france.com/lancers-francs-euroleague-evolution/",
+   "images": [
+    "pret/lf/x1.jpg",
+    "pret/lf/x2.jpg"
+   ]
+  },
+  "story": "pret/lf/story.jpg",
+  "lien": "https://www.euroleague-france.com/lancers-francs-euroleague-evolution/",
+  "brouillon": 105437,
+  "slug": "lancers-francs-euroleague-evolution",
+  "programme": [
+   {
+    "quand": "2027-01-29T11:00:00+01:00",
+    "ancre": "x-carrousel-art-lf",
+    "title": "X, 11 h : Les lancers francs",
+    "message": "Mets l’article en ligne, puis partage sur X. Ajoute la story avec le lien."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-regles",
+  "type": "carrousel",
+  "titre": "Ni ski, ni moto",
+  "jour": "2027-01-31",
+  "sous": "dimanche 31 janvier",
+  "heure": "18 h",
+  "legende": "Ni ski, ni moto, ni trampoline. ⛷️\n\nSans accord écrit de son club, un joueur d’EuroLeague n’a pas le droit. En échange : un salaire minimum de 50 000 € net et 30 jours de repos de suite en été.\n\nTu signes ? 👇\n\nL’article complet : lien en bio.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/regles/1.jpg"
+   },
+   {
+    "titre": "Le détail",
+    "src": "pret/regles/2.jpg"
+   },
+   {
+    "titre": "À retenir",
+    "src": "pret/regles/3.jpg"
+   }
+  ],
+  "x": {
+   "heure": "11 h",
+   "texte": "Un joueur d’EuroLeague n’a pas le droit de faire du ski, de la moto ou de la trottinette électrique sans l’accord de son club.\n\nLes 12 règles à connaître 👇\nhttps://www.euroleague-france.com/reglement-euroleague-2026-2027/",
+   "images": [
+    "pret/regles/x1.jpg",
+    "pret/regles/x2.jpg"
+   ]
+  },
+  "story": "pret/regles/story.jpg",
+  "lien": "https://www.euroleague-france.com/reglement-euroleague-2026-2027/",
+  "brouillon": 105355,
+  "slug": "reglement-euroleague-2026-2027",
+  "programme": [
+   {
+    "quand": "2027-01-31T11:00:00+01:00",
+    "ancre": "x-carrousel-art-regles",
+    "title": "X, 11 h : Ni ski, ni moto",
+    "message": "Mets l’article en ligne, puis partage sur X."
+   },
+   {
+    "quand": "2027-01-31T18:00:00+01:00",
+    "ancre": "carrousel-art-regles",
+    "title": "Insta, 18 h : Ni ski, ni moto",
+    "message": "3 images et la légende sont prêtes. Touche pour vérifier et publier."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-tm",
+  "type": "carrousel",
+  "titre": "Les temps morts des coachs",
+  "jour": "2027-02-05",
+  "sous": "vendredi 5 février",
+  "x": {
+   "heure": "11 h",
+   "texte": "Le chiffre du vendredi : 6,8.\n\nC’est le nombre de temps morts pris par les coachs à chaque match. Moins qu’en 2016.\n\nQui gère le mieux les siens ? 👇\nhttps://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
+   "images": [
+    "pret/tm/x1.jpg",
+    "pret/tm/x2.jpg"
+   ]
+  },
+  "story": "pret/tm/story.jpg",
+  "lien": "https://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
+  "brouillon": 105416,
+  "slug": "temps-morts-coachs-euroleague-evolution",
+  "programme": [
+   {
+    "quand": "2027-02-05T11:00:00+01:00",
+    "ancre": "x-carrousel-art-tm",
+    "title": "X, 11 h : Les temps morts des coachs",
+    "message": "Mets l’article en ligne, puis partage sur X. Ajoute la story avec le lien."
+   }
+  ]
+ },
+ {
+  "id": "carrousel-art-tv",
+  "type": "carrousel",
+  "titre": "Les temps morts télé",
+  "jour": "2027-02-05",
+  "sous": "vendredi 5 février",
+  "x": {
+   "heure": "18 h",
+   "texte": "« Il y a de plus en plus de temps morts télé. »\n\nNon : 8,7 arrêts par match aujourd’hui, 8,9 en 2016. C’est la façon de les noter qui a changé 👇\nhttps://www.euroleague-france.com/temps-morts-tele-euroleague-hausse-trompeuse/",
+   "images": [
+    "pret/tv/x1.jpg",
+    "pret/tv/x2.jpg"
+   ]
+  },
+  "story": "pret/tv/story.jpg",
+  "lien": "https://www.euroleague-france.com/temps-morts-tele-euroleague-hausse-trompeuse/",
+  "brouillon": 105419,
+  "slug": "temps-morts-tele-euroleague-hausse-trompeuse",
+  "programme": [
+   {
+    "quand": "2027-02-05T18:00:00+01:00",
+    "ancre": "x-carrousel-art-tv",
+    "title": "X, 18 h : Les temps morts télé",
+    "message": "Visuels et texte prêts : partage sur X. Ajoute la story avec le lien."
+   }
+  ]
  }
 ]
