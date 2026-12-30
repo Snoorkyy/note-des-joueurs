@@ -29,7 +29,8 @@
     if (a[0]) { x.save(); x.globalCompositeOperation = "soft-light"; x.globalAlpha = .75; x.drawImage(a[0], 0, (H - 1920) * .6, W, 1920); x.restore(); }
     lg(x, 0, 0, 0, 0, 420, [[0, "rgba(61,26,134,.75)"], [1, "rgba(61,26,134,0)"]]); x.fillRect(0, 0, W, 420);
     lg(x, 0, 0, H, 0, H - 420, [[0, "rgba(61,26,134,.95)"], [1, "rgba(61,26,134,0)"]]); x.fillRect(0, H - 420, W, 420);
-    if (a[1]) x.drawImage(a[1], 60, dy ? 176 + dy : 212, dy ? 330 : 290, (dy ? 330 : 290) * a[1].height / a[1].width);
+    if (a[1] && dy === "droite") x.drawImage(a[1], 800, 62, 220, 220 * a[1].height / a[1].width);
+    else if (a[1]) x.drawImage(a[1], 60, dy ? 176 + dy : 212, dy ? 330 : 290, (dy ? 330 : 290) * a[1].height / a[1].width);
   }
   function T(x, s, X, Y, z, o) {
     o = o || {}; var f = o.f || "ELF Anton", w = f === "ELF Anton" ? 400 : 700; x.save();
@@ -167,5 +168,84 @@
       T(x, g.lieu, 60, 1428, 46, { f: "ELF Barlow", c: "#d9c8ff", max: 960 }); if (g.text) lignes(x, g.text, 60, 1486, 46, 960, 52); await tv(x, 60, 1588, 92, g.bein); }); } }); });
     return out;
   }
-  window.ELFStories = { presentation: presentation, accents: accents, match: match, soir: soir, journee: journee, jour: jour, noms: CO };
+  /* ---- carrousel de fin de journée (1080 x 1350) : ELFStories.carrousel(D, n, {titre:["ligne 1","ligne 2"], joueurs:[3 ids]}) ---- */
+  function bilan(D, r) {                                 /* classement calculé avant une journée : sert aux places gagnées ou perdues */
+    var g = {}; D.matches.filter(function (m) { return m.round < r; }).forEach(function (m) { [[m.home, m.hs - m.as], [m.away, m.as - m.hs]].forEach(function (q) { var v = g[q[0]] = g[q[0]] || [0, 0]; if (q[1] > 0) v[0]++; v[1] += q[1]; }); });
+    var o = {}; Object.keys(g).sort(function (a, b) { return g[b][0] - g[a][0] || g[b][1] - g[a][1]; }).forEach(function (c, i) { o[c] = i + 1; }); return o;
+  }
+  function serie(D, c) { var M = D.matches.filter(function (m) { return m.home === c || m.away === c; }).sort(function (a, b) { return a.round - b.round; }), n = 0, v; for (var i = M.length - 1; i >= 0; i--) { var w = (M[i].hs > M[i].as) === (M[i].home === c); if (v === undefined) v = w; if (w !== v) break; n++; } return { n: n, v: v }; }
+  var rg_ = function (x) { rg(x, 540, 520, 560, "rgba(178,140,255,.75)", 1); };
+  var eme = function (n) { return n === 1 ? "1er" : n + "e"; };
+  function carrousel(D, r, O) {
+    O = O || {}; var M = D.matches.filter(function (m) { return m.round === r; }), s = D.standings; if (M.length < 10) return [];
+    M = M.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : +a.id.split("-")[1] - +b.id.split("-")[1]; });
+    var ids = M.map(function (m) { return m.id; }), R = D.notes.filter(function (n) { return ids.indexOf(n[1]) >= 0; }).sort(function (a, b) { return b[6] - a[6] || b[4] - a[4]; }), FR = R.filter(function (n) { return D.fr.indexOf(n[0]) >= 0 && n[3] >= 8; });
+    var k = "Journée " + r, HC = 1350, out = [], mvp = R[0], ok = s && s.round === r && s.rows.length === 20 && s.rows.every(function (q) { return q[2] === r; }), av = bilan(D, r), rg = {}; if (ok) s.rows.forEach(function (q) { rg[q[1]] = q[0]; });
+    var pts = function (n) { var v = (D.pts || {})[n[0]]; v = v && v[+n[1].split("-")[1]]; return v === undefined ? null : v; };
+    var P = function (cv, f) { return toileP(cv, HC, "droite", f); };
+    var titre = function (x, a, b, z) { T(x, CAP(k), 60, 104, 44, { c: "#d9c8ff" }); T(x, CAP(a), 60, 104 + z * 1.12, z, { max: 730 }); T(x, CAP(b), 60, 104 + z * 2.24, z, { max: 960, deg: 1 }); return 104 + z * 2.24; };
+    var add = function (key, t, f) { out.push({ key: "c" + (out.length + 1) + "-" + key, titre: t, w: W, h: HC, draw: f }); };
+    var prenom = function (p) { return (D.players[p].name.split(",")[1] || "").trim(); };
+
+    add("couverture", "Couverture", function (cv) { return toileP(cv, HC, -110, async function (x) {
+      var J = O.joueurs || [R.find(function (n) { return n[2] !== mvp[2]; })[0], mvp[0], FR[0][0]], I = await Promise.all(J.map(detoure)); joueur(x, I[0], 215, 255, 1080); joueur(x, I[2], 865, 255, 1080); joueur(x, I[1], 540, 165, 1200); bas(x, HC, 640, 1080);
+      var t = O.titre || ["Ce qu’il faut", "retenir"]; T(x, CAP(k + " · l’essentiel"), 540, 1022, 52, { a: "center", c: "#d9c8ff" }); T(x, CAP(t[0]), 540, 1164, 142, { a: "center", max: 980 }); T(x, CAP(t[1]), 540, 1306, 142, { a: "center", max: 980, deg: 1 }); }); });
+
+    add("resultats", "Les résultats", function (cv) { return P(cv, async function (x) {
+      var y = titre(x, "Tous les", "résultats", 104) + 40, h = (1306 - y) / M.length;
+      for (var i = 0; i < M.length; i++) { var m = M[i], Y = y + i * h, c = Y + (h - 8) / 2, hw = m.hs > m.as, fr = ["PRS", "ASV"].some(function (q) { return m.home === q || m.away === q; }); x.fillStyle = fr ? "rgba(143,98,238,.85)" : "rgba(42,18,102,.5)"; x.fillRect(60, Y, 960, h - 8);
+        logo(x, await L(m.home), 114, c, h * .7); logo(x, await L(m.away), 966, c, h * .7); T(x, CAP(CO[m.home]), 172, c + 16, 44, { max: 250, c: hw ? "#fff" : "#c3aef5", flat: 1 }); T(x, CAP(CO[m.away]), 908, c + 16, 44, { a: "right", max: 250, c: hw ? "#c3aef5" : "#fff", flat: 1 });
+        T(x, String(m.hs), 522, c + 23, 64, { a: "right", c: hw ? "#fff" : "#c3aef5", flat: 1 }); T(x, "–", 540, c + 18, 44, { a: "center", c: "#d9c8ff", flat: 1 }); T(x, String(m.as), 558, c + 23, 64, { c: hw ? "#c3aef5" : "#fff", flat: 1 }); } }); });
+
+    if (ok) add("classement", "Le classement", function (cv) { return P(cv, async function (x) {
+      var y = titre(x, "Le classement", "après " + r + " journées", 88) + 30, h = (1262 - y) / 20;
+      for (var i = 0; i < 20; i++) { var q = s.rows[i], Y = y + i * h, b = Y + h * .74, fr = q[1] === "PRS" || q[1] === "ASV", mv = av[q[1]] - q[0], sg = q[6] === "Up" ? 1 : q[6] === "Down" ? -1 : 0; x.fillStyle = i < 6 ? "rgba(143,98,238,.75)" : i < 10 ? "rgba(90,43,181,.85)" : "rgba(42,18,102," + (i % 2 ? ".34" : ".5") + ")"; x.fillRect(60, Y, 960, h - 4);
+        if (fr) { x.fillStyle = "#fff"; x.fillRect(60, Y, 7, h - 4); }
+        T(x, String(q[0]), 112, b, h * .68, { a: "center", flat: 1 });
+        if (sg) { var ay = Y + (h - 4) / 2, u = h * .15; x.fillStyle = sg > 0 ? "#7CF0B4" : "#FF9DB5"; x.beginPath(); x.moveTo(170 - u * 1.2, ay + sg * u); x.lineTo(170 + u * 1.2, ay + sg * u); x.lineTo(170, ay - sg * u * 1.2); x.closePath(); x.fill(); if (mv * sg > 0) T(x, String(Math.abs(mv)), 184, b - h * .05, h * .56, { c: sg > 0 ? "#7CF0B4" : "#FF9DB5", flat: 1 }); }
+        logo(x, await L(q[1]), 252, Y + (h - 4) / 2, h * .84); T(x, CAP(CO[q[1]]), 300, b, h * .66, { max: 380, flat: 1 }); T(x, q[3] + "-" + q[4], 806, b, h * .68, { a: "center", flat: 1 }); T(x, String(q[5]).replace("-", "−"), 996, b, h * .64, { a: "right", c: "#d9c8ff", flat: 1, f: "ELF Barlow" }); }
+      T(x, "1 à 6 : quarts de finale   ·   7 à 10 : play-in", 60, 1308, 38, { f: "ELF Barlow", max: 960 }); }); });
+
+    add("mvp", "Le MVP", function (cv) { return P(cv, async function (x) {
+      var m = M.find(function (q) { return q.id === mvp[1]; }), im = await detoure(mvp[0]); rg_(x);
+      joueur(x, im, 540, 130, 1240); bas(x, HC, 620, 1060); T(x, CAP("Notre MVP · " + k), 540, 836, 50, { a: "center", c: "#d9c8ff" }); T(x, CAP(prenom(mvp[0])), 540, 836 + 128, 116, { a: "center", max: 960 }); T(x, CAP(nom(D, mvp[0])), 540, 836 + 280, 168, { a: "center", max: 960, deg: 1 });
+      var S = [[f1(mvp[6]), "notre note"], [pts(mvp), "points"], [mvp[4], "d’évaluation"], [Math.round(mvp[3]), "minutes"]].filter(function (q) { return q[0] !== null; }), dx = 960 / S.length;
+      S.forEach(function (q, i) { var c = 60 + dx * (i + .5); T(x, String(q[0]), c, 1236, 92, { a: "center", c: i ? "#fff" : "#F2C75C" }); T(x, q[1], c, 1282, 38, { a: "center", f: "ELF Barlow", c: "#d9c8ff" }); });
+      T(x, CO[m.home] + " " + m.hs + "-" + m.as + " " + CO[m.away], 540, 1328, 36, { a: "center", f: "ELF Barlow" }); }); });
+
+    function trois(x, G, y0, deb, max) { return (async function () {     /* 3 cartes puis la liste des suivants */
+      var w = 318, k2 = 1220 / 908; await carte(x, ELFCard.match(D, G[1]), 216, y0 + 34, w * .94, -5); await carte(x, ELFCard.match(D, G[2]), 864, y0 + 34, w * .94, 5); await carte(x, ELFCard.match(D, G[0]), 540, y0 - 12, w * 1.22, 0);
+      var S = G.slice(3, max), y = y0 + w * 1.22 * k2 + 12, n = Math.ceil(S.length / 2), h = Math.min(82, (1312 - y) / n); for (var i = 0; i < S.length; i++) { var q = S[i], c = Math.floor(i / n), X = c ? 548 : 60, Y = y + (i % n) * h, z = Math.min(48, h * .68); x.fillStyle = "rgba(42,18,102," + (i % n % 2 ? ".34" : ".52") + ")"; x.fillRect(X, Y, 472, h - 5);
+        T(x, String(i + 4), X + 34, Y + h * .69, z * .86, { a: "center", c: "#c3aef5", flat: 1 }); logo(x, await L(q[2]), X + 92, Y + (h - 5) / 2, h * .74); T(x, nom(D, q[0], G), X + 132, Y + h * .67, z, { f: "ELF Barlow", max: 236, flat: 1 }); T(x, f1(q[6]), X + 456, Y + h * .71, z * 1.06, { a: "right", c: COL(q[6]), flat: 1 }); } })(); }
+    add("top10", "Les 10 meilleures notes", function (cv) { return P(cv, async function (x) { var y = titre(x, "Les 10 meilleures", "notes de la journée", 92); await trois(x, R, y + 56, 0, 10); }); });
+    if (FR.length > 3) add("francais", "Les Français", function (cv) { return P(cv, async function (x) { var y = titre(x, "Les Français", "de la journée", 92); await trois(x, FR, y + 56, 0, 17); }); });
+
+    if (ok) add("clubs-francais", "Nos clubs français", function (cv) { return P(cv, async function (x) {
+      var y = titre(x, "Nos clubs", "français", 104) + 44, C = ["PRS", "ASV"], h = (1306 - y - 24) / 2; for (var i = 0; i < 2; i++) { var c = C[i], m = M.find(function (q) { return q.home === c || q.away === c; }), Y = y + i * (h + 24), v = (m.hs > m.as) === (m.home === c), se = serie(D, c), b = R.find(function (n) { return n[2] === c; }), mv = av[c] - rg[c];
+        x.fillStyle = "rgba(42,18,102,.55)"; x.fillRect(60, Y, 960, h); logo(x, await L(m.home), 170, Y + 112, 150); logo(x, await L(m.away), 910, Y + 112, 150);
+        T(x, String(m.hs), 500, Y + 158, 132, { a: "right", deg: m.hs > m.as, c: "#c3aef5" }); T(x, "–", 540, Y + 140, 80, { a: "center", c: "#d9c8ff" }); T(x, String(m.as), 580, Y + 158, 132, { deg: m.as > m.hs, c: "#c3aef5" });
+        T(x, CAP(CO[c]), 100, Y + 262, 72, { max: 620 }); var u = T(x, "e", 980, Y + 234, 38, { a: "right", c: "#d9c8ff" }); T(x, String(rg[c]), 976 - u.w, Y + 262, 72, { a: "right", c: "#d9c8ff" });
+        T(x, (se.n > 1 ? se.n + (se.v ? " victoires" : " défaites") + " de suite" : v ? "Une victoire qui relance" : "Fin de série") + (mv ? ", " + Math.abs(mv) + (Math.abs(mv) > 1 ? " places " : " place ") + (mv > 0 ? "gagnée" : "perdue") + (Math.abs(mv) > 1 ? "s" : "") : ", place inchangée"), 100, Y + 324, 46, { f: "ELF Barlow", c: "#d9c8ff", max: 880 });
+        T(x, "Meilleure note : " + prenom(b[0]) + " " + nom(D, b[0]) + ", " + f1(b[6]), 100, Y + 382, 46, { f: "ELF Barlow", max: 880 }); } }); });
+
+    add("chiffres", "Les chiffres", function (cv) { return P(cv, async function (x) {
+      var F = [], ec = M.slice().sort(function (a, b) { return Math.abs(b.hs - b.as) - Math.abs(a.hs - a.as); }), g = ec[0], q = ec[9], ev = R.slice().sort(function (a, b) { return b[4] - a[4]; })[0], pt = R.filter(function (n) { return pts(n) !== null; }).sort(function (a, b) { return pts(b) - pts(a); })[0];
+      if (ok) { var d = s.rows[9], e = s.rows.filter(function (u) { return u[3] === d[3]; }); if (e.length > 2) F.push([e.length, "équipes à " + d[3] + "-" + d[4] + ", de la " + e[0][0] + "e à la " + e[e.length - 1][0] + "e place. Le top 10 se joue à rien."]); }
+      if (pt) F.push([pts(pt), "points pour " + prenom(pt[0]) + " " + nom(D, pt[0]) + " (" + CO[pt[2]] + "), meilleur marqueur de la journée."]);
+      F.push([ev[4], "d’évaluation pour " + prenom(ev[0]) + " " + nom(D, ev[0]) + " (" + CO[ev[2]] + "), la plus haute."]);
+      F.push(["+" + Math.abs(g.hs - g.as), "Le plus gros écart : " + CO[g.home] + " " + g.hs + "-" + g.as + " " + CO[g.away] + "."]);
+      var mq = Math.abs(q.hs - q.as), eg = ec.filter(function (u) { return Math.abs(u.hs - u.as) === mq; }).reverse(), sc = function (u) { return CO[u.home] + " " + u.hs + "-" + u.as + " " + CO[u.away]; };
+      F.push([mq, (mq > 1 ? "points" : "point") + " d’écart " + (eg.length > 1 ? "dans " + eg.length + " matchs, dont " + sc(eg[0]) : "seulement pour " + sc(q)) + "."]);
+      var y = titre(x, "La journée", "en chiffres", 104) + 40; F = F.slice(0, 5); var h = (1306 - y) / F.length; F.forEach(function (f, i) { var Y = y + i * h; lg(x, 0, 60, 0, 1020, 0, [[0, "#c9b6ff"], [1, "rgba(201,182,255,0)"]]); x.fillRect(60, Y, 960, 4); T(x, String(f[0]), 190, Y + h * .72, 128, { a: "center", max: 240, deg: 1 }); x.font = "700 48px 'ELF Barlow'"; var n = x.measureText(f[1]).width > 660 ? 2 : 1; lignes(x, f[1], 350, Y + h / 2 + (n > 1 ? -8 : 18), 48, 670, 54); }); }); });
+
+    var N = D.fixtures.filter(function (f) { return f[0] === r + 1; }).sort(function (a, b) { return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0; });
+    if (ok && N.length === 10) add("suite", "La prochaine journée", function (cv) { return P(cv, async function (x) {
+      var A = new Date(N[0][1] + "T12:00:00"), Z = new Date(N[9][1] + "T12:00:00"), ds = A.getMonth() === Z.getMonth() ? (A.getDate() === Z.getDate() ? "le " : "du " + (A.getDate() === 1 ? "1er" : A.getDate()) + " au ") + Z.getDate() + " " + MO[Z.getMonth()] : "du " + A.getDate() + " " + MO[A.getMonth()] + " au " + (Z.getDate() === 1 ? "1er" : Z.getDate()) + " " + MO[Z.getMonth()];
+      var ch = N.slice().sort(function (a, b) { return rg[a[2]] + rg[a[3]] - rg[b[2]] - rg[b[3]]; })[0]; T(x, "ET MAINTENANT", 60, 104, 44, { c: "#d9c8ff" }); T(x, "JOURNÉE " + (r + 1), 60, 104 + 116, 104, { max: 730 }); T(x, CAP(ds), 60, 104 + 233, 104, { max: 960, deg: 1 });
+      var y = 366, J = []; N.forEach(function (f) { if (J.indexOf(f[1]) < 0) J.push(f[1]); }); var th = 50, h = Math.min(84, (1192 - y - J.length * th) / 10);
+      for (var d = 0; d < J.length; d++) { T(x, CAP(jour(J[d])), 60, y + 37, 34, { c: "#d9c8ff" }); y += th; var G = N.filter(function (f) { return f[1] === J[d]; }); for (var i = 0; i < G.length; i++, y += h) { var f = G[i], c = y + (h - 7) / 2, fr = ["PRS", "ASV"].some(function (q) { return f[2] === q || f[3] === q; }); x.fillStyle = f === ch || fr ? "rgba(143,98,238,.85)" : "rgba(42,18,102,.5)"; x.fillRect(60, y, 960, h - 7); logo(x, await L(f[2]), 112, c, h * .72); logo(x, await L(f[3]), 968, c, h * .72); T(x, CAP(CO[f[2]]), 510, c + h * .19, h * .56, { a: "right", max: 330, flat: 1 }); T(x, "–", 540, c + h * .19, h * .56, { a: "center", c: "#d9c8ff", flat: 1 }); T(x, CAP(CO[f[3]]), 570, c + h * .19, h * .56, { max: 330, flat: 1 }); } }
+      T(x, CAP(CO[ch[2]] + " ou " + CO[ch[3]] + " ?"), 540, 1258, 62, { a: "center", max: 960, deg: 1 }); T(x, "Ton prono en commentaire", 540, 1310, 42, { a: "center", f: "ELF Barlow" }); }); });
+    return out;
+  }
+  window.ELFStories = { carrousel: carrousel, presentation: presentation, accents: accents, match: match, soir: soir, journee: journee, jour: jour, noms: CO };
 })();
