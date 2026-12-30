@@ -29,7 +29,7 @@
     if (a[0]) { x.save(); x.globalCompositeOperation = "soft-light"; x.globalAlpha = .75; x.drawImage(a[0], 0, (H - 1920) * .6, W, 1920); x.restore(); }
     lg(x, 0, 0, 0, 0, 420, [[0, "rgba(61,26,134,.75)"], [1, "rgba(61,26,134,0)"]]); x.fillRect(0, 0, W, 420);
     lg(x, 0, 0, H, 0, H - 420, [[0, "rgba(61,26,134,.95)"], [1, "rgba(61,26,134,0)"]]); x.fillRect(0, H - 420, W, 420);
-    if (a[1]) x.drawImage(a[1], 60, 176 + dy, 330, 330 * a[1].height / a[1].width);
+    if (a[1]) x.drawImage(a[1], 60, dy ? 176 + dy : 212, dy ? 330 : 290, (dy ? 330 : 290) * a[1].height / a[1].width);
   }
   function T(x, s, X, Y, z, o) {
     o = o || {}; var f = o.f || "ELF Anton", w = f === "ELF Anton" ? 400 : 700; x.save();
@@ -161,8 +161,8 @@
     out.push({ key: "story-1-programme", titre: "Programme", draw: function (cv) { return toile(cv, async function (x) { var y = tete(x, k, "Le programme", S.dates, 126); await programme(x, D, S, y + 34, 1566); T(x, "En direct sur", 60, 1648, 44, { f: "ELF Barlow" }); await tv(x, 290, 1596, 92, false); }); } });
     var A = cg && fr.indexOf(cg) < 0 ? [cg].concat(fr) : fr;
     A.forEach(function (g, i) { out.push({ key: "story-" + (i + 2) + "-" + g.home.toLowerCase() + "-" + g.away.toLowerCase(), titre: CO[g.home] + " - " + CO[g.away], draw: function (cv) { return toile(cv, async function (x) {
-      var a = await detoure(vedette(D, g.home, abs)), b = await detoure(vedette(D, g.away, abs)); joueur(x, a, 300, 290, 1330); joueur(x, b, 785, 290, 1330); bas(x, 1920, 700, 1290);
-      var lo = await img("stories/logo.webp"); if (lo) x.drawImage(lo, 60, 176, 330, 330 * lo.height / lo.width);
+      var a = await detoure(vedette(D, g.home, abs)), b = await detoure(vedette(D, g.away, abs)); joueur(x, a, 300, 325, 1330); joueur(x, b, 785, 325, 1330); bas(x, 1920, 700, 1290);
+      var lo = await img("stories/logo.webp"); if (lo) x.drawImage(lo, 60, 212, 290, 290 * lo.height / lo.width);
       T(x, CAP((g === cg ? "Le choc · " : "") + jour(g.date) + " · " + g.time), 60, 1050, 48, { c: "#d9c8ff", max: 960 }); T(x, CAP(CO[g.home]), 60, 1212, 138, { max: 780 }); T(x, CAP(CO[g.away]), 60, 1362, 138, { max: 780, deg: 1 }); logo(x, await L(g.home), 940, 1164, 122); logo(x, await L(g.away), 940, 1314, 122);
       T(x, g.lieu, 60, 1428, 46, { f: "ELF Barlow", c: "#d9c8ff", max: 960 }); if (g.text) lignes(x, g.text, 60, 1486, 46, 960, 52); await tv(x, 60, 1588, 92, g.bein); }); } }); });
     return out;
