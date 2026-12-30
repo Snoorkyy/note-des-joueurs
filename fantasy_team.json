@@ -1,0 +1,106 @@
+{
+"round": 19,
+"team": "Check List 👊",
+"pts": 224.4,
+"players": [
+{
+"id": "P012788",
+"n": "Oturu",
+"c": "HTA",
+"pos": "Center",
+"pts": 30.8,
+"cap": false,
+"slot": 1
+},
+{
+"id": "P012878",
+"n": "Wright",
+"c": "MIL",
+"pos": "Center",
+"pts": 28.6,
+"cap": false,
+"slot": 2
+},
+{
+"id": "P008384",
+"n": "Procida",
+"c": "MAD",
+"pos": "Forward",
+"pts": 28,
+"cap": false,
+"slot": 3
+},
+{
+"id": "P003469",
+"n": "Vezenkov",
+"c": "OLY",
+"pos": "Forward",
+"pts": 23.1,
+"cap": true,
+"slot": 4
+},
+{
+"id": "P007027",
+"n": "Maledon",
+"c": "MAD",
+"pos": "Guard",
+"pts": 20,
+"cap": false,
+"slot": 5
+},
+{
+"id": "P010568",
+"n": "Jones",
+"c": "RED",
+"pos": "Guard",
+"pts": 28.6,
+"cap": false,
+"slot": 6
+},
+{
+"id": "P014316",
+"n": "Joseph",
+"c": "OLY",
+"pos": "Guard",
+"pts": 15.4,
+"cap": false,
+"slot": 7
+},
+{
+"id": "P014107",
+"n": "Joksimovic",
+"c": "BAS",
+"pos": "Forward",
+"pts": -2,
+"cap": false,
+"slot": 8
+},
+{
+"id": "PTGB",
+"n": "Llull",
+"c": "MAD",
+"pos": "Guard",
+"pts": 7,
+"cap": false,
+"slot": 9
+},
+{
+"id": "P003112",
+"n": "Saric",
+"c": "IST",
+"pos": "Forward",
+"pts": 14,
+"cap": false,
+"slot": 10
+},
+{
+"id": null,
+"n": "Bartzokas",
+"c": "OLY",
+"pos": "Head Coach",
+"pts": 25,
+"cap": false,
+"slot": 11
+}
+]
+}
