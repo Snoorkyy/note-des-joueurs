@@ -210,7 +210,7 @@
       if (p) { lg(x, 0, 0, 0, 0, HC, [[0, "#240A64"], [1, "#240A64"]]); x.fillRect(0, 0, W, HC); photo(x, p, O.photo, 0, 0, W, 960); lg(x, 0, 0, 0, 0, 230, [[0, "rgba(24,6,70,.62)"], [1, "rgba(24,6,70,0)"]]); x.fillRect(0, 0, W, 230); voile(x, 560, 962); x.fillStyle = "#240A64"; x.fillRect(0, 960, W, 390); rg(x, 540, 1400, 760, "rgba(110,58,226,.75)", .55); }
       else { var im = await detoure(mvp[0]); joueur(x, im, 540, 120, 1240); voile(x, 640, 1000); x.fillStyle = "#240A64"; x.fillRect(0, 1000, W, 350); }
       await marque(x, 772, 54, 250); surt(x, O.surtitre || "L’essentiel de la " + k, 540, 900, 46, "center");
-      x.font = "400 100px 'ELF Anton'"; var z1 = Math.min(212, 968 / x.measureText(CAP(t[0])).width * 100), z2 = Math.min(212, 968 / x.measureText(CAP(t[1])).width * 100), y1 = 930 + z1 * .9 + 8, y2 = y1 + z2 * .9 + 34, d = (1296 - y2) / 2; d = Math.max(-10, d); T(x, CAP(t[0]), 540, y1 + d, z1, { a: "center" }); T(x, CAP(t[1]), 540, y2 + d, z2, { a: "center", deg: 1 }); });
+      x.font = "400 100px 'ELF Anton'"; var z1 = Math.min(212, 968 / x.measureText(CAP(t[0])).width * 100), z2 = Math.min(212, 968 / x.measureText(CAP(t[1])).width * 100), ech = Math.min(1, 312 / ((z1 + z2) * .9)); z1 *= ech; z2 *= ech; var y1 = 930 + z1 * .9 + 8, y2 = y1 + z2 * .9 + 34, d = (1296 - y2) / 2; d = Math.max(-10, d); T(x, CAP(t[0]), 540, y1 + d, z1, { a: "center" }); T(x, CAP(t[1]), 540, y2 + d, z2, { a: "center", deg: 1 }); });
 
     /* 2. résultats : dix tuiles */
     add("resultats", "Les résultats", async function (x) {
