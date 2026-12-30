@@ -125,7 +125,7 @@
   function accents(D) { Object.keys(D.players).forEach(function (k) { var n = ACC[D.players[k].name]; if (n) D.players[k].name = n; }); return D; }
   /* ---- présentation de la journée : 3 images de carrousel (1080 x 1350) et stories ----
      spec = {round, dates:"du 6 au 8 janvier", choc:["MAD","OLY"], absents:[ids], joueurs:[3 ids, facultatif],
-             games:[{home, away, date:"2027-01-07", time:"19h", lieu:"Žalgirio Arena, Kaunas", bein:true, text:"phrase vérifiée"}]}  (heures françaises) */
+             soir:true (facultatif : annonce du jour même, titres « Ce soir »), games:[{home, away, date:"2027-01-07", time:"19h", lieu:"Žalgirio Arena, Kaunas", bein:true, text:"phrase vérifiée"}]}  (heures françaises) */
   var PLX;
   async function detoure(pid) { PLX = PLX || await fetch(B + "stories/pl/index.json").then(function (r) { return r.json(); }).catch(function () { return []; }); return img(PLX.indexOf(pid) >= 0 ? "stories/pl/" + pid + ".webp" : "photos-hd/" + pid + ".webp"); }
   function vedette(D, club, abs) {
@@ -139,10 +139,10 @@
   function lignes(x, s, X, y, z, max, lh) { x.font = "700 " + z + "px 'ELF Barlow'"; var l = "", n = 0; s.split(" ").forEach(function (m) { var t = l ? l + " " + m : m; if (x.measureText(t).width > max && l) { T(x, l, X, y + n++ * lh, z, { f: "ELF Barlow" }); x.font = "700 " + z + "px 'ELF Barlow'"; l = m; } else l = t; }); if (l) T(x, l, X, y + n++ * lh, z, { f: "ELF Barlow" }); return y + n * lh; }
   async function toileP(cv, h, dy, f) { cv.width = W; cv.height = h; var x = cv.getContext("2d"); await fond(x, h, dy); x.save(); await f(x); x.restore(); return cv; }
   async function programme(x, D, S, y, yMax) {
-    var J = []; S.games.forEach(function (g) { if (J.indexOf(g.date) < 0) J.push(g.date); }); J.sort(); var n = S.games.length, th = 58, h = Math.min(104, (yMax - y - J.length * th) / n), z = Math.min(1, h / 88);
+    var J = []; S.games.forEach(function (g) { if (J.indexOf(g.date) < 0) J.push(g.date); }); J.sort(); var n = S.games.length, th = 58, h = Math.min(S.soir ? 158 : 104, (yMax - y - J.length * th) / n), z = Math.min(S.soir ? 1.2 : 1, h / 88);
     for (var d = 0; d < J.length; d++) { T(x, CAP(jour(J[d])), 60, y + 42, 38, { c: "#d9c8ff" }); y += th; var G = S.games.filter(function (g) { return g.date === J[d]; }).sort(function (a, b) { return heure(a.time) - heure(b.time); });
       for (var i = 0; i < G.length; i++, y += h) { var g = G[i], c = y + (h - 8) / 2, ch = S.choc && g.home === S.choc[0] && g.away === S.choc[1], f = ["PRS", "ASV"].indexOf(g.home) >= 0 || ["PRS", "ASV"].indexOf(g.away) >= 0; x.fillStyle = ch || f ? "rgba(143,98,238,.85)" : "rgba(42,18,102,.5)"; x.fillRect(60, y, 960, h - 8);
-        logo(x, await L(g.home), 116, c, h * .7); logo(x, await L(g.away), 964, c, h * .7); T(x, CAP(CO[g.home]), 178, c + 16 * z, 44 * z, { max: 255, flat: 1 }); T(x, CAP(CO[g.away]), 902, c + 16 * z, 44 * z, { a: "right", max: 255, flat: 1 }); T(x, g.time, 540, c + 19 * z, 52 * z, { a: "center", flat: 1 }); } }
+        logo(x, await L(g.home), 116, c, Math.min(82, h * .7)); logo(x, await L(g.away), 964, c, Math.min(82, h * .7)); T(x, CAP(CO[g.home]), 178, c + 16 * z, 44 * z, { max: 255, flat: 1 }); T(x, CAP(CO[g.away]), 902, c + 16 * z, 44 * z, { a: "right", max: 255, flat: 1 }); T(x, g.time, 540, c + 19 * z, 52 * z, { a: "center", flat: 1 }); } }
     return y;
   }
   var heure = function (t) { var m = String(t).split("h"); return +m[0] * 60 + (+m[1] || 0); };
@@ -163,7 +163,7 @@
     A.forEach(function (g, i) { out.push({ key: "story-" + (i + 2) + "-" + g.home.toLowerCase() + "-" + g.away.toLowerCase(), titre: CO[g.home] + " - " + CO[g.away], draw: function (cv) { return toile(cv, async function (x) {
       var a = await detoure(vedette(D, g.home, abs)), b = await detoure(vedette(D, g.away, abs)); joueur(x, a, 300, 325, 1330); joueur(x, b, 785, 325, 1330); bas(x, 1920, 700, 1290);
       var lo = await img("stories/logo.webp"); if (lo) x.drawImage(lo, 60, 212, 290, 290 * lo.height / lo.width);
-      T(x, CAP((g === cg ? "Le choc · " : "") + jour(g.date) + " · " + g.time), 60, 1050, 48, { c: "#d9c8ff", max: 960 }); T(x, CAP(CO[g.home]), 60, 1212, 138, { max: 780 }); T(x, CAP(CO[g.away]), 60, 1362, 138, { max: 780, deg: 1 }); logo(x, await L(g.home), 940, 1164, 122); logo(x, await L(g.away), 940, 1314, 122);
+      T(x, CAP(S.soir ? "Ce soir · " + g.time : (g === cg ? "Le choc · " : "") + jour(g.date) + " · " + g.time), 60, 1050, 48, { c: "#d9c8ff", max: 960 }); T(x, CAP(CO[g.home]), 60, 1212, 138, { max: 780 }); T(x, CAP(CO[g.away]), 60, 1362, 138, { max: 780, deg: 1 }); logo(x, await L(g.home), 940, 1164, 122); logo(x, await L(g.away), 940, 1314, 122);
       T(x, g.lieu, 60, 1428, 46, { f: "ELF Barlow", c: "#d9c8ff", max: 960 }); if (g.text) lignes(x, g.text, 60, 1486, 46, 960, 52); await tv(x, 60, 1588, 92, g.bein); }); } }); });
     return out;
   }
