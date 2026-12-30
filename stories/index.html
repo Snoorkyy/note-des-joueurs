@@ -10,7 +10,12 @@ section{margin:22px 0 0}h2{font:400 26px/1.15 Anton;text-transform:uppercase;pad
 .s p{margin-top:7px;font-size:17px}button:focus-visible,.b:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .b{display:block;width:calc(100% - 32px);margin:8px 16px 0;border:0;border-radius:10px;background:#fff;color:#3D1A86;font:400 21px/1 Anton;text-transform:uppercase;padding:16px;cursor:pointer}.b[disabled]{opacity:.45}.b.o{background:#7A49DE;color:#fff}
 .n{background:#fff;color:#3D1A86;border-radius:5px;font:700 14px Barlow;padding:2px 7px}
-</style></head><body><main><header><img src="logo.webp" alt="EuroLeague France"><h1>Stories prêtes</h1><p id="etat">Chargement…</p></header><div id="liste"></div></main>
+.s.ok .v{position:relative}.s.ok .v:after{content:'Publiée';position:absolute;left:8px;top:8px;background:#fff;color:#3D1A86;border-radius:5px;font:700 15px Barlow;padding:3px 8px}
+dialog{border:0;margin:auto auto 0;width:100%;max-width:760px;max-height:92dvh;overflow:auto;background:#4A2199;color:#fff;border-radius:18px 18px 0 0;padding:22px 16px calc(22px + env(safe-area-inset-bottom))}dialog::backdrop{background:rgba(24,8,64,.72)}
+dialog h2{padding:0;margin-bottom:4px}dialog p{color:#d9c8ff}#ch{display:flex;gap:10px;overflow-x:auto;padding:14px 0}#ch label{flex:0 0 29%;max-width:150px;cursor:pointer;position:relative}#ch img{width:100%;aspect-ratio:9/16;border-radius:8px;display:block;opacity:.4}#ch input{position:absolute;right:7px;top:7px;width:28px;height:28px;accent-color:#7A49DE}#ch input:checked+img{opacity:1}#ch span{display:block;font-size:15px;margin-top:5px}
+#code{width:100%;font:700 20px Barlow;padding:14px;border-radius:10px;border:0;color:#3D1A86;background:#fff;margin:4px 0 6px}dialog .b{width:100%;margin:10px 0 0}#msg{min-height:24px;color:#fff;margin-top:6px}[hidden]{display:none!important}
+</style></head><body><main><header><img src="logo.webp" alt="EuroLeague France"><h1>Stories prêtes</h1><p id="etat">Chargement…</p></header><div id="pret"></div><div id="liste"></div></main>
+<dialog id="dg" aria-labelledby="dt"><h2 id="dt">Publier sur Instagram</h2><p id="ds">En story sur euroleague_fr. Décoche celles que tu ne veux pas.</p><div id="ch"></div><div id="cz"><label for="code">Ton code</label><input id="code" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></div><p id="msg" role="status"></p><button class="b" id="oui">Publier</button><button class="b o" id="non">Fermer</button></dialog>
 <script src="../card/elf-card.js"></script><script src="stories.js"></script>
 <script>
 const $=s=>document.querySelector(s),AS=location.search.includes('assistant');let sig='',vus=new Set;
@@ -18,24 +23,46 @@ const net=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g
 async function jpg(s){const c=document.createElement('canvas');await s.draw(c);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));c.width=c.height=1;return b}
 function telecharger(fs){for(const f of fs){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}}
 async function envoyer(fs){if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs})}catch(e){if(e.name!=='AbortError')telecharger(fs)}}else telecharger(fs)}
+let PRET=false,PUB=new Set;const lire=()=>{try{return localStorage.getItem('elf-code')||''}catch(e){return ''}},garder=c=>{try{c?localStorage.setItem('elf-code',c):localStorage.removeItem('elf-code')}catch(e){}};
+const api=async(c,f,cle)=>{const r=await fetch('/api/insta',{method:f?'POST':'GET',cache:'no-store',headers:Object.assign(c?{'x-code':encodeURIComponent(c)}:{},f?{'content-type':'image/jpeg','x-cle':cle}:{}),body:f||undefined});const d=await r.json().catch(()=>({error:'Réponse illisible'}));d.statut=r.status;return d};
+const marquer=()=>document.querySelectorAll('.s').forEach(e=>e.classList.toggle('ok',PUB.has(e.dataset.cle)));
+async function etatCle(){try{const c=lire(),d=await api(c);if(d.statut===401)garder('');PRET=!!d.pret||d.statut===401;if(d.publiees){PUB=new Set(d.publiees);marquer()}document.querySelectorAll('.pub').forEach(b=>b.hidden=!PRET)}catch(e){}}
+/* Rien ne part sans l'appui sur « Publier » dans cette fenêtre. */
+function valider(F){const dg=$('#dg'),ch=$('#ch'),oui=$('#oui'),msg=$('#msg');let enCours=false;ch.replaceChildren();msg.textContent='';oui.hidden=false;$('#non').textContent='Fermer';$('#cz').hidden=!!lire();$('#code').value='';
+  const L=F.map(f=>{const l=document.createElement('label'),i=document.createElement('input'),m=new Image,t=document.createElement('span');i.type='checkbox';i.checked=!PUB.has(f.cle);m.alt='';m.src=URL.createObjectURL(f);t.textContent=PUB.has(f.cle)?f.titre+' (déjà publiée)':f.titre;l.append(i,m,t);ch.append(l);return{f,i,t}});
+  const n=()=>{const k=L.filter(x=>x.i.checked).length;oui.disabled=!k;oui.textContent=k>1?'Publier les '+k+' stories':k?'Publier la story':'Rien à publier'};L.forEach(x=>x.i.onchange=n);n();
+  $('#non').onclick=()=>dg.close();dg.oncancel=e=>{if(enCours)e.preventDefault()};
+  oui.onclick=async()=>{const c=lire()||$('#code').value.trim();if(!c){msg.textContent='Entre ton code.';$('#code').focus();return}
+    enCours=true;oui.disabled=true;$('#non').disabled=true;L.forEach(x=>x.i.disabled=true);const Q=L.filter(x=>x.i.checked);let ok=0,err='';
+    for(const x of Q){msg.textContent='Publication '+(ok+1)+' sur '+Q.length+'… garde la page ouverte.';let d;try{d=await api(c,x.f,x.f.cle)}catch(e){d={error:'Connexion coupée. Vérifie sur Instagram avant de réessayer.'}}
+      if(d.ok){ok++;garder(c);PUB.add(x.f.cle);x.i.checked=false;x.t.textContent=x.f.titre+' (publiée)';marquer()}else{err=d.error||'Erreur';if(d.statut===401){garder('');$('#cz').hidden=false}break}}
+    enCours=false;$('#non').disabled=false;L.forEach(x=>x.i.disabled=false);n();
+    if(err)msg.textContent=(ok?ok+' publiée'+(ok>1?'s':'')+'. ':'')+err;else{msg.textContent=ok>1?'Les '+ok+' stories sont en ligne.':'La story est en ligne.';oui.hidden=true}};
+  dg.showModal()}
 let file=Promise.resolve();
 function bloc(titre,sous,id,S,neuf){
   const se=document.createElement('section'),h=document.createElement('h2');h.textContent=titre;const sm=document.createElement('small');sm.textContent=sous;h.append(sm);if(neuf){const n=document.createElement('span');n.className='n';n.textContent='Nouveau';h.append(n)}
   const r=document.createElement('div');r.className='r';const b=document.createElement('button');b.className='b o';b.textContent='Préparer les '+S.length+' stories';const F=[];
-  S.forEach((s,i)=>{const d=document.createElement('div');d.className='s';d.innerHTML='<button><div class="v">…</div></button><p></p>';d.querySelector('p').textContent=s.titre;d.querySelector('button').setAttribute('aria-label','Partager : '+s.titre);d.querySelector('button').onclick=()=>F[i]?envoyer([F[i]]):go();r.append(d)});
-  let lance=0;const go=()=>{if(lance)return;lance=1;b.disabled=true;b.textContent='Préparation…';file=file.then(async()=>{for(let i=0;i<S.length;i++){const bl=await jpg(S[i]);F[i]=new File([bl],net(id+'-'+(i+1)+'-'+S[i].key)+'.jpg',{type:'image/jpeg'});const im=new Image;im.alt=S[i].titre;im.src=URL.createObjectURL(bl);r.children[i].querySelector('.v').replaceChildren(im)}b.disabled=false;b.className='b';b.textContent='Partager les '+S.length+' stories'}).catch(()=>{lance=0;b.disabled=false;b.textContent='Réessayer'})};
-  b.onclick=()=>F.length===S.length&&!b.disabled?envoyer(F):go();se.append(h,r,b);se.go=go;return se}
+  S.forEach((s,i)=>{const d=document.createElement('div');d.className='s';d.dataset.cle=net(id+'-'+s.key);d.innerHTML='<button><div class="v">…</div></button><p></p>';d.querySelector('p').textContent=s.titre;d.querySelector('button').setAttribute('aria-label','Partager : '+s.titre);d.querySelector('button').onclick=()=>F[i]?envoyer([F[i]]):go();r.append(d)});
+  let lance=0;const go=()=>{if(lance)return;lance=1;b.disabled=true;b.textContent='Préparation…';file=file.then(async()=>{for(let i=0;i<S.length;i++){const bl=await jpg(S[i]);F[i]=new File([bl],net(id+'-'+(i+1)+'-'+S[i].key)+'.jpg',{type:'image/jpeg'});F[i].cle=net(id+'-'+S[i].key);F[i].titre=S[i].titre;const im=new Image;im.alt=S[i].titre;im.src=URL.createObjectURL(bl);r.children[i].querySelector('.v').replaceChildren(im)}b.disabled=false;b.className='b o';b.textContent='Partager les '+S.length+' stories';marquer()}).catch(()=>{lance=0;b.disabled=false;b.textContent='Réessayer'})};
+  b.onclick=()=>F.length===S.length&&!b.disabled?envoyer(F):go();const p=document.createElement('button');p.className='b pub';p.textContent='Publier sur Instagram';p.hidden=!PRET;p.onclick=async()=>{go();await file;if(F.length===S.length)valider(F.filter(f=>f))};
+  se.id=net(id);se.append(h,r,p,b);se.go=go;se.pub=p;return se}
+/* Stories préparées par l'assistant (annonces, présentations) : stories/pret.json */
+async function pretes(D){let P;try{P=await(await fetch('pret.json?'+Date.now(),{cache:'no-store'})).json()}catch(e){return}const s=JSON.stringify(P);if(s===pretes.s)return;pretes.s=s;const Z=$('#pret');Z.replaceChildren();
+  P.filter(p=>!p.jusqua||new Date(p.jusqua)>new Date).forEach(p=>{const S=p.images?p.images.map(i=>({key:net(i.titre),titre:i.titre,draw:async c=>{const m=new Image;m.src=i.src;await m.decode();c.width=1080;c.height=1920;c.getContext('2d').drawImage(m,0,0,1080,1920)}})):ELFStories.presentation(D,p.spec).filter(x=>x.key.startsWith('story'));
+    if(!S.length)return;const b=bloc(p.titre,p.sous||'',p.id,S,true);Z.append(b);b.go()})}
+let vise=false;function viser(){const h=location.hash.slice(1);if(vise||!h||!PRET)return;const e=document.getElementById(h);if(!e||!e.pub)return;vise=true;e.scrollIntoView();e.pub.click()}
 async function charger(){
   let D;try{D=await(await fetch('../data.json?'+Date.now(),{cache:'no-store'})).json()}catch(e){$('#etat').textContent='Connexion impossible, nouvel essai dans une minute.';return}
-  ELFStories.accents(D);window.DATA=D;if(AS)return;const s=D.updated+'|'+D.matches.length;const nb=D.matches.filter(m=>!vus.has(m.id)).length;
+  ELFStories.accents(D);window.DATA=D;if(AS)return;await etatCle();await pretes(D);const s=D.updated+'|'+D.matches.length;const nb=D.matches.filter(m=>!vus.has(m.id)).length;
   $('#etat').textContent='Notes à jour le '+ELFStories.jour(D.updated.slice(0,10))+' à '+D.updated.slice(11).replace(':','h')+'. Touche une story pour la partager.';
-  if(s===sig)return;const premier=!sig;sig=s;const L=$('#liste');L.replaceChildren();
+  if(s===sig)return viser();const premier=!sig;sig=s;const L=$('#liste');L.replaceChildren();
   const jours=[...new Set(D.matches.map(m=>m.date))].sort().reverse().slice(0,3);let ouvert=0;
   jours.forEach((d,i)=>{const M=D.matches.filter(m=>m.date===d).reverse(),r=M[0].round,B=[];
     const der=D.matches.filter(m=>m.round===r).map(m=>m.date).sort().pop()===d,JR=der?ELFStories.journee(D,r):[];if(JR.length)B.push(bloc('Journée '+r,'toute la journée','J'+r,JR));
     const SO=ELFStories.soir(D,d);if(SO.length)B.push(bloc('Le soir',ELFStories.jour(d),d,SO));
     M.forEach(m=>B.push(bloc(ELFStories.noms[m.home]+' '+m.hs+'-'+m.as+' '+ELFStories.noms[m.away],ELFStories.jour(m.date),m.id,ELFStories.match(D,m.id),!premier&&!vus.has(m.id))));
     B.forEach(b=>{L.append(b);if(i===0&&ouvert<3){ouvert++;b.go()}})});
-  D.matches.forEach(m=>vus.add(m.id))}
+  D.matches.forEach(m=>vus.add(m.id));viser()}
 charger();if(!AS){setInterval(charger,60000);document.addEventListener('visibilitychange',()=>document.hidden||charger())}
 </script></body></html>
