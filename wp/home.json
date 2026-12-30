@@ -1,0 +1,22 @@
+{
+"_": "Accueil : photo sans texte et titre court par article (cle = identifiant WordPress). x/y = point de cadrage en %.",
+"articles": {
+"105409": {"img": "duree", "y": 15},
+"101788": {"img": "budgets", "y": 15, "t": "Budgets : qui dépense quoi ?"},
+"105302": {"img": "30-minutes", "y": 22},
+"105312": {"img": "notes-mi-saison", "y": 0, "t": "Vezenkov patron, Maledon sur le podium"},
+"105413": {"img": "fautes", "y": 15},
+"105416": {"img": "temps-morts", "y": 20},
+"105419": {"img": "temps-morts-tele", "y": 60},
+"105422": {"img": "remplacements", "y": 15},
+"105425": {"img": "challenges", "y": 20},
+"105428": {"img": "points", "y": 20},
+"105431": {"img": "tirs-3-points", "y": 40},
+"105434": {"img": "rebonds", "y": 5},
+"105437": {"img": "lancers", "y": 35},
+"105440": {"img": "tirs-2-points", "y": 20}
+},
+"emission": {
+"105328": {"q": "Ton MVP : Hifi, Vezenkov ou Shorts ?"}
+}
+}
