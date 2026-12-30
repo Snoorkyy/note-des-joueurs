@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Lire le classement du jeu
+      - name: Lire le classement du jeu et l'équipe de la journée
         env:
           FANTASY_TOKEN: ${{ secrets.FANTASY_TOKEN }}
         run: python3 robot/fantasy_update.py
@@ -23,7 +23,7 @@ jobs:
         run: |
           git config user.name "Robot EuroLeague France"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add league.json
+          git add league.json; [ -f fantasy_team.json ] && git add fantasy_team.json
           git diff --cached --quiet && { echo "Rien à publier."; exit 0; }
           git commit -q -m "Classement Fantasy à jour"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 8; done
