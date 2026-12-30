@@ -48,36 +48,61 @@ export async function onRequestGet({ request, env }) {
   } catch (e) { return J({ error: e.message }, 502); }
 }
 
-export async function onRequestPost({ request, env }) {
+// Publie un conteneur Meta déjà créé. Un conteneur ne peut sortir qu'une fois : reprendre un envoi interrompu ne crée jamais de doublon.
+async function finir(env, c, id) {
+  const etat = async () => (await graph(env, c + "?fields=status_code")).status_code;
+  const ok = async m => { await env.DB.prepare("UPDATE insta SET etat='publiée', media=?, img=NULL WHERE id=?").bind(m || "", id).run(); return m || true; };
+  let s = "", err = null;
+  for (let i = 0; i < 16; i++) {
+    if (i) await attendre(1500);
+    s = await etat();
+    if (s === "PUBLISHED") return ok();
+    if (s === "ERROR" || s === "EXPIRED") throw new Error("Instagram a refusé l'image");
+    if (s === "FINISHED") break;
+  }
+  if (s !== "FINISHED") throw new Error("Instagram met trop de temps à lire l'image");
+  const ig = (await compte(env)).id;
+  for (let i = 0; i < 3; i++) {
+    try { return await ok((await graph(env, ig + "/media_publish", { creation_id: c })).id); }
+    catch (e) { err = e; await attendre(2500); if (await etat().catch(() => "") === "PUBLISHED") return ok(); }
+  }
+  throw err;
+}
+
+async function publier({ request, env }) {
   const non = await refuse(request, env); if (non) return non;
   const img = await request.arrayBuffer(), o = new Uint8Array(img);
   if (o.length < 5000 || o.length > 1500000 || o[0] !== 0xFF || o[1] !== 0xD8) return J({ error: "Image refusée" }, 400);
   const cle = (request.headers.get("x-cle") || "").replace(/[^\w-]/g, "").slice(0, 80);
-  const DB = env.DB, t = Date.now(), h = await sha(img), id = hex(crypto.getRandomValues(new Uint8Array(12)));
-  await DB.batch([DB.prepare("DELETE FROM insta WHERE ts<?").bind(t - JOUR), DB.prepare("DELETE FROM insta WHERE h=? AND etat='en cours' AND ts<?").bind(h, t - 18e4)]);
-  // La ligne est réservée avant l'appel à Meta : un double appui ne publie qu'une fois.
-  const r = await DB.prepare("INSERT OR IGNORE INTO insta (id,h,img,etat,cle,ts) VALUES (?,?,?,'en cours',?,?)").bind(id, h, img, cle, t).run();
-  if (!r.meta.changes) {
-    const v = await DB.prepare("SELECT etat FROM insta WHERE h=?").bind(h).first();
-    if (v && v.etat === "publiée" && cle) await DB.prepare("UPDATE insta SET cle=? WHERE h=?").bind(cle, h).run();
-    return v && v.etat === "publiée" ? J({ ok: true, deja: true }) : J({ error: "Cette story est déjà en cours de publication" }, 409);
-  }
-  let envoi = false;
-  try {
-    const ig = (await compte(env)).id, url = new URL("/i/" + id + ".jpg", request.url).href;
-    const c = (await graph(env, ig + "/media", { image_url: url, media_type: "STORIES" })).id;
-    let s = ""; for (let i = 0; i < 20 && s !== "FINISHED"; i++) {
-      if (i) await attendre(1500);
-      s = (await graph(env, c + "?fields=status_code")).status_code;
-      if (s === "ERROR" || s === "EXPIRED") throw new Error("Instagram a refusé l'image");
+  const DB = env.DB, h = await sha(img);
+  await DB.prepare("ALTER TABLE insta ADD COLUMN cont TEXT").run().catch(() => {});
+  await DB.prepare("DELETE FROM insta WHERE ts<?").bind(Date.now() - JOUR).run();
+  const oublier = id => DB.prepare("DELETE FROM insta WHERE id=? AND etat='en cours'").bind(id).run();
+  for (let tour = 0; tour < 14; tour++) {
+    const id = hex(crypto.getRandomValues(new Uint8Array(12)));
+    // La ligne est réservée avant l'appel à Meta : un double appui ne publie qu'une fois.
+    const r = await DB.prepare("INSERT OR IGNORE INTO insta (id,h,img,etat,cle,ts) VALUES (?,?,?,'en cours',?,?)").bind(id, h, img, cle, Date.now()).run();
+    if (r.meta.changes) {
+      try {
+        const ig = (await compte(env)).id, url = new URL("/i/" + id + ".jpg", request.url).href;
+        const c = (await graph(env, ig + "/media", { image_url: url, media_type: "STORIES" })).id;
+        await DB.prepare("UPDATE insta SET cont=? WHERE id=?").bind(c, id).run();
+        return J({ ok: true, id: await finir(env, c, id) });
+      } catch (e) { await oublier(id); return J({ error: "Pas publiée. " + e.message }, 502); }
     }
-    if (s !== "FINISHED") throw new Error("Instagram met trop de temps à lire l'image");
-    envoi = true;
-    const m = (await graph(env, ig + "/media_publish", { creation_id: c })).id;
-    await DB.prepare("UPDATE insta SET etat='publiée', media=?, img=NULL WHERE id=?").bind(m, id).run();
-    return J({ ok: true, id: m });
-  } catch (e) {
-    if (!envoi) await DB.prepare("DELETE FROM insta WHERE id=?").bind(id).run();
-    return J({ error: e.message + (envoi ? ". Vérifie sur Instagram avant de réessayer." : "") }, 502);
+    // Envoi déjà commencé (page quittée, réseau coupé, double appui) : on attend son résultat, puis on le reprend où il en était.
+    const v = await DB.prepare("SELECT id,etat,cont,ts FROM insta WHERE h=?").bind(h).first();
+    if (!v) continue;
+    if (v.etat === "publiée") { if (cle) await DB.prepare("UPDATE insta SET cle=? WHERE h=?").bind(cle, h).run(); return J({ ok: true, deja: true }); }
+    const age = Date.now() - v.ts;
+    if (v.cont && age > 12e3) {
+      try { return J({ ok: true, id: await finir(env, v.cont, v.id) }); }
+      catch (e) { await oublier(v.id); return J({ error: "Pas publiée. " + e.message }, 502); }
+    }
+    if (!v.cont && age > 25e3) { await oublier(v.id); continue; }
+    await attendre(2000);
   }
+  return J({ error: "Instagram ne répond pas. Réessaie dans une minute, il n'y aura pas de doublon." }, 504);
 }
+// waitUntil : l'envoi va au bout même si le téléphone se verrouille ou quitte la page.
+export async function onRequestPost(ctx) { const p = publier(ctx); ctx.waitUntil(p.catch(() => {})); return p; }
