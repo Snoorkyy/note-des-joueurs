@@ -152,6 +152,22 @@ def standings(rnd):
             "rows": [[x["position"], x["club"]["code"], x["gamesPlayed"], x["gamesWon"], x["gamesLost"],
                       x["pointsDifference"], x["positionChange"]] for x in j["teams"]]}
 
+def sync_calendar(d, today, fetch=None):
+    """Matchs déplacés : aligne les dates de « fixtures » (heure de Paris) sur le calendrier officiel, pour les journées proches.
+    Sans cela, un match avancé ou reporté fausse la veille du robot, le calendrier du site et les stories du soir."""
+    t = dt.date.fromisoformat(today); lim = {(t + dt.timedelta(days=k)).isoformat() for k in range(-1, 13)}; ch = []
+    for r in sorted({f[0] for f in d["fixtures"] if f[1] in lim}):
+        try:
+            j = (fetch or get)(f"https://api-live.euroleague.net/v2/competitions/E/seasons/{SEASON}/games?roundNumber={r}")
+            off = {(g["local"]["club"]["code"], g["road"]["club"]["code"]):
+                   dt.datetime.fromisoformat(g["utcDate"].replace("Z", "+00:00")).astimezone(PARIS).date().isoformat()
+                   for g in (j.get("data", j) if isinstance(j, dict) else j)}
+        except Exception as e: print("calendrier officiel indisponible :", e); continue
+        for f in d["fixtures"]:
+            new = off.get((f[2], f[3])) if f[0] == r else None
+            if new and new != f[1]: ch.append(f"J{r} {f[2]}-{f[3]} : {f[1]} -> {new}"); f[1] = new
+    return ch
+
 def title(n): return ", ".join(p.strip().title() for p in n.split(","))
 
 def main():
@@ -176,6 +192,10 @@ def main():
     today = now.date().isoformat()
     if "--codes" in a: todo = [int(x) for x in a[a.index("--codes") + 1].split(",")]
     else:
+        ch = sync_calendar(d, today)
+        if ch:
+            print("matchs déplacés :", ch); json.dump(d, open(DATA, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            open(os.path.join(ROOT, "robot", "commit_msg.txt"), "w").write("Calendrier : " + " · ".join(ch))
         # soir de match uniquement : un match au calendrier aujourd'hui (ou hier, pour le passage d'après minuit)
         days = {f[1] for f in d["fixtures"]}
         soir = today in days or (now.hour < 6 and (now.date() - dt.timedelta(days=1)).isoformat() in days)

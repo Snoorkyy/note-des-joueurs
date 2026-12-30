@@ -1,6 +1,6 @@
-"""Enregistre les stories en JPG (assistant). Usage : python3 robot/stories.py DOSSIER E2026-195 soir:2026-12-29 journee:19
+"""Enregistre les stories en JPG (assistant). Usage : python3 robot/stories.py DOSSIER E2026-195 soir:2026-12-29 journee:19 presentation:/tmp/spec.json
 Même dessin que la page /stories/ : rien n'est stocké dans le dépôt."""
-import base64, functools, glob, http.server, os, sys, threading
+import base64, functools, http.server, json, os, sys, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class H(http.server.SimpleHTTPRequestHandler):
@@ -18,7 +18,9 @@ def main():
         g.on("pageerror", lambda e: print("ERREUR", e))
         g.goto(base + "stories/index.html?assistant"); g.wait_for_function("window.ELFStories&&window.ELFCard&&window.DATA", timeout=60000)
         for q in quoi:
-            js = {"soir": "ELFStories.soir(DATA,q.split(':')[1])", "journee": "ELFStories.journee(DATA,+q.split(':')[1])"}.get(q.split(":")[0], "ELFStories.match(DATA,q)")
+            spec = json.load(open(q.split(":", 1)[1], encoding="utf-8")) if q.startswith("presentation:") else None
+            if spec: g.evaluate("s=>{window.SPEC=s}", spec); q = f"presentation:J{spec['round']}"
+            js = {"presentation": "ELFStories.presentation(DATA,SPEC)", "soir": "ELFStories.soir(DATA,q.split(':')[1])", "journee": "ELFStories.journee(DATA,+q.split(':')[1])"}.get(q.split(":")[0], "ELFStories.match(DATA,q)")
             r = g.evaluate("async q=>{const o=[];for(const s of " + js + "){const c=document.createElement('canvas');await s.draw(c);o.push([s.key,c.toDataURL('image/jpeg',.93)])}return o}", q)
             if not r: print("RIEN", q)
             for i, (k, u) in enumerate(r, 1):

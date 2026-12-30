@@ -21,14 +21,15 @@
   function img(u) { return IM[u] || (IM[u] = new Promise(function (ok) { var i = new Image(); i.crossOrigin = "anonymous"; i.onload = function () { ok(i); }; i.onerror = function () { delete IM[u]; ok(null); }; i.src = B + u; })); }
   function lg(x, g, a, b, c, d, st) { var r = x.createLinearGradient(a, b, c, d); st.forEach(function (s) { r.addColorStop(s[0], s[1]); }); x.fillStyle = r; }
   function rg(x, cx, cy, r, c, sy) { x.save(); x.translate(cx, cy); x.scale(1, sy || 1); var g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, c); g.addColorStop(1, c.replace(/[\d.]+\)$/, "0)")); x.fillStyle = g; x.fillRect(-r, -r, 2 * r, 2 * r); x.restore(); }
-  async function fond(x) {
+  async function fond(x, H, dy) {
+    H = H || 1920; dy = dy || 0;
     var a = await Promise.all([img("stories/salle.webp"), img("stories/logo.webp"), fonts()]);
     lg(x, 0, 0, 0, W, H, [[0, "#3D1A86"], [.5, "#5A2BB5"], [1, "#3D1A86"]]); x.fillRect(0, 0, W, H);
     rg(x, 640, 960, 900, "rgba(143,98,238,.85)", 1.1);
-    if (a[0]) { x.save(); x.globalCompositeOperation = "soft-light"; x.globalAlpha = .75; x.drawImage(a[0], 0, 0, W, H); x.restore(); }
+    if (a[0]) { x.save(); x.globalCompositeOperation = "soft-light"; x.globalAlpha = .75; x.drawImage(a[0], 0, (H - 1920) * .6, W, 1920); x.restore(); }
     lg(x, 0, 0, 0, 0, 420, [[0, "rgba(61,26,134,.75)"], [1, "rgba(61,26,134,0)"]]); x.fillRect(0, 0, W, 420);
     lg(x, 0, 0, H, 0, H - 420, [[0, "rgba(61,26,134,.95)"], [1, "rgba(61,26,134,0)"]]); x.fillRect(0, H - 420, W, 420);
-    if (a[1]) x.drawImage(a[1], 60, 176, 330, 330 * a[1].height / a[1].width);
+    if (a[1]) x.drawImage(a[1], 60, 176 + dy, 330, 330 * a[1].height / a[1].width);
   }
   function T(x, s, X, Y, z, o) {
     o = o || {}; var f = o.f || "ELF Anton", w = f === "ELF Anton" ? 400 : 700; x.save();
@@ -122,5 +123,49 @@
   /* accents des joueurs français, absents des feuilles officielles (affichage seulement) */
   var ACC = { "Cavaliere, Leopold": "Cavalière, Léopold", "Maledon, Theo": "Maledon, Théo", "Okobo, Elie": "Okobo, Élie", "Frisch, Clement": "Frisch, Clément", "Luwawu-Cabarrot, Timothe": "Luwawu-Cabarrot, Timothé" };
   function accents(D) { Object.keys(D.players).forEach(function (k) { var n = ACC[D.players[k].name]; if (n) D.players[k].name = n; }); return D; }
-  window.ELFStories = { accents: accents, match: match, soir: soir, journee: journee, jour: jour, noms: CO };
+  /* ---- présentation de la journée : 3 images de carrousel (1080 x 1350) et stories ----
+     spec = {round, dates:"du 6 au 8 janvier", choc:["MAD","OLY"], absents:[ids], joueurs:[3 ids, facultatif],
+             games:[{home, away, date:"2027-01-07", time:"19h", lieu:"Žalgirio Arena, Kaunas", bein:true, text:"phrase vérifiée"}]}  (heures françaises) */
+  var PLX;
+  async function detoure(pid) { PLX = PLX || await fetch(B + "stories/pl/index.json").then(function (r) { return r.json(); }).catch(function () { return []; }); return img(PLX.indexOf(pid) >= 0 ? "stories/pl/" + pid + ".webp" : "photos-hd/" + pid + ".webp"); }
+  function vedette(D, club, abs) {
+    var g = {}; D.notes.forEach(function (n) { (g[n[0]] = g[n[0]] || []).push(n); });
+    var l = Object.keys(g).filter(function (p) { var v = g[p], z = v[v.length - 1]; return D.players[p].club === club && v.length >= 5 && abs.indexOf(p) < 0 && +z[1].split("-")[1] > +D.matches[D.matches.length - 1].id.split("-")[1] - 45; });
+    var m = function (p) { return g[p].reduce(function (a, n) { return a + n[6]; }, 0) / g[p].length; }; return l.sort(function (a, b) { return m(b) - m(a); })[0];
+  }
+  function joueur(x, im, cx, top, h) { if (!im) return; var w = im.width * h / im.height; x.save(); x.shadowColor = "rgba(24,6,78,.6)"; x.shadowBlur = 50; x.drawImage(im, cx - w / 2, top, w, h); x.restore(); }
+  function bas(x, H, y0, y1) { var g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, "rgba(74,28,150,0)"); g.addColorStop(.62, "rgba(74,28,150,.94)"); g.addColorStop(1, "#4A1C96"); x.fillStyle = g; x.fillRect(0, y0, W, H - y0); }
+  async function tv(x, X, y, h, bein) { var a = await img("stories/tv/eltv.webp"), b = bein && await img("stories/tv/bein.webp"), w = h * a.width / a.height; x.drawImage(a, X, y, w, h); if (b) { var hb = h * .62, wb = hb * b.width / b.height; x.drawImage(b, X + w + 44, y + (h - hb) / 2 - h * .06, wb, hb); } }
+  function lignes(x, s, X, y, z, max, lh) { x.font = "700 " + z + "px 'ELF Barlow'"; var l = "", n = 0; s.split(" ").forEach(function (m) { var t = l ? l + " " + m : m; if (x.measureText(t).width > max && l) { T(x, l, X, y + n++ * lh, z, { f: "ELF Barlow" }); x.font = "700 " + z + "px 'ELF Barlow'"; l = m; } else l = t; }); if (l) T(x, l, X, y + n++ * lh, z, { f: "ELF Barlow" }); return y + n * lh; }
+  async function toileP(cv, h, dy, f) { cv.width = W; cv.height = h; var x = cv.getContext("2d"); await fond(x, h, dy); x.save(); await f(x); x.restore(); return cv; }
+  async function programme(x, D, S, y, yMax) {
+    var J = []; S.games.forEach(function (g) { if (J.indexOf(g.date) < 0) J.push(g.date); }); J.sort(); var n = S.games.length, th = 58, h = Math.min(104, (yMax - y - J.length * th) / n), z = Math.min(1, h / 88);
+    for (var d = 0; d < J.length; d++) { T(x, CAP(jour(J[d])), 60, y + 42, 38, { c: "#d9c8ff" }); y += th; var G = S.games.filter(function (g) { return g.date === J[d]; }).sort(function (a, b) { return heure(a.time) - heure(b.time); });
+      for (var i = 0; i < G.length; i++, y += h) { var g = G[i], c = y + (h - 8) / 2, ch = S.choc && g.home === S.choc[0] && g.away === S.choc[1], f = ["PRS", "ASV"].indexOf(g.home) >= 0 || ["PRS", "ASV"].indexOf(g.away) >= 0; x.fillStyle = ch || f ? "rgba(143,98,238,.85)" : "rgba(42,18,102,.5)"; x.fillRect(60, y, 960, h - 8);
+        logo(x, await L(g.home), 116, c, h * .7); logo(x, await L(g.away), 964, c, h * .7); T(x, CAP(CO[g.home]), 178, c + 16 * z, 44 * z, { max: 255, flat: 1 }); T(x, CAP(CO[g.away]), 902, c + 16 * z, 44 * z, { a: "right", max: 255, flat: 1 }); T(x, g.time, 540, c + 19 * z, 52 * z, { a: "center", flat: 1 }); } }
+    return y;
+  }
+  var heure = function (t) { var m = String(t).split("h"); return +m[0] * 60 + (+m[1] || 0); };
+  function presentation(D, S) {
+    var abs = S.absents || [], k = "Journée " + S.round, fr = S.games.filter(function (g) { return ["PRS", "ASV"].some(function (c) { return g.home === c || g.away === c; }); }).sort(function (a, b) { return (b.home === "PRS" || b.away === "PRS") - (a.home === "PRS" || a.away === "PRS"); });
+    var cg = S.choc && S.games.find(function (g) { return g.home === S.choc[0] && g.away === S.choc[1]; }), out = [];
+    out.push({ key: "carrousel-1-couverture", titre: "Couverture", draw: function (cv) { return toileP(cv, 1350, -110, async function (x) {
+      var P = S.joueurs || []; if (!P.length) { var cl = []; fr.forEach(function (g) { cl.push(g.home === "PRS" || g.home === "ASV" ? g.home : g.away); }); if (cg) cl = [cg.home, cl[0] || "PRS", cg.away]; P = cl.slice(0, 3).map(function (c) { return vedette(D, c, abs); }); }
+      var I = await Promise.all(P.map(detoure)); joueur(x, I[0], 215, 255, 1080); joueur(x, I[2], 865, 255, 1080); joueur(x, I[1], 540, 165, 1200); bas(x, 1350, 640, 1080);
+      T(x, CAP(k), 540, 1022, 52, { a: "center", c: "#d9c8ff" }); T(x, "LE PROGRAMME", 540, 1160, 138, { a: "center", max: 980 }); T(x, CAP(S.dates), 540, 1296, 116, { a: "center", max: 980, deg: 1 }); }); } });
+    out.push({ key: "carrousel-2-programme", titre: "Programme", draw: function (cv) { return toileP(cv, 1350, -110, async function (x) { x.translate(0, -96); T(x, CAP(k), 60, 334, 44, { c: "#d9c8ff" }); T(x, "TOUS LES MATCHS", 60, 446, 104, { max: 960, deg: 1 }); await programme(x, D, S, 478, 1318); T(x, "En direct sur", 60, 1392, 40, { f: "ELF Barlow" }); await tv(x, 270, 1344, 84, false); }); } });
+    if (fr.length) out.push({ key: "carrousel-3-francais", titre: "Les clubs français", draw: function (cv) { return toileP(cv, 1350, -110, async function (x) { x.translate(0, -96); T(x, CAP(k), 60, 334, 44, { c: "#d9c8ff" }); T(x, fr.length > 1 ? "NOS CLUBS FRANÇAIS" : "NOTRE CLUB FRANÇAIS", 60, 446, 104, { max: 960, deg: 1 });
+      var y = 484, h = (1420 - y) / fr.length - 20; h = Math.min(h, 640); for (var i = 0; i < fr.length; i++) { var g = fr[i], Y = y + i * (h + 20); x.fillStyle = "rgba(42,18,102,.55)"; x.fillRect(60, Y, 960, h);
+        logo(x, await L(g.home), 158, Y + 104, 138); logo(x, await L(g.away), 922, Y + 104, 138); T(x, g.time, 540, Y + 98, 84, { a: "center", deg: 1 }); T(x, CAP(CO[g.home]) + " – " + CAP(CO[g.away]), 540, Y + 180, 56, { a: "center", max: 600 }); T(x, jour(g.date) + " · " + g.lieu, 540, Y + 226, 36, { a: "center", f: "ELF Barlow", c: "#d9c8ff", max: 880 });
+        if (g.text) lignes(x, g.text, 100, Y + 284, 38, 880, 42); await tv(x, 100, Y + h - 78, 62, g.bein); } }); } });
+    out.push({ key: "story-1-programme", titre: "Programme", draw: function (cv) { return toile(cv, async function (x) { var y = tete(x, k, "Le programme", S.dates, 126); await programme(x, D, S, y + 34, 1566); T(x, "En direct sur", 60, 1648, 44, { f: "ELF Barlow" }); await tv(x, 290, 1596, 92, false); }); } });
+    var A = cg && fr.indexOf(cg) < 0 ? [cg].concat(fr) : fr;
+    A.forEach(function (g, i) { out.push({ key: "story-" + (i + 2) + "-" + g.home.toLowerCase() + "-" + g.away.toLowerCase(), titre: CO[g.home] + " - " + CO[g.away], draw: function (cv) { return toile(cv, async function (x) {
+      var a = await detoure(vedette(D, g.home, abs)), b = await detoure(vedette(D, g.away, abs)); joueur(x, a, 300, 290, 1330); joueur(x, b, 785, 290, 1330); bas(x, 1920, 700, 1290);
+      var lo = await img("stories/logo.webp"); if (lo) x.drawImage(lo, 60, 176, 330, 330 * lo.height / lo.width);
+      T(x, CAP((g === cg ? "Le choc · " : "") + jour(g.date) + " · " + g.time), 60, 1050, 48, { c: "#d9c8ff", max: 960 }); T(x, CAP(CO[g.home]), 60, 1212, 138, { max: 780 }); T(x, CAP(CO[g.away]), 60, 1362, 138, { max: 780, deg: 1 }); logo(x, await L(g.home), 940, 1164, 122); logo(x, await L(g.away), 940, 1314, 122);
+      T(x, g.lieu, 60, 1428, 46, { f: "ELF Barlow", c: "#d9c8ff", max: 960 }); if (g.text) lignes(x, g.text, 60, 1486, 46, 960, 52); await tv(x, 60, 1588, 92, g.bein); }); } }); });
+    return out;
+  }
+  window.ELFStories = { presentation: presentation, accents: accents, match: match, soir: soir, journee: journee, jour: jour, noms: CO };
 })();
