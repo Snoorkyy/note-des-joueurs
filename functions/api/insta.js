@@ -10,11 +10,23 @@ const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")
 const sha = async d => hex(await crypto.subtle.digest("SHA-256", typeof d === "string" ? new TextEncoder().encode(d) : d));
 const attendre = ms => new Promise(r => setTimeout(r, ms));
 
-async function graph(env, chemin, corps) {
+// Les ratés passagers de Meta (codes 1 et 2, erreurs 500) sont retentés, sauf media_publish : finir() vérifie d'abord que rien n'est sorti.
+async function graph(env, chemin, corps, etape) {
+  const essais = /media_publish$/.test(chemin) ? 1 : 3;
+  for (let i = 1; ; i++) {
+    try { return await appel(env, chemin, corps); }
+    catch (e) {
+      if (i < essais && e.passager) { await attendre(2500 * i); continue; }
+      if (etape) e.message += " [" + etape + "]";
+      throw e;
+    }
+  }
+}
+async function appel(env, chemin, corps) {
   const o = { headers: { authorization: "Bearer " + env.IG_TOKEN.trim() } };
   if (corps) { o.method = "POST"; o.body = new URLSearchParams(corps); }
   const r = await fetch(G + chemin, o), d = await r.json().catch(() => ({}));
-  if (!r.ok || d.error) { const e = d.error || {}; throw new Error("Meta : " + (e.error_user_msg || e.message || "erreur " + r.status) + (e.code ? " (code " + e.code + ")" : "")); }
+  if (!r.ok || d.error) { const e = d.error || {}; const x = new Error("Meta : " + (e.error_user_msg || e.message || "erreur " + r.status) + (e.code ? " (code " + e.code + ")" : "")); x.passager = !!e.is_transient || e.code === 1 || e.code === 2 || (!e.code && r.status >= 500); throw x; }
   return d;
 }
 async function compte(env) {
@@ -68,7 +80,16 @@ async function finir(env, c, id) {
     try { return await ok((await graph(env, ig + "/media_publish", { creation_id: c })).id); }
     catch (e) { err = e; await attendre(2500); if (await etat().catch(() => "") === "PUBLISHED") return ok(); }
   }
+  err.message += " [publication]";
   throw err;
+}
+// Filet anti-doublon : Meta affiche parfois une erreur alors que le post est sorti. On cherche la même légende dans les derniers posts du compte.
+async function dejaSorti(env, ig, legende) {
+  if (!legende) return null;
+  const net = t => String(t || "").replace(/\s+/g, " ").trim();
+  const d = await graph(env, ig + "/media?fields=id,caption,timestamp&limit=8", null, "derniers posts").catch(e => { if (e.passager) throw e; return {}; });
+  const m = (d.data || []).find(x => net(x.caption) === net(legende) && Date.now() - Date.parse(String(x.timestamp).replace(/([+-]\d\d)(\d\d)$/, "$1:$2")) < 2 * JOUR);
+  return m ? m.id : null;
 }
 
 // Réserve la ligne h, crée le conteneur Meta avec creer(id), publie, et reprend un envoi interrompu sans doublon.
@@ -83,7 +104,9 @@ async function mener(env, h, cle, img, creer, patience) {
     const r = await DB.prepare("INSERT OR IGNORE INTO insta (id,h,img,etat,cle,ts) VALUES (?,?,?,'en cours',?,?)").bind(id, h, img, cle, Date.now()).run();
     if (r.meta.changes) {
       try {
-        const x = await creer(id), u = await DB.prepare("UPDATE insta SET cont=? WHERE id=?").bind(x.c, id).run();
+        const x = await creer(id);
+        if (x.sorti) { await DB.prepare("UPDATE insta SET etat='publiée', media=?, img=NULL WHERE id=?").bind(x.sorti, id).run(); return J({ ok: true, deja: true }); }
+        const u = await DB.prepare("UPDATE insta SET cont=? WHERE id=?").bind(x.c, id).run();
         if (!u.meta.changes) continue;               // un autre appel a repris la main : on suit son résultat
         return J({ ok: true, id: await finir(env, x.c, id), note: x.note });
       } catch (e) { await oublier(id); return J({ error: "Pas publié. " + e.message }, 502); }
@@ -126,19 +149,24 @@ async function carrousel(request, env, q) {
   if (legende.length > 2200) return J({ error: "Légende trop longue (2 200 caractères maximum)" }, 400);
   const rep = await mener(env, await sha("carrousel:" + id), id, null, async () => {
     const ig = (await compte(env)).id; let note;
-    const enfants = await Promise.all(images.map(async (u, i) => {
+    const sorti = await dejaSorti(env, ig, legende); if (sorti) return { sorti };
+    const creer = async (u, i) => {
       const o = { image_url: u, is_carousel_item: "true" }, T = tags.filter(t => t.image === i).map(t => ({ username: t.compte, x: +t.x || .5, y: +t.y || .3 }));
-      if (T.length) try { return (await graph(env, ig + "/media", { ...o, user_tags: JSON.stringify(T) })).id; } catch (e) { note = "L'identification sur la photo a été refusée par Instagram : ajoute-la à la main (Modifier, Identifier)."; }
-      return (await graph(env, ig + "/media", o)).id;
-    }));
-    for (let i = 0; ; i++) {
-      const E = Object.values(await graph(env, "?ids=" + enfants.join(",") + "&fields=status_code")).map(x => x.status_code);
-      if (E.some(s => s === "ERROR" || s === "EXPIRED")) throw new Error("Instagram a refusé une des images");
-      if (E.every(s => s === "FINISHED")) break;
-      if (i > 9) throw new Error("Instagram met trop de temps à lire les images");
-      await attendre(1500);
+      if (T.length) try { return (await graph(env, ig + "/media", { ...o, user_tags: JSON.stringify(T) }, "image " + (i + 1))).id; } catch (e) { if (e.passager) throw e; note = "L'identification sur la photo a été refusée par Instagram : ajoute-la à la main (Modifier, Identifier)."; }
+      return (await graph(env, ig + "/media", o, "image " + (i + 1))).id;
+    };
+    const enfants = [];                                // deux par deux : Meta supporte mal les rafales
+    for (let i = 0; i < images.length; i += 2) enfants.push(...await Promise.all(images.slice(i, i + 2).map((u, k) => creer(u, i + k))));
+    let reste = enfants;                               // Cloudflare limite à 50 appels par envoi : 2 tours au plus, puis Meta tranche à la création du carrousel
+    for (let i = 0; i < 2 && reste.length; i++) {
+      await attendre(1500 * (i + 1));
+      const E = await Promise.all(reste.map(c => graph(env, c + "?fields=status_code").then(x => x.status_code, () => "?")));
+      const k = E.findIndex(s => s === "ERROR" || s === "EXPIRED");
+      if (k >= 0) throw new Error("Instagram a refusé l'image " + (enfants.indexOf(reste[k]) + 1));
+      reste = reste.filter((_, j) => E[j] !== "FINISHED");
     }
-    return { c: (await graph(env, ig + "/media", { media_type: "CAROUSEL", children: enfants.join(","), caption: legende })).id, note };
+    if (reste.length) await attendre(4000);
+    return { c: (await graph(env, ig + "/media", { media_type: "CAROUSEL", children: enfants.join(","), caption: legende }, "assemblage")).id, note };
   }, 3e4);
   if (rep.status === 200) await env.DB.prepare("DELETE FROM insta WHERE etat='depot'").run().catch(() => {});
   return rep;
