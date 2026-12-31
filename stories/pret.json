@@ -207,14 +207,14 @@
   },
   "story": "pret/duree/story.jpg",
   "lien": "https://www.euroleague-france.com/duree-matchs-euroleague-14-minutes-de-plus-en-dix-ans/",
-  "brouillon": 105409,
+  "article": 105409,
   "slug": "duree-matchs-euroleague-14-minutes-de-plus-en-dix-ans",
   "programme": [
    {
     "quand": "2027-01-03T11:00:00+01:00",
     "ancre": "x-carrousel-art-duree",
     "title": "X, 11 h : 14 minutes de plus",
-    "message": "Mets l’article en ligne, puis partage sur X."
+    "message": "L’article est sorti à 10 h. Partage sur X."
    },
    {
     "quand": "2027-01-03T18:00:00+01:00",
@@ -283,14 +283,14 @@
   },
   "story": "pret/chal/story.jpg",
   "lien": "https://www.euroleague-france.com/challenge-video-euroleague-evolution/",
-  "brouillon": 105425,
+  "article": 105425,
   "slug": "challenge-video-euroleague-evolution",
   "programme": [
    {
     "quand": "2027-01-08T11:00:00+01:00",
     "ancre": "x-carrousel-art-chal",
     "title": "X, 11 h : Le challenge vidéo",
-    "message": "Mets l’article en ligne, puis partage sur X. Ajoute la story avec le lien."
+    "message": "L’article est sorti à 10 h. Partage sur X. Ajoute la story avec le lien."
    }
   ]
  },
@@ -326,14 +326,14 @@
   },
   "story": "pret/rot/story.jpg",
   "lien": "https://www.euroleague-france.com/remplacements-rotations-euroleague-evolution/",
-  "brouillon": 105422,
+  "article": 105422,
   "slug": "remplacements-rotations-euroleague-evolution",
   "programme": [
    {
     "quand": "2027-01-10T11:00:00+01:00",
     "ancre": "x-carrousel-art-rot",
     "title": "X, 11 h : 69 changements par match",
-    "message": "Mets l’article en ligne, puis partage sur X."
+    "message": "L’article est sorti à 10 h. Partage sur X."
    },
    {
     "quand": "2027-01-10T18:00:00+01:00",
@@ -359,14 +359,14 @@
   },
   "story": "pret/orb/story.jpg",
   "lien": "https://www.euroleague-france.com/rebonds-offensifs-euroleague-evolution/",
-  "brouillon": 105434,
+  "article": 105434,
   "slug": "rebonds-offensifs-euroleague-evolution",
   "programme": [
    {
     "quand": "2027-01-15T11:00:00+01:00",
     "ancre": "x-carrousel-art-orb",
     "title": "X, 11 h : Le rebond offensif",
-    "message": "Mets l’article en ligne, puis partage sur X. Ajoute la story avec le lien."
+    "message": "L’article est sorti à 10 h. Partage sur X. Ajoute la story avec le lien."
    }
   ]
  },
@@ -402,14 +402,14 @@
   },
   "story": "pret/pts/story.jpg",
   "lien": "https://www.euroleague-france.com/points-par-match-euroleague-evolution/",
-  "brouillon": 105428,
+  "article": 105428,
   "slug": "points-par-match-euroleague-evolution",
   "programme": [
    {
     "quand": "2027-01-17T11:00:00+01:00",
     "ancre": "x-carrousel-art-pts",
     "title": "X, 11 h : 174 points par match",
-    "message": "Mets l’article en ligne, puis partage sur X."
+    "message": "L’article est sorti à 10 h. Partage sur X."
    },
    {
     "quand": "2027-01-17T18:00:00+01:00",
@@ -451,14 +451,14 @@
   },
   "story": "pret/debat/story.jpg",
   "lien": "https://www.euroleague-france.com/regles-euroleague-faute-disruptive-challenge-video/",
-  "brouillon": 105357,
+  "article": 105357,
   "slug": "regles-euroleague-faute-disruptive-challenge-video",
   "programme": [
    {
     "quand": "2027-01-18T11:00:00+01:00",
     "ancre": "x-carrousel-art-debat",
     "title": "X, 11 h : Tu siffles quoi ?",
-    "message": "Mets l’article en ligne, puis partage sur X."
+    "message": "L’article est sorti à 10 h. Partage sur X."
    },
    {
     "quand": "2027-01-18T18:00:00+01:00",
@@ -500,14 +500,14 @@
   },
   "story": "pret/cap/story.jpg",
   "lien": "https://www.euroleague-france.com/salary-cap-euroleague-2026-2027/",
-  "brouillon": 105356,
+  "article": 105356,
   "slug": "salary-cap-euroleague-2026-2027",
   "programme": [
    {
     "quand": "2027-01-19T11:00:00+01:00",
     "ancre": "x-carrousel-art-cap",
     "title": "X, 11 h : La taxe du Panathinaïkos",
-    "message": "Mets l’article en ligne, puis partage sur X."
+    "message": "L’article est sorti à 10 h. Partage sur X."
    },
    {
     "quand": "2027-01-19T18:00:00+01:00",
@@ -533,14 +533,14 @@
   },
   "story": "pret/deux/story.jpg",
   "lien": "https://www.euroleague-france.com/reussite-a-2-points-euroleague-evolution/",
-  "brouillon": 105440,
+  "article": 105440,
   "slug": "reussite-a-2-points-euroleague-evolution",
   "programme": [
    {
     "quand": "2027-01-22T11:00:00+01:00",
     "ancre": "x-carrousel-art-deux",
     "title": "X, 11 h : 55 % à 2 points",
-    "message": "Mets l’article en ligne, puis partage sur X. Ajoute la story avec le lien."
+    "message": "L’article est sorti à 10 h. Partage sur X. Ajoute la story avec le lien."
    }
   ]
  },
@@ -576,14 +576,14 @@
   },
   "story": "pret/trois/story.jpg",
   "lien": "https://www.euroleague-france.com/tirs-a-3-points-euroleague-evolution/",
-  "brouillon": 105431,
+  "article": 105431,
   "slug": "tirs-a-3-points-euroleague-evolution",
   "programme": [
    {
     "quand": "2027-01-24T11:00:00+01:00",
     "ancre": "x-carrousel-art-trois",
     "title": "X, 11 h : 55 tirs à 3 points",
-    "message": "Mets l’article en ligne, puis partage sur X."
+    "message": "L’article est sorti à 10 h. Partage sur X."
    },
    {
     "quand": "2027-01-24T18:00:00+01:00",
@@ -625,14 +625,14 @@
   },
   "story": "pret/fau/story.jpg",
   "lien": "https://www.euroleague-france.com/fautes-euroleague-evolution-par-saison/",
-  "brouillon": 105413,
+  "article": 105413,
   "slug": "fautes-euroleague-evolution-par-saison",
   "programme": [
    {
     "quand": "2027-01-25T11:00:00+01:00",
     "ancre": "x-carrousel-art-fau",
     "title": "X, 11 h : 43 fautes par match",
-    "message": "Mets l’article en ligne, puis partage sur X."
+    "message": "L’article est sorti à 10 h. Partage sur X."
    },
    {
     "quand": "2027-01-25T18:00:00+01:00",
@@ -658,14 +658,14 @@
   },
   "story": "pret/lf/story.jpg",
   "lien": "https://www.euroleague-france.com/lancers-francs-euroleague-evolution/",
-  "brouillon": 105437,
+  "article": 105437,
   "slug": "lancers-francs-euroleague-evolution",
   "programme": [
    {
     "quand": "2027-01-29T11:00:00+01:00",
     "ancre": "x-carrousel-art-lf",
     "title": "X, 11 h : Les lancers francs",
-    "message": "Mets l’article en ligne, puis partage sur X. Ajoute la story avec le lien."
+    "message": "L’article est sorti à 10 h. Partage sur X. Ajoute la story avec le lien."
    }
   ]
  },
@@ -701,14 +701,14 @@
   },
   "story": "pret/regles/story.jpg",
   "lien": "https://www.euroleague-france.com/reglement-euroleague-2026-2027/",
-  "brouillon": 105355,
+  "article": 105355,
   "slug": "reglement-euroleague-2026-2027",
   "programme": [
    {
     "quand": "2027-01-31T11:00:00+01:00",
     "ancre": "x-carrousel-art-regles",
     "title": "X, 11 h : Ni ski, ni moto",
-    "message": "Mets l’article en ligne, puis partage sur X."
+    "message": "L’article est sorti à 10 h. Partage sur X."
    },
    {
     "quand": "2027-01-31T18:00:00+01:00",
@@ -734,14 +734,14 @@
   },
   "story": "pret/tm/story.jpg",
   "lien": "https://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
-  "brouillon": 105416,
+  "article": 105416,
   "slug": "temps-morts-coachs-euroleague-evolution",
   "programme": [
    {
     "quand": "2027-02-05T11:00:00+01:00",
     "ancre": "x-carrousel-art-tm",
     "title": "X, 11 h : Les temps morts des coachs",
-    "message": "Mets l’article en ligne, puis partage sur X. Ajoute la story avec le lien."
+    "message": "L’article est sorti à 10 h. Partage sur X. Ajoute la story avec le lien."
    }
   ]
  },
@@ -761,14 +761,14 @@
   },
   "story": "pret/tv/story.jpg",
   "lien": "https://www.euroleague-france.com/temps-morts-tele-euroleague-hausse-trompeuse/",
-  "brouillon": 105419,
+  "article": 105419,
   "slug": "temps-morts-tele-euroleague-hausse-trompeuse",
   "programme": [
    {
     "quand": "2027-02-05T18:00:00+01:00",
     "ancre": "x-carrousel-art-tv",
     "title": "X, 18 h : Les temps morts télé",
-    "message": "Visuels et texte prêts : partage sur X. Ajoute la story avec le lien."
+    "message": "L’article est sorti à 10 h. Partage sur X. Ajoute la story avec le lien."
    }
   ]
  }
