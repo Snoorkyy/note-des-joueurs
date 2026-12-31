@@ -4,7 +4,7 @@
 (function () {
   var cur = document.currentScript && document.currentScript.src, B = cur ? cur.replace(/stories\/stories\.js.*$/, "") : "/";
   var W = 1080, H = 1920;
-  var LE = { ASV: "la LDLC ASVEL", BAR: "le Barça", BAS: "Baskonia", BES: "le Beşiktaş", DUB: "Dubaï", HTA: "l’Hapoel Tel-Aviv", IST: "l’Anadolu Efes", MAD: "le Real Madrid", MIL: "Milan", MUN: "le Bayern", OLY: "l’Olympiacos", PAM: "Valence", PAN: "le Panathinaïkos", PAR: "le Partizan", PRS: "Paris", RED: "l’Étoile Rouge", TEL: "le Maccabi", ULK: "Fenerbahçe", VIR: "la Virtus Bologne", ZAL: "le Žalgiris" };
+  var LE = { ASV: "LDLC ASVEL", BAR: "le Barça", BAS: "Baskonia", BES: "le Beşiktaş", DUB: "Dubaï", HTA: "l’Hapoel Tel-Aviv", IST: "l’Anadolu Efes", MAD: "le Real Madrid", MIL: "Milan", MUN: "le Bayern", OLY: "l’Olympiacos", PAM: "Valence", PAN: "le Panathinaïkos", PAR: "le Partizan", PRS: "Paris", RED: "l’Étoile Rouge", TEL: "le Maccabi", ULK: "Fenerbahçe", VIR: "la Virtus Bologne", ZAL: "le Žalgiris" };
   var CO = { ASV: "LDLC ASVEL", BAR: "Barça", BAS: "Baskonia", BES: "Beşiktaş", DUB: "Dubaï", HTA: "Hapoel Tel-Aviv", IST: "Anadolu Efes", MAD: "Real Madrid", MIL: "Milan", MUN: "Bayern", OLY: "Olympiacos", PAM: "Valence", PAN: "Panathinaïkos", PAR: "Partizan", PRS: "Paris", RED: "Étoile Rouge", TEL: "Maccabi", ULK: "Fenerbahçe", VIR: "Virtus Bologne", ZAL: "Žalgiris" };
   var J = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MO = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   var jour = function (d) { var t = new Date(d + "T12:00:00"); return J[t.getDay()] + " " + (t.getDate() === 1 ? "1er" : t.getDate()) + " " + MO[t.getMonth()]; };
@@ -279,18 +279,18 @@
     var v = function (a) { return a[r % a.length]; }, C = {}; ["PRS", "ASV"].forEach(function (c) { var m = M.find(function (q) { return q.home === c || q.away === c; }); if (!m) return; var a = serie({ matches: D.matches.filter(function (q) { return q.round <= r; }) }, c), b = serie(D2, c); C[c] = { m: m, g: a.v, n: a.n, av: b, sc: m.home === c ? m.hs + "-" + m.as : m.as + "-" + m.hs, ec: Math.abs(m.hs - m.as) }; });
     var P = C.PRS, A = C.ASV, L = [], K = "PRS", t, detail, bilanC = function (c, x) { return (x.n > 1 ? x.n + "e " + (x.g ? "victoire" : "défaite") + " de suite" : (x.g ? "victoire " : "défaite ") + x.sc) + (rang[c] ? " et une " + rang[c] + (rang[c] === 1 ? "re" : "e") + " place" : ""); };
     if (P && P.g && P.av.n >= 3 && !P.av.v) L.push([9, "PRS", v([["Paris relève", "enfin la tête"], ["Paris retrouve", "enfin le sourire"]])]);
-    if (A && A.g && A.av.n >= 3 && !A.av.v) L.push([9.5, "ASV", v([["La LDLC ASVEL", "relève la tête"], ["La LDLC ASVEL", "respire enfin"]])]);
+    if (A && A.g && A.av.n >= 3 && !A.av.v) L.push([9.5, "ASV", v([["LDLC ASVEL", "relève la tête"], ["LDLC ASVEL", "respire enfin"]])]);
     if (P && A && P.g && A.g) L.push([8.5, "", v([["Journée parfaite", "pour nos clubs"], ["Nos deux clubs", "font le plein"]])]);
     if (P && P.g && P.n >= 3) L.push([8, "PRS", v([["Paris ne", "s’arrête plus"], ["Rien n’arrête", "ce Paris-là"], ["Paris enchaîne", "et y croit"]])]);
-    if (A && A.g && A.n >= 3) L.push([8, "ASV", v([["La LDLC ASVEL", "ne s’arrête plus"], ["La LDLC ASVEL", "enchaîne encore"]])]);
+    if (A && A.g && A.n >= 3) L.push([8, "ASV", v([["LDLC ASVEL", "ne s’arrête plus"], ["LDLC ASVEL", "enchaîne encore"]])]);
     if (P && !P.g && P.n >= 3) L.push([7, "PRS", v([["Paris ne voit", "pas le bout"], ["Paris n’y", "arrive plus"], ["Paris ne", "s’en sort plus"]])]);
     if (P && P.g) L.push([6.5, "PRS", v([["Paris fait", "le travail"], ["Paris prend", "la victoire"], ["Paris répond", "présent"]])]);
-    if (A && A.g) L.push([6, "ASV", v([["La LDLC ASVEL", "fait le travail"], ["La LDLC ASVEL", "répond présent"]])]);
+    if (A && A.g) L.push([6, "ASV", v([["LDLC ASVEL", "fait le travail"], ["LDLC ASVEL", "répond présent"]])]);
     if (P && A && !P.g && !A.g) L.push([5.5, "", v([["Journée noire", "pour nos clubs"], ["Rien ne va", "pour nos clubs"]])]);
     if (R[0]) L.push([R[0][6] >= 10 ? 8.8 : R[0][6] >= 9.5 ? 5.2 : 4, R[0][2], [nom(D, R[0][0]) + " était", v(["injouable", "intenable"])], R[0]]);
     L.sort(function (a, b) { return b[0] - a[0]; }); t = L[0][2]; K = L[0][1];
     var m0 = R[0], pr = (D.players[m0[0]].name.split(",")[1] || "").trim(), mv = pr + " " + nom(D, m0[0]), x = C[K];
-    detail = x ? bilanC(K, x) + (x.g ? " 📈" : " 📉") : K === "" ? "Paris " + P.sc + " et la LDLC ASVEL " + A.sc : "noté " + f1(m0[6]).replace("10,0", "10") + " avec " + CO[m0[2]];
+    detail = x ? bilanC(K, x) + (x.g ? " 📈" : " 📉") : K === "" ? "Paris " + P.sc + " et LDLC ASVEL " + A.sc : "noté " + f1(m0[6]).replace("10,0", "10") + " avec " + CO[m0[2]];
     var eq = s && s.round === r ? s.rows.filter(function (u) { return u[3] === s.rows[9][3]; }) : [], NB = ["", "", "", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf"];
     var l2 = mv + " est notre MVP de la journée avec " + f1(m0[6]).replace("10,0", "10") + "." + (eq.length > 2 ? " Et " + (NB[eq.length] || eq.length) + " équipes sont à " + eq[0][3] + "-" + eq[0][4] + " : tout est ouvert." : "");
     var q = v(["Ton MVP de la journée, c’est qui ? 👇", "Qui t’a le plus impressionné ? 👇", "Quelle note tu changes ? 👇"]);
