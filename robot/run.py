@@ -155,18 +155,21 @@ def standings(rnd):
 def sync_calendar(d, today, fetch=None):
     """Matchs déplacés : aligne les dates de « fixtures » (heure de Paris) sur le calendrier officiel, pour les journées proches.
     Sans cela, un match avancé ou reporté fausse la veille du robot, le calendrier du site et les stories du soir."""
-    t = dt.date.fromisoformat(today); lim = {(t + dt.timedelta(days=k)).isoformat() for k in range(-1, 13)}; ch = []
-    for r in sorted({f[0] for f in d["fixtures"] if f[1] in lim}):
+    t = dt.date.fromisoformat(today); lim = {(t + dt.timedelta(days=k)).isoformat() for k in range(-1, 13)}; ch, hs = [], set()
+    for r in sorted({f[0] for f in d["fixtures"] if f[1] in lim}):   # « fixtures » = [journée, date, domicile, extérieur, heure de Paris]
         try:
             j = (fetch or get)(f"https://api-live.euroleague.net/v2/competitions/E/seasons/{SEASON}/games?roundNumber={r}")
             off = {(g["local"]["club"]["code"], g["road"]["club"]["code"]):
-                   dt.datetime.fromisoformat(g["utcDate"].replace("Z", "+00:00")).astimezone(PARIS).date().isoformat()
+                   dt.datetime.fromisoformat(g["utcDate"].replace("Z", "+00:00")).astimezone(PARIS)
                    for g in (j.get("data", j) if isinstance(j, dict) else j)}
         except Exception as e: print("calendrier officiel indisponible :", e); continue
         for f in d["fixtures"]:
-            new = off.get((f[2], f[3])) if f[0] == r else None
-            if new and new != f[1]: ch.append(f"J{r} {f[2]}-{f[3]} : {f[1]} -> {new}"); f[1] = new
-    return ch
+            x = off.get((f[2], f[3])) if f[0] == r else None
+            if not x: continue
+            new, h = x.date().isoformat(), x.strftime("%H:%M")
+            if new != f[1]: ch.append(f"J{r} {f[2]}-{f[3]} : {f[1]} -> {new}"); f[1] = new
+            if f[4:5] != [h]: f[4:] = [h]; hs.add(r)   # heure affichée sur l'accueil (« Prochains matchs »)
+    return ch + [f"heures de la J{r}" for r in sorted(hs)]
 
 def title(n): return ", ".join(p.strip().title() for p in n.split(","))
 

@@ -20,7 +20,7 @@ function noEmoji(s){return String(s||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\
 root.innerHTML='<div class="w une"></div>'+
 '<section class="notes" aria-label="Les notes"><div class="w"><div class="nt"><h2 data-t></h2><p data-p></p><div class="sw" role="group" aria-label="Choisir les notes" hidden><button type="button" data-m="top" aria-pressed="true">Le top</button><button type="button" data-m="fr" aria-pressed="false">Les Français</button></div><a class="bt" href="'+U.notes+'">Toutes les notes</a></div><div class="deck"></div></div></section>'+
 '<div class="w emi"></div>'+
-'<div class="w bas"><div class="duo" data-v="res"><div class="tabs" role="group" aria-label="Choisir"><button type="button" data-v="res" aria-pressed="true">Résultats</button><button type="button" data-v="cla" aria-pressed="false">Classement</button></div><section class="bl res"><div class="hd"><h2>Résultats</h2><span data-r></span></div><div data-c></div></section><section class="bl cla"><div class="hd"><h2>Classement</h2><span data-r></span></div><div data-c></div></section></div><section class="bl fan"><div class="hd"><h2>Fantasy</h2><a href="'+U.fantasy+'">Jouer</a></div><div data-c></div></section></div>';
+'<div class="w bas"><div class="duo" data-v="res"><div class="tabs" role="group" aria-label="Choisir"><button type="button" data-v="res" aria-pressed="true">Matchs</button><button type="button" data-v="cla" aria-pressed="false">Classement</button></div><section class="bl res"><div class="hd"><h2>Résultats</h2><span class="jr" role="group" aria-label="Choisir la journée" data-r></span></div><div data-c></div></section><section class="bl cla"><div class="hd"><h2>Classement</h2><span data-r></span></div><div data-c></div></section></div><section class="bl fan"><div class="hd"><h2>Fantasy</h2><a href="'+U.fantasy+'">Jouer</a></div><div data-c></div></section></div>';
 
 /* 1. Articles : lus dans la page, donc presents aussi pour Google */
 var CFG=null,cfgP=get(B+'wp/home.json').catch(function(){return{}});
@@ -65,12 +65,26 @@ get(B+'data.json').then(function(D){
 
   var played=D.matches.filter(function(m){return m.round===last&&m.hs!=null}).map(function(m){return{d:m.date,h:m.home,a:m.away,hs:m.hs,as:m.as}});
   var has={};played.forEach(function(m){has[m.h+m.a]=1});
-  var next=(D.fixtures||[]).filter(function(f){return f[0]===last&&!has[f[2]+f[3]]}).map(function(f){return{d:f[1],h:f[2],a:f[3]}});
+  var next=(D.fixtures||[]).filter(function(f){return f[0]===last&&!has[f[2]+f[3]]}).map(up);
+  function up(f){return{d:f[1],h:f[2],a:f[3],t:f[4]||''}}
+  function seq(a,b){return(a.d+(a.t||'99')).localeCompare(b.d+(b.t||'99'))}
+  /* journee suivante : date, heure de Paris (fixtures[4], posee par robot/run.py) */
+  var nr=(D.fixtures||[]).reduce(function(x,f){return f[0]>last&&(!x||f[0]<x)?f[0]:x},0);
+  var then=(D.fixtures||[]).filter(function(f){return f[0]===nr}).map(up).sort(seq);
   var now=new Date(),t0=day(now),t1=day(new Date(now.getTime()+864e5));
   function when(d){if(d===t0)return'Ce soir';if(d===t1)return'Demain';if(d<t0)return'À venir';return new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'numeric'}).format(new Date(d+'T12:00:00Z'))}
+  function hr(t){var p=t.split(':');return(+p[0])+' h'+(p[1]==='00'?'':' '+p[1])}
+  function jour(d){var s=d===t0?'Aujourd’hui':d===t1?'Demain':new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'}).format(new Date(d+'T12:00:00Z'));return'<p class="dy">'+s.charAt(0).toUpperCase()+s.slice(1)+'</p>'}
   function row(m){var w=m.hs!=null,x=w&&m.hs>m.as;
-    return'<div class="mt'+(FR[m.h]||FR[m.a]?' fr':'')+'"><span class="'+(w&&!x?'lo':'')+'">'+logo(m.h)+esc(NM[m.h]||m.h)+'</span><b>'+(w?'<i class="'+(x?'':'lo')+'">'+m.hs+'</i> - <i class="'+(x?'lo':'')+'">'+m.as+'</i>':when(m.d))+'</b><span class="'+(w&&x?'lo':'')+'">'+esc(NM[m.a]||m.a)+logo(m.a)+'</span></div>'}
-  $('.res [data-r]').textContent='Journée '+last;$('.res [data-c]').innerHTML=played.concat(next).slice(0,10).map(row).join('');
+    return'<div class="mt'+(FR[m.h]||FR[m.a]?' fr':'')+'"><span class="'+(w&&!x?'lo':'')+'">'+logo(m.h)+esc(NM[m.h]||m.h)+'</span><b>'+(w?'<i class="'+(x?'':'lo')+'">'+m.hs+'</i> - <i class="'+(x?'lo':'')+'">'+m.as+'</i>':(m.g&&m.t?hr(m.t):when(m.d)+(m.t?' '+hr(m.t):'')))+'</b><span class="'+(w&&x?'lo':'')+'">'+esc(NM[m.a]||m.a)+logo(m.a)+'</span></div>'}
+  /* les resultats restent affiches jusqu'au lendemain du dernier match, puis place aux prochains matchs */
+  var fin=played.reduce(function(x,m){return m.d>x?m.d:x},''),y=day(new Date(now.getTime()-864e5));
+  function mts(k){var n=k===nr,j='';
+    $('.res h2').textContent=n?'Prochains matchs':'Résultats';
+    $('.res [data-c]').innerHTML=n?then.map(function(m){var h=m.d!==j?jour(j=m.d):'';m.g=1;return h+row(m)}).join(''):played.concat(next.sort(seq)).slice(0,10).map(row).join('');
+    $('.res [data-r]').innerHTML=[last,nr].filter(Boolean).map(function(r){return'<button type="button" data-j="'+r+'" aria-label="'+(r===nr?'Prochains matchs, journée ':'Résultats, journée ')+r+'" aria-pressed="'+(r===k)+'">J'+r+'</button>'}).join('')}
+  $('.res [data-r]').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=+b.dataset.j;mts(k);$('.res [data-j="'+k+'"]').focus()});
+  mts(nr&&!next.length&&fin<y?nr:last);
   var R=((D.standings||{}).rows||[]).slice(0,10);
   $('.cla [data-r]').textContent='V-D, écart';
   $('.cla [data-c]').innerHTML='<table><caption class="vh">Classement de l’EuroLeague, dix premiers</caption><tbody>'+R.map(function(r){return'<tr class="'+(r[0]===7?'cut ':'')+(FR[r[1]]?'fr':'')+'"><td>'+r[0]+'</td><th scope="row"><span>'+logo(r[1])+esc(NM[r[1]]||r[1])+'</span></th><td>'+r[3]+'-'+r[4]+'</td><td>'+esc(r[5])+'</td></tr>'}).join('')+'</tbody></table>';

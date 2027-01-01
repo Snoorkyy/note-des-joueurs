@@ -53,6 +53,10 @@
 #elf-home .bas{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}
 #elf-home .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:0}
 #elf-home .tabs{display:none}
+#elf-home .jr{display:flex;gap:6px}
+#elf-home .jr button{min-width:48px;min-height:40px;padding:0 10px;border:0;border-radius:6px;background:#3D1A86;color:#fff;font:700 18px/1 "ELF Barlow","Barlow Condensed",sans-serif;cursor:pointer}
+#elf-home .jr button[aria-pressed=true]{background:#7C56D6}
+#elf-home .dy{margin:0;padding:10px 0 6px;border-top:1px solid #40297F;color:#D9C8FF;font:700 17px/1.2 "ELF Barlow","Barlow Condensed",sans-serif}
 #elf-home .bl{background:#2A1566;border-radius:8px;padding:18px 20px 12px;min-width:0}
 #elf-home .hd{display:flex;justify-content:space-between;align-items:center;min-height:40px;margin-bottom:6px;font:700 18px/1.2 "ELF Barlow","Barlow Condensed",sans-serif;color:#D9C8FF}
 #elf-home .hd a{line-height:44px;text-decoration:underline;text-underline-offset:5px}
@@ -113,6 +117,7 @@
 #elf-home .duo{display:block;background:#2A1566;border-radius:8px;padding:14px 16px 8px}
 #elf-home .duo .bl{padding:0;background:none}
 #elf-home .duo .hd h2{display:none}
+#elf-home .duo .res .hd h2{display:block;font-size:24px}
 #elf-home .duo .hd{min-height:0;margin:4px 0 8px}
 #elf-home .duo[data-v=res] .cla,#elf-home .duo[data-v=cla] .res{display:none}
 #elf-home .tabs{display:flex;gap:8px;margin-bottom:10px}
