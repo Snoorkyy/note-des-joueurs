@@ -126,3 +126,4 @@
 #elf-home .mt,#elf-home table{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){#elf-home .cd,#elf-home .ar img{transition:none}}
+@media(min-width:1081px) and (max-width:1260px){#elf-home .mt{font-size:18px}}
