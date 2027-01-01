@@ -5,7 +5,7 @@
 // POST corps image/jpeg + x-depot : garde une image de carrousel (24 h) et rend {depot:id} ; le JSON du carrousel cite alors {depots:[ids], identifies}.
 // POST corps image/jpeg 1080x1920 + en-tête x-code -> {ok, id} ou {ok, deja:true} si la même image a déjà été publiée depuis moins de 24 h.
 const PAGE = "110960224167051", G = "https://graph.facebook.com/v23.0/", JOUR = 864e5;
-const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+export const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 const sha = async d => hex(await crypto.subtle.digest("SHA-256", typeof d === "string" ? new TextEncoder().encode(d) : d));
 const attendre = ms => new Promise(r => setTimeout(r, ms));
@@ -40,7 +40,7 @@ async function tables(DB) {
     DB.prepare("CREATE TABLE IF NOT EXISTS insta_essais (ts INTEGER NOT NULL)")]);
 }
 // Renvoie null si le code est bon, sinon la réponse d'erreur. 10 codes faux en une heure bloquent tout pendant une heure.
-async function refuse(request, env) {
+export async function refuse(request, env) {
   if (!env.IG_TOKEN || !env.IG_CODE || !env.DB) return J({ error: "La clé n'est pas encore installée" }, 503);
   if (env.IG_CODE.trim().length < 6) return J({ error: "Le code IG_CODE est trop court" }, 503);
   await tables(env.DB);

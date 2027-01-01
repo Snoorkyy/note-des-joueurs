@@ -1,9 +1,10 @@
-"""Lettre d'info hebdomadaire EuroLeague France (fabriquée le samedi matin à partir de data.json).
+"""Lettre d'info hebdomadaire EuroLeague France (fabriquée après chaque journée, une seule fois pour une double journée).
 
   python3 robot/newsletter.py build [--date 2026-11-07]  -> newsletter/<date>.html (version e-mail = version web)
                                                           + og/nl/<date>-cinq.jpg et -francais.jpg (cartes joueurs)
                                                           + robot/newsletter_meta.json (objet, pré-en-tête)
   python3 robot/newsletter.py draft                      -> crée le brouillon dans Kit (secret KIT_API_KEY), sans l'envoyer
+  due / attendre / fiche / notify : enchaînement du workflow newsletter.yml ; l'envoi se fait par Démian sur /stories/ (functions/api/hebdo.js)
 Toutes les données viennent de data.json ; articles lus dans WordPress, classement du prono et vidéo YouTube lus sur le site (facultatifs)."""
 import json, os, re, sys, datetime as dt, urllib.request, urllib.parse, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +25,7 @@ def get(url, ua="Mozilla/5.0"):
 
 def collect(day):
     d = json.load(open(os.path.join(ROOT, "data.json"), encoding="utf-8"))
-    end = dt.date.fromisoformat(day); start = end - dt.timedelta(days=6)
+    end = dt.date.fromisoformat(day); start = end - dt.timedelta(days=end.weekday())   # la semaine du calendrier : une ou deux journées
     ms = [m for m in d["matches"] if start.isoformat() <= m["date"] <= end.isoformat()]
     if not ms: return d, None
     ids = {m["id"] for m in ms}; by = {m["id"]: m for m in ms}
@@ -222,6 +223,8 @@ def build(day):
     import fantasy_league as FL
     try: FA = FL.fetch()
     except Exception as e: print("::warning::fantasy :", e); FA = {}
+    if (FA.get("md") or 0) < W["rounds"][-1]:   # le jeu n'a pas encore compté la journée : pas de vieux classement
+        for k in ("best", "overall", "round_top"): FA.pop(k, None)
     try: ov = json.load(open(os.path.join(ROOT, "robot", "newsletter_extra.json"), encoding="utf-8")).get(day, {}).get("fantasy")
     except Exception: ov = None
     if ov and not FA.get("best"): FA.update({k: v for k, v in ov.items() if not k.startswith("_")})
@@ -398,7 +401,7 @@ def html_email(B, day):
         a(section("emission", visuel(u, f"{SITE}/og/nl/{day}-yt.jpg", "Regarder l'émission sur YouTube") + f'<div style="margin-top:12px;line-height:1.4">{lien(u, E(v["title"]))}</div>'))
     sep = f' <span style="color:{LILAS}">&nbsp;·&nbsp;</span> '
     a(f"""<tr><td align="center" style="padding:44px 24px 0;{F}font-size:16px;line-height:2;color:#FFFFFF">{lien("https://www.instagram.com/euroleague_fr/", "Instagram")}{sep}{lien("https://x.com/EuroLeagueFr", "X")}{sep}{lien("https://www.youtube.com/@EuroLeagueFrance", "YouTube")}{sep}{lien("https://www.euroleague-france.com/", "Le site")}</td></tr>
-<tr><td style="padding:18px 24px 36px;{F}font-size:13px;line-height:1.6;color:{LILAS};text-align:center">Tu reçois {NOM}, chaque samedi. Pour ne plus la recevoir, réponds simplement « STOP » à cet e-mail.<br>Notes calculées par notre formule à partir des statistiques officielles EuroLeague. <a href="{SITE}/newsletter/{day}.html" style="color:{LILAS}">Version web</a></td></tr>
+<tr><td style="padding:18px 24px 36px;{F}font-size:13px;line-height:1.6;color:{LILAS};text-align:center">Tu reçois {NOM} après chaque journée. Pour ne plus la recevoir, réponds simplement « STOP » à cet e-mail.<br>Notes calculées par notre formule à partir des statistiques officielles EuroLeague. <a href="{SITE}/newsletter/{day}.html" style="color:{LILAS}">Version web</a></td></tr>
 </table></td></tr></table></body></html>""")
     subj = f"{NOM} · {jr}"
     return "\n".join(T), subj, pre
@@ -467,15 +470,55 @@ def span(W):
     if a.month == b.month: return f"du {'1er' if a.day == 1 else a.day} au {dfr(b.isoformat())}"
     return f"du {dfr(a.isoformat())} au {dfr(b.isoformat())}"
 
-def notify():
-    topic = os.environ.get("NTFY_TOPIC"); meta = json.load(open(os.path.join(ROOT, "robot", "newsletter_meta.json")))
-    if not topic: print("::warning::NTFY_TOPIC absent"); return 0
-    kit = "https://app.kit.com/campaigns" 
-    msg = {"topic": topic, "title": "L'Hebdo est prêt", "message": meta["subject"] + "\n\nIl est en ligne : touche pour la relire." + "\nVersion web : " + meta["web"],
-           "click": meta["web"], "tags": ["email"], "actions": [{"action": "view", "label": "Ouvrir Kit", "url": kit}, {"action": "view", "label": "Voir L'Hebdo", "url": meta["web"]}]}
-    req = urllib.request.Request("https://ntfy.sh/", data=json.dumps(msg).encode(), headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=20) as r: print("notifié", r.status)
+def meta_lue(): return json.load(open(os.path.join(ROOT, "robot", "newsletter_meta.json"), encoding="utf-8"))
+def ident(subj): return "hebdo-" + subj.split(" · ")[-1].lower()   # hebdo-j21, hebdo-j22-j23
+
+def fiche():
+    """stories/hebdo.json : ce que la page de validation (/stories/) montre à Démian. Rien ne part sans son appui."""
+    m = meta_lue(); og = lambda k: f"{m['date']}-{k}.jpg"
+    json.dump({"id": ident(m["subject"]), "date": m["date"], "sujet": m["subject"], "apercu": m["preview"], "web": f"/newsletter/{m['date']}.html", "kit": m.get("kit") or None,
+               "images": [{"titre": t, "src": "/og/nl/" + og(k)} for k, t in (("une", "À la une"), ("cinq", "Le cinq"), ("francais", "Les Français"), ("coach", "La fantasy")) if os.path.exists(os.path.join(ROOT, "og", "nl", og(k)))]},
+              open(os.path.join(ROOT, "stories", "hebdo.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return 0
+
+def notify(dry=False, maintenant=None):
+    """Prévient Démian (ntfy) à 11 h, comme pour le carrousel, ou tout de suite si 11 h est passé. Ouvre la page de validation."""
+    import notif, time
+    from zoneinfo import ZoneInfo
+    m = meta_lue(); onze = int(dt.datetime.fromisoformat(m["date"] + "T11:00:00").replace(tzinfo=ZoneInfo("Europe/Paris")).timestamp())
+    msg = {"title": "L'Hebdo " + m["subject"].split(" · ")[-1] + " est prêt", "message": m["preview"] + " Touche pour le relire et l'envoyer.", "click": f"{SITE}/stories/#{ident(m['subject'])}", "priority": 4, "tags": ["email"]}
+    if onze > (maintenant or time.time()) + 60: msg["delay"] = str(onze)
+    return 0 if notif.envoyer(msg, dry) else 1
+
+def semaine(d, jour):
+    """Matchs joués et matchs restants dans la semaine (lundi à dimanche) de ce jour."""
+    a = dt.date.fromisoformat(jour); a -= dt.timedelta(days=a.weekday()); z = (a + dt.timedelta(days=6)).isoformat(); a = a.isoformat()
+    faits = [m for m in d["matches"] if a <= m["date"] <= z]; cles = {(m["round"], m["home"], m["away"]) for m in faits}
+    return faits, [f for f in d["fixtures"] if a <= f[1] <= z and (f[0], f[2], f[3]) not in cles]
+
+def due(jour, secours=False):
+    """Date de L'Hebdo à fabriquer, ou rien. Fin de journée : le lendemain du dernier match de la semaine, quand il ne reste aucun match (une double journée ne donne donc qu'une lettre).
+    secours (samedi) : fabrique aussi si un match a été reporté. Jamais deux fois la même semaine."""
+    d = json.load(open(os.path.join(ROOT, "data.json"), encoding="utf-8")); faits, reste = semaine(d, jour)
+    if not faits or (reste and not secours): return ""
+    try: deja = json.load(open(os.path.join(ROOT, "stories", "hebdo.json"), encoding="utf-8"))["date"]
+    except Exception: deja = None
+    if deja and dt.date.fromisoformat(deja).isocalendar()[:2] == dt.date.fromisoformat(jour).isocalendar()[:2]: return ""
+    return jour if secours else (dt.date.fromisoformat(max(m["date"] for m in faits)) + dt.timedelta(days=1)).isoformat()
+
+def attendre(jour, duree=5 * 3600):
+    """Le jeu fantasy ne compte la journée que dans la nuit : on l'attend, au plus tard jusqu'à 10 h 30. 0 = on fabrique, 75 = passage trop long, à relayer."""
+    import time, fantasy_league as FL
+    from zoneinfo import ZoneInfo
+    d = json.load(open(os.path.join(ROOT, "data.json"), encoding="utf-8")); r = max(m["round"] for m in semaine(d, jour)[0])
+    lim = dt.datetime.fromisoformat(jour + "T10:30:00").replace(tzinfo=ZoneInfo("Europe/Paris")).timestamp(); t0 = time.time()
+    while time.time() < lim:
+        try:
+            if ((FL._get(f"/leagues/{FL.LEAGUE}/config")["data"].get("previous_matchday") or {}).get("number") or 0) >= r: print("fantasy à jour"); return 0
+        except Exception as e: print("fantasy illisible :", e)
+        if time.time() - t0 > duree: return 75
+        time.sleep(600)
+    print("fantasy pas à jour à 10 h 30 : lettre sans classement fantasy"); return 0
 
 ETIQUETTE = "Lettre du samedi"   # nom interne, dans Kit, de l'étiquette des inscrits volontaires et du modèle : ne pas renommer
 
@@ -510,7 +553,7 @@ def draft():
     except urllib.error.HTTPError as e:
         print("::error::Kit a refusé le brouillon :", e.code, e.read().decode()[:400]); return 1
     print("brouillon Kit créé", res.get("broadcast", {}).get("id"))
-    meta["kit"] = True; json.dump(meta, open(os.path.join(ROOT, "robot", "newsletter_meta.json"), "w"), ensure_ascii=False, indent=1)
+    meta["kit"] = res.get("broadcast", {}).get("id"); json.dump(meta, open(os.path.join(ROOT, "robot", "newsletter_meta.json"), "w"), ensure_ascii=False, indent=1)
     return 0
 
 if __name__ == "__main__":
@@ -518,4 +561,7 @@ if __name__ == "__main__":
     day = a[a.index("--date") + 1] if "--date" in a else dt.date.today().isoformat()
     if a[0] == "build": sys.exit(run_build(day))
     elif a[0] == "draft": sys.exit(draft())
-    elif a[0] == "notify": sys.exit(notify())
+    elif a[0] == "fiche": sys.exit(fiche())
+    elif a[0] == "due": print(due(day, "--secours" in a))
+    elif a[0] == "attendre": sys.exit(attendre(day))
+    elif a[0] == "notify": sys.exit(notify("--dry" in a))

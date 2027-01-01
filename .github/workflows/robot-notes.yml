@@ -88,6 +88,9 @@ jobs:
             done
             if [ "$published" = 1 ] && grep -q "^Notes auto" robot/commit_msg.txt; then
               python3 robot/notif.py match "$(cat robot/commit_msg.txt)" --fin || true
+              # dernière note de la semaine : L'Hebdo se prépare (une seule lettre pour une double journée)
+              H=$(python3 robot/newsletter.py due --date "$(TZ=Europe/Paris date -d '6 hours ago' +%F)" || true)
+              if [ -n "$H" ]; then gh workflow run newsletter.yml -R "$GITHUB_REPOSITORY" --ref main -f date="$H" -f attendre=1 || echo "::warning::L'Hebdo non lancé"; fi
             fi
             if [ "$final" != 0 ] && [ "$alerte" = 0 ]; then
               alerte=1; python3 robot/notif.py alerte "Un match terminé est bloqué par les contrôles du robot. Nouvel essai toutes les 2 minutes." || true

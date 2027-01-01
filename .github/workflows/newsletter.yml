@@ -1,57 +1,80 @@
-name: Lettre du samedi
-# Chaque samedi matin : fabrique la lettre de la semaine (newsletter/<date>.html + visuel og/nl/<date>-cinq.jpg),
-# la publie sur le site, crée le BROUILLON dans Kit (jamais envoyé automatiquement) et prévient Démian par ntfy.
+name: L'Hebdo EuroLeague France
+# Après chaque journée (une seule lettre quand la semaine en compte deux) : fabrique L'Hebdo (newsletter/<date>.html + visuels og/nl/),
+# le publie sur le site, crée le BROUILLON dans Kit et prévient Démian par ntfy à 11 h. Rien ne part aux abonnés sans son appui sur /stories/ (functions/api/hebdo.js).
+# Lancé par robot-notes.yml dès la dernière note de la semaine ; le samedi n'est qu'un filet (match reporté, lancement raté).
 on:
   schedule:
-    - cron: "37 6 * * 6"   # samedi 7h37 heure de Paris (hiver)
+    - cron: "37 6 * * 6"
   workflow_dispatch:
     inputs:
       date:
-        description: "Date de la lettre (AAAA-MM-JJ, par défaut aujourd'hui) — semaine des 7 jours précédents"
+        description: "Date de la lettre (AAAA-MM-JJ, par défaut aujourd'hui) : matchs de la même semaine, du lundi à ce jour"
+        required: false
+      attendre:
+        description: "« 1 » : attendre que le jeu fantasy ait compté la journée (10 h 30 au plus tard)"
         required: false
       demo:
-        description: "Mettre « 1 » pour tester le visuel fantasy avec une équipe d'exemple"
+        description: "« 1 » : tester le visuel fantasy avec une équipe d'exemple"
         required: false
       nodraft:
-        description: "Mettre « 1 » pour fabriquer la lettre sans créer de brouillon Kit"
+        description: "« 1 » : fabriquer la lettre sans créer de brouillon Kit"
         required: false
 permissions:
   contents: write
+  actions: write        # relais quand l'attente dépasse la durée d'un passage
 concurrency:
-  group: robot-notes
+  group: hebdo          # pas le groupe du robot des notes : ses passages en attente annuleraient celui-ci
   cancel-in-progress: false
 jobs:
   lettre:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - name: Fabriquer et publier la lettre
+      - name: Faut-il une lettre ?
         env:
           DAY: ${{ github.event.inputs.date }}
+          ATTENDRE: ${{ github.event.inputs.attendre }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D="${DAY:-$(date -u +%F)}"
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            # Pas de lettre les 2 et 3 janvier 2027 (demande de Démian).
+            if [ "$D" = "2027-01-02" ] || [ "$D" = "2027-01-03" ]; then D=""; else D=$(python3 robot/newsletter.py due --date "$D" --secours); fi
+          fi
+          if [ -z "$D" ]; then echo "Pas de lettre à faire."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
+          echo "D=$D" >> "$GITHUB_ENV"
+          if [ "$ATTENDRE" = "1" ]; then
+            rc=0; python3 -u robot/newsletter.py attendre --date "$D" || rc=$?
+            if [ "$rc" = 75 ]; then gh workflow run newsletter.yml -R "$GITHUB_REPOSITORY" --ref main -f date="$D" -f attendre=1; echo "Relais."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
+            [ "$rc" = 0 ]
+            git fetch -q origin main && git reset -q --hard origin/main
+            if [ -z "$(python3 robot/newsletter.py due --date "$D" --secours)" ]; then echo "Déjà faite."; echo "SKIP=1" >> "$GITHUB_ENV"; fi
+          fi
+      - name: Fabriquer la lettre
+        if: ${{ env.SKIP != '1' }}
+        env:
           FANTASY_TOKEN: ${{ secrets.FANTASY_TOKEN }}
           FANTASY_DEMO: ${{ github.event.inputs.demo }}
         run: |
-          D="${DAY:-$(date -u +%F)}"; echo "D=$D" >> "$GITHUB_ENV"
-          # Pas de lettre le samedi 2 janvier 2027 (demande de Démian) : ni version web, ni brouillon, ni notification. Reprise seule le 9.
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && { [ "$D" = "2027-01-02" ] || [ "$D" = "2027-01-03" ]; }; then echo "Lettre en pause cette semaine."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
           pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null
-          python3 robot/newsletter.py build --date "$D" || { echo "Pas de lettre cette semaine."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; }
-          git config user.name "Robot EuroLeague France"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for attempt in 1 2 3; do
-            git add newsletter og/nl
-            git diff --cached --quiet && break
-            git commit -q -m "Lettre du samedi $D" && git pull -q --rebase origin main && git push -q origin HEAD:main && break
-            sleep 10
-          done
-          # attendre la mise en ligne (images de la lettre)
-          for i in $(seq 1 30); do curl -sf -o /dev/null "https://note-des-joueurs.pages.dev/og/nl/$D-cinq.jpg" && break; sleep 10; done
+          python3 robot/newsletter.py build --date "$D" || { echo "Pas de lettre cette semaine."; echo "SKIP=1" >> "$GITHUB_ENV"; }
       - name: Brouillon Kit
         if: ${{ env.SKIP != '1' && github.event.inputs.nodraft != '1' }}
         env:
           KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
-        run: python3 robot/newsletter.py draft
+        run: python3 robot/newsletter.py draft || echo "::warning::brouillon Kit non créé"
+      - name: Publier sur le site
+        if: ${{ env.SKIP != '1' }}
+        run: |
+          python3 robot/newsletter.py fiche
+          git config user.name "Robot EuroLeague France"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add newsletter og/nl stories/hebdo.json
+          git commit -q -m "L'Hebdo du $D"
+          ok=0; for attempt in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && ok=1 && break; sleep 10; done; [ $ok = 1 ]
+          # la page de validation doit déjà montrer cette lettre quand la notification arrive
+          for i in $(seq 1 40); do curl -sf "https://note-des-joueurs.pages.dev/stories/hebdo.json?$i" | grep -q "\"date\": \"$D\"" && break; sleep 10; done
       - name: Notifier (ntfy)
         if: ${{ env.SKIP != '1' }}
         env:

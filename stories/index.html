@@ -102,6 +102,23 @@ function valider(F){const dg=$('#dg'),ch=$('#ch'),oui=$('#oui'),msg=$('#msg');le
     enCours=false;$('#non').disabled=false;L.forEach(x=>x.i.disabled=false);n();
     if(err)msg.textContent=(ok?ok+' publiée'+(ok>1?'s':'')+'. ':'')+err;else{msg.textContent=ok>1?'Les '+ok+' stories sont en ligne.':'La story est en ligne.';oui.hidden=true}};
   dg.showModal()}
+/* L'Hebdo (newsletter) : préparé par le robot (hebdo.json), envoyé aux abonnés seulement par ce bouton (api/hebdo.js). */
+const apiH=async(c,q)=>{const r=await fetch('/api/hebdo',{method:q?'POST':'GET',cache:'no-store',headers:Object.assign(c?{'x-code':encodeURIComponent(c)}:{},q?{'content-type':'application/json'}:{}),body:q?JSON.stringify(q):undefined});const d=await r.json().catch(()=>({error:'Réponse illisible'}));d.statut=r.status;return d};
+function blocH(p){const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n},se=mk('section','c'),h=mk('h2','','L’Hebdo '+p.sujet.split(' · ').pop()),r=mk('div','r'),lg=mk('div','lgd'),et=mk('div','et'),b=mk('button','b','Envoyer aux abonnés'),l=mk('button','b o','Lire L’Hebdo en entier');
+  se.id=p.id;h.append(mk('small','','la newsletter'));p.images.forEach(m=>{const d=mk('div','s'),v=mk('div','v'),g=new Image;g.alt=m.titre;g.src=m.src;g.style.objectFit='contain';v.append(g);d.append(v,mk('p','',m.titre));r.append(d)});
+  lg.append(mk('b','','Objet : '),p.sujet+'\n',mk('b','','Aperçu : '),p.apercu);et.hidden=true;let E={};
+  const dire=t=>{et.textContent=t;et.hidden=!t},maj=async()=>{try{E=await apiH(lire())}catch(e){E={error:'Connexion impossible.'}}
+    const env=E.envoye===p.id;b.disabled=env||!p.kit||!E.pret;if(E.abonnes!=null&&!env)b.textContent='Envoyer aux '+E.abonnes+' abonnés';
+    dire(env?'L’Hebdo est envoyé aux abonnés.':!p.kit?'Le brouillon manque dans Kit : impossible de l’envoyer d’ici.':E.pret===false?'Le bouton d’envoi n’est pas encore relié à Kit.':E.error&&E.statut!==401?E.error:'')};
+  l.onclick=()=>window.open(p.web,'_blank');
+  b.onclick=()=>{const dg=$('#dg'),oui=$('#oui'),msg=$('#msg');let enCours=false;$('#dt').textContent='Envoyer L’Hebdo';$('#ds').textContent=p.sujet+(E.abonnes!=null?'. Il part aux '+E.abonnes+' abonnés':'. Il part à tous les abonnés')+' et ne peut plus être rattrapé.';$('#ch').replaceChildren();$('#lz').hidden=true;msg.textContent='';oui.hidden=false;oui.disabled=false;oui.textContent='Envoyer maintenant';$('#non').textContent='Fermer';$('#cz').hidden=!!lire();$('#code').value='';
+    dg.onclose=()=>{$('#dt').textContent='Publier sur Instagram';dg.onclose=null};$('#non').onclick=()=>dg.close();dg.oncancel=e=>{if(enCours)e.preventDefault()};
+    oui.onclick=async()=>{const c=lire()||$('#code').value.trim();if(!c){msg.textContent='Entre ton code.';$('#code').focus();return}
+      enCours=true;oui.disabled=true;$('#non').disabled=true;msg.textContent='Envoi en cours…';let d;try{d=await apiH(c,{id:p.id})}catch(e){d={error:'Connexion coupée. Réessaie, il n’y aura pas de doublon.'}}
+      enCours=false;oui.disabled=false;$('#non').disabled=false;
+      if(d.ok){garder(c);oui.hidden=true;msg.textContent=d.deja?'L’Hebdo était déjà envoyé.':'C’est parti. Les abonnés le reçoivent dans quelques minutes.';maj()}else{msg.textContent=d.error||'Erreur';if(d.statut===401){garder('');$('#cz').hidden=false}}};
+    dg.showModal()};
+  se.append(h,r,lg,et,l,b);se.pub=b;se.auto=true;maj();return se}
 let file=Promise.resolve();
 function bloc(titre,sous,id,S,neuf){
   const se=document.createElement('section'),h=document.createElement('h2');h.textContent=titre;const sm=document.createElement('small');sm.textContent=sous;h.append(sm);if(neuf){const n=document.createElement('span');n.className='n';n.textContent='Nouveau';h.append(n)}
@@ -111,7 +128,8 @@ function bloc(titre,sous,id,S,neuf){
   b.onclick=()=>F.length===S.length&&!b.disabled?envoyer(F):go();const p=document.createElement('button');p.className='b pub';p.textContent='Publier sur Instagram';p.hidden=!PRET;p.onclick=async()=>{go();await file;if(F.length===S.length)valider(F.filter(f=>f))};
   se.id=net(id);se.append(h,r,p,b);se.go=go;se.pub=p;return se}
 /* Stories préparées par l'assistant (annonces, présentations) : stories/pret.json */
-async function pretes(D){let P;try{P=await(await fetch('pret.json?'+Date.now(),{cache:'no-store'})).json()}catch(e){return}const J=journeeFinie(D),s=JSON.stringify(P)+J;if(s===pretes.s)return;pretes.s=s;const Z=$('#pret');Z.replaceChildren();
+async function pretes(D){let P;try{P=await(await fetch('pret.json?'+Date.now(),{cache:'no-store'})).json()}catch(e){return}let H=null;try{H=await(await fetch('hebdo.json?'+Date.now(),{cache:'no-store'})).json()}catch(e){}const J=journeeFinie(D),s=JSON.stringify(P)+JSON.stringify(H)+J;if(s===pretes.s)return;pretes.s=s;const Z=$('#pret');Z.replaceChildren();
+  if(H&&H.id&&(location.hash==='#'+H.id||Date.now()-new Date(H.date)<5*864e5))Z.append(blocH(H));
   const ej=P.find(p=>p.id==='carrousel-j'+J);if(J&&!(ej&&ej.images))Z.append(blocAuto(D,J,ej));
   const A=P.filter(p=>p.x&&p.jour),auj=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}),hier=new Date(Date.now()-864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}),vise0=location.hash.slice(1).replace(/^x-/,'');
   const prets=A.filter(p=>p.id===vise0||p.jour===auj||p.jour===hier&&p.images&&!PUB.has(p.id)).sort((a,b)=>(b.id===vise0)-(a.id===vise0)||(a.jour<b.jour?1:-1));prets.forEach(p=>Z.append(blocArt(p)));
