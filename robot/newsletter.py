@@ -49,6 +49,10 @@ def coach_cut(club):
         return base + m.group(1) if m else None
     except Exception: return None
 
+def cut(pid, heads):
+    """Détourage du joueur : copie du dépôt (toujours là, photos corrigées à la main comprises), sinon API EuroLeague."""
+    return f"../../photos-hd/{pid}.webp" if os.path.exists(os.path.join(ROOT, "photos-hd", pid + ".webp")) else heads.get(pid)
+
 def B_short(W): return "J" + "-J".join(str(r) for r in W["rounds"])
 def span_short(W):
     a, b = W["start"], W["end"]; M = MOIS[b.month - 1][:4].rstrip(".")
@@ -61,7 +65,7 @@ def build(day):
     d, W = collect(day)
     if not W: print("aucun match cette semaine : pas de lettre"); return None
     pn = lambda p: share.pname(d, p)
-    club = lambda c: share.CARD.get(c, d["clubs"][c]["name"])
+    club = lambda c: "LDLC ASVEL" if c == "ASV" else share.CARD.get(c, d["clubs"][c]["name"])
     N = W["N"]; rtxt = "Journée " + " et ".join(str(r) for r in W["rounds"]) if len(W["rounds"]) > 1 else f"Journée {W['rounds'][0]}"
     rshort = "J" + "-J".join(str(r) for r in W["rounds"])
     # le cinq : meilleure note de chaque joueur sur la semaine, ≥ 15 min
@@ -78,9 +82,9 @@ def build(day):
     for x in (pp or {}).get("data", pp if isinstance(pp, list) else []):
         try: heads["P" + x["person"]["code"]] = (x.get("images") or {}).get("headshot")
         except Exception: pass
-    card = {"pill": f"{B_short(W)} · {span_short(W)}".upper(), "sub": f"Les 5 meilleures notes · {len(W['ms'])} matchs",
-            "five": [{"id": n[0], "n": pn(n[0]), "note": n[6], "photo": n[0] in W["ph"], "club": n[2], "fra": n[0] in W["frs"], "cut": heads.get(n[0]),
-                      "mt": f"{n[4]} d'éval · {Math.r(n[3])} min · vs {club(opp(W, n))}"} for n in five]}
+    nm = pn(mvp[0])
+    card = {"round": B_short(W), "kicker": f"La lettre du samedi · {span_short(W)}", "l1": nm, "l2": f"{nfr(round(mvp[6] * 2) / 2)}/10, MVP",
+            "five": [{"id": n[0], "photo": n[0] in W["ph"], "club": n[2], "cut": cut(n[0], heads)} for n in five]}
     # votes des lecteurs (écarts avec nos notes, ≥ 5 votes)
     va = (get(SITE + "/api/vote") or {}).get("a", {})
     gaps = []
@@ -97,7 +101,10 @@ def build(day):
     try: ov = json.load(open(os.path.join(ROOT, "robot", "newsletter_extra.json"), encoding="utf-8")).get(day, {}).get("fantasy")
     except Exception: ov = None
     if ov and not FA.get("best"): FA.update({k: v for k, v in ov.items() if not k.startswith("_")})
-    FA["lots"] = FL.lots(W["end"].month); FA["join"] = FL.JOIN
+    L = FL.lots(W["end"].month)
+    if L and W["rounds"][-1] >= L["to"]: L = FL.lots(W["end"].month % 12 + 1) or L   # mois terminé : on annonce les lots du mois suivant
+    FA["lots"] = L
+    FA["join"] = FL.JOIN
     fcard = None
     if FA.get("best"):
         idx = {FL.norm(" ".join(reversed(v["name"].split(", ")))): k for k, v in d["players"].items()}
@@ -121,103 +128,97 @@ class Math:
     @staticmethod
     def r(x): return int(round(x))
 
+# ── Gabarit (charte violette) ──────────────────────────────────────────────────────────────────────────
+# Gmail et la plupart des messageries retirent polices et dégradés : Anton et les dégradés ne vivent que dans des
+# images (une + titres de rubrique), tout le reste est du vrai texte sur fond uni, lisible images bloquées.
 F = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;"
-def chip(n, size=16, w=44):
-    return (f'<span style="display:inline-block;min-width:{w}px;padding:6px 8px;border-radius:9px;background:{NC(n)};color:#fff;'
+FOND, TRAIT, LILAS, VIOLET = "#24105C", "#4B3293", "#D0C2F7", "#34147F"
+TITRES = {"cinq": ("Le cinq", "de la semaine"), "x": ("Vu", "sur X"), "francais": ("Les", "Français"), "scores": ("Les", "scores"),
+          "votes": ("Vos notes", "et les nôtres"), "classement": ("Le", "classement"), "fantasy": ("Notre", "fantasy"), "emission": ("La dernière", "émission")}
+
+def chip(n, size=17, w=32):
+    return (f'<span style="display:inline-block;min-width:{w}px;padding:7px 8px;border-radius:6px;background:{NC(n)};color:#FFFFFF;'
             f'{F}font-weight:800;font-size:{size}px;line-height:1;text-align:center">{nfr(round(n * 2) / 2)}</span>')
 
-def card(eyebrow, title, inner):
-    return (f'<tr><td style="padding:0 20px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#111C4A;background-color:#111C4A;border-radius:18px">'
-            f'<tr><td style="padding:22px 22px 6px"><div style="{F}font-size:12px;font-weight:800;letter-spacing:3px;color:#FFB547;text-transform:uppercase">{eyebrow}</div>'
-            f'<div style="{F}font-size:24px;line-height:1.1;font-weight:800;color:#FFFFFF;text-transform:uppercase;margin-top:4px">{title}</div></td></tr>'
-            f'<tr><td style="padding:8px 22px 20px">{inner}</td></tr></table></td></tr>')
+def titre(k):
+    return (f'<img src="{SITE}/og/nl/titres/{k}.png" height="42" alt="{E(" ".join(TITRES[k]))}" '
+            f'style="display:block;height:42px;width:auto;border:0;{F}font-size:26px;line-height:42px;font-weight:800;color:#FFFFFF;text-transform:uppercase">')
+
+def section(k, inner, intro=""):
+    p = f'<div style="{F}font-size:16px;line-height:1.5;color:{LILAS};margin:6px 0 8px">{intro}</div>' if intro else '<div style="height:8px;line-height:8px;font-size:0">&nbsp;</div>'
+    return f'<tr><td style="padding:34px 24px 0">{titre(k)}{p}{inner}</td></tr>'
 
 def rows(items):
+    b = lambda i: f"border-top:1px solid {TRAIT};" if i else ""
     return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + "".join(
-        f'<tr><td style="padding:11px 0;border-top:1px solid rgba(255,255,255,.08);border-top-color:#22305F;{F}font-size:15px;line-height:1.35;color:#FFFFFF">{l}</td>'
-        f'<td align="right" style="padding:11px 0 11px 10px;border-top:1px solid #22305F;white-space:nowrap">{r}</td></tr>' for l, r in items) + '</table>'
+        f'<tr><td style="padding:12px 0;{b(i)}{F}font-size:16px;line-height:1.4;color:#FFFFFF">{l}</td>'
+        f'<td align="right" style="padding:12px 0 12px 10px;{b(i)}{F}font-size:16px;color:#FFFFFF;white-space:nowrap">{r}</td></tr>' for i, (l, r) in enumerate(items)) + '</table>'
 
-def social():
-    def pill(href, bg, label, fg="#FFFFFF", border="transparent"):
-        return (f'<a href="{href}" style="display:inline-block;margin:4px;padding:11px 16px;border-radius:999px;background:{bg};background-color:{bg.split(",")[-1].strip(") ") if "gradient" in bg else bg};'
-                f'border:1px solid {border};color:{fg};{F}font-size:14px;font-weight:800;text-decoration:none;letter-spacing:.5px">{label}</a>')
-    return (pill("https://x.com/EuroLeagueFr", "#000000", "𝕏&nbsp; @EuroLeagueFr", border="#3A4570")
-            + pill("https://www.instagram.com/euroleague_fr/", "linear-gradient(45deg,#F58529,#DD2A7B,#8134AF,#515BD4)", "◎&nbsp; Instagram · @euroleague_fr")
-            + pill("https://www.youtube.com/@EuroLeagueFrance", "#E62117", "▶&nbsp; YouTube"))
+def petit(t): return f'<br><span style="font-size:14px;color:{LILAS}">{t}</span>'
+def rang(n): return f'<span style="display:inline-block;width:30px;color:{LILAS};font-weight:800">{n}</span>'
+def lien(href, t): return f'<a href="{href}" style="color:#FFFFFF;{F}font-size:16px;font-weight:700;text-decoration:underline">{t}</a>'
+def bouton(href, t):
+    return (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td style="background:#FFFFFF;background-color:#FFFFFF;border-radius:8px">'
+            f'<a href="{href}" style="display:inline-block;padding:15px 24px;color:{VIOLET};{F}font-size:17px;line-height:1.2;font-weight:800;text-decoration:none">{t}</a></td></tr></table>')
+def visuel(href, src, alt):
+    return f'<a href="{href}"><img src="{src}" width="552" alt="{E(alt)}" style="display:block;width:100%;height:auto;border:0;{F}font-size:15px;color:#FFFFFF"></a>'
 
 def html_email(B, day):
     d, W, pn, club = B["d"], B["W"], B["pn"], B["club"]
     img = f"{SITE}/og/nl/{day}-cinq.jpg"; vote = f"{SITE}/vote.html"; notes = f"{NOTES}#journee-{W['rounds'][-1]}"
-    m, f = B["mvp"], B["flop"]
-    pre = f"{pn(m[0])} {nfr(m[6])}/10, le cinq de la semaine, les Français et la fantasy de la {B['rshort']}."
+    m, f = B["mvp"], B["flop"]; jr = B["rshort"]; n2 = lambda n: nfr(round(n * 2) / 2)
+    ev = lambda n: f"{n[4]} d'évaluation"
+    contre = lambda c: "LDLC ASVEL" if c == "ASV" else share.FRN.get(c, club(c))
+    pre = f"{pn(m[0])} {nfr(m[6])}/10, le cinq de la semaine, les Français et la fantasy de la {jr}."
     T = []; a = T.append
-    a(f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"><title>La lettre EuroLeague France · {B['rshort']}</title></head>
-<body style="margin:0;padding:0;background:#05091C;background-color:#05091C">
+    a(f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>La lettre EuroLeague France · {jr}</title></head>
+<body style="margin:0;padding:0;background:{FOND};background-color:{FOND}">
 <div style="display:none;max-height:0;overflow:hidden">{E(pre)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#05091C;background-color:#05091C"><tr><td align="center" style="padding:18px 8px 30px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#0A1236;background-color:#0A1236;border-radius:22px;overflow:hidden">
-<tr><td style="padding:22px 24px 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
- <td><a href="{NOTES}"><img src="{SITE}/logo_white.png" alt="EuroLeague France" height="36" style="display:block;height:36px;border:0"></a></td>
- <td align="right" style="{F}font-size:12px;font-weight:800;letter-spacing:2px;color:#8E9AC4;text-transform:uppercase">La lettre du samedi<br><span style="color:#FFB547">{E(B['rshort'])} · {E(span_short(W))}</span></td></tr></table></td></tr>
-<tr><td><a href="{notes}"><img src="{img}" width="600" alt="Le cinq de la semaine : {E(', '.join(pn(n[0]) for n in B['five']))}" style="display:block;width:100%;height:auto;border:0"></a></td></tr>
-<tr><td style="padding:28px 24px 22px">
- <div style="{F}font-size:34px;line-height:1.02;font-weight:800;color:#FFFFFF;text-transform:uppercase;letter-spacing:-.5px">{E(pn(m[0]))} <span style="color:#FFB547">a régné</span> sur la {E(B['rshort'])}</div>
- <div style="{F}font-size:16px;line-height:1.55;color:#AEB9E0;margin-top:12px">{len(W['ms'])} matchs, {len(W['N'])} joueurs notés {span(W)}. Ton résumé en 2 minutes, et à toi de noter.</div>
- <a href="{vote}" style="display:inline-block;margin-top:18px;padding:14px 22px;border-radius:12px;background:#FFB547;background-color:#FFB547;color:#140C00;{F}font-size:15px;font-weight:800;letter-spacing:1px;text-decoration:none">NOTER LES JOUEURS →</a>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{FOND}" style="background:{FOND};background-color:{FOND}"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px">
+<tr><td><a href="{notes}"><img src="{img}" width="600" alt="{E(pn(m[0]))}, MVP de la {jr} avec {n2(m[6])}/10" style="display:block;width:100%;height:auto;border:0;{F}font-size:28px;font-weight:800;color:#FFFFFF"></a></td></tr>
+<tr><td style="padding:10px 24px 0">
+ <div style="{F}font-size:17px;line-height:1.55;color:#FFFFFF">{E(ev(m))} en {Math.r(m[3])} minutes contre {E(contre(opp(W, m)))} : {E(pn(m[0]))} prend la meilleure note de la {jr}. On a noté {len(W['N'])} joueurs sur {len(W['ms'])} matchs, {span(W)}. Et toi, tu leur mets combien ?</div>
+ {bouton(vote, "Noter les joueurs")}
 </td></tr>""")
-    # MVP / flop
-    def big(lbl, n, col):
-        return (f'<td width="50%" valign="top" style="padding:0 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{col};background-color:{col};border-radius:16px">'
-                f'<tr><td style="padding:16px"><div style="{F}font-size:11px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.75)">{lbl}</div>'
-                f'<div style="{F}font-size:20px;line-height:1.05;font-weight:800;color:#fff;text-transform:uppercase;margin:6px 0 4px">{E(pn(n[0]))}</div>'
-                f'<div style="{F}font-size:13px;color:rgba(255,255,255,.8)">{E(club(n[2]))} · {n[4]} d\'éval · {Math.r(n[3])} min</div>'
-                f'<div style="{F}font-size:40px;font-weight:800;color:#fff;margin-top:8px">{nfr(round(n[6]*2)/2)}<span style="font-size:16px;opacity:.7">/10</span></div></td></tr></table></td>')
-    a(f'<tr><td style="padding:0 14px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{big("★ MVP DE LA SEMAINE", m, "#1E6B40")}{big("▼ FLOP DE LA SEMAINE", f, "#8E1B15")}</tr></table></td></tr>')
+    ligne = lambda n: (f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))}, {E(ev(n))}"), chip(n[6]))
+    a(section("cinq", rows([ligne(n) for n in B["five"]])
+              + f'<div style="{F}font-size:16px;line-height:1.5;color:{LILAS};margin-top:10px">Tout en bas, {E(pn(f[0]))} : <b style="color:#FFFFFF">{n2(f[6])}/10</b> avec {E(club(f[2]))} ({E(ev(f))} en {Math.r(f[3])} minutes).</div>'))
     tw = B["extra"].get("tweet")
-    if tw:
-        a(card("Sur notre compte X", tw.get("title", "Vu sur X"), f'<a href="{tw["url"]}"><img src="{SITE}/og/nl/{day}-tweet.jpg" width="512" alt="{E(tw["text"][:120])}" style="display:block;width:100%;height:auto;border-radius:14px;border:0"></a>'
-                f'<a href="{tw["url"]}" style="display:inline-block;margin-top:14px;padding:11px 16px;border-radius:999px;background:#000;border:1px solid #3A4570;color:#fff;{F}font-size:14px;font-weight:800;text-decoration:none">𝕏&nbsp; Réagir au post</a>'))
+    if tw: a(section("x", visuel(tw["url"], f"{SITE}/og/nl/{day}-tweet.jpg", tw["text"][:120]) + f'<div style="margin-top:12px">{lien(tw["url"], "Réagir au post")}</div>'))
     if B["fr_rows"]:
-        a(card("🇫🇷 Nos joueurs", "Les Français", rows([(f'<b>{E(pn(n[0]))}</b><br><span style="color:#8E9AC4;font-size:13px">{E(club(n[2]))} vs {E(club(opp(W, n)))} · {Math.r(n[3])} min</span>', chip(n[6])) for n in B["fr_rows"][:10]])))
+        a(section("francais", rows([(f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))} contre {E(club(opp(W, n)))}, {Math.r(n[3])} min"), chip(n[6])) for n in B["fr_rows"][:10]])))
     res = []
     for g in W["ms"]:
-        hw = g["hs"] > g["as"]
-        L = (f'<span style="{"" if hw else "color:#8E9AC4"}">{E(club(g["home"]))}</span> <b style="color:#FFB547">{g["hs"]}-{g["as"]}</b> '
-             f'<span style="{"color:#8E9AC4" if hw else ""}">{E(club(g["away"]))}</span>')
-        res.append((L, f'<a href="{vote}?m={g["id"]}" style="display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid #FFB547;color:#FFB547;{F}font-size:12px;font-weight:800;text-decoration:none">NOTER</a>'))
-    a(card("Les scores", "À toi de noter chaque match", rows(res)))
+        hw = g["hs"] > g["as"]; t = lambda c, w: f'<b>{E(club(c))}</b>' if w else f'<span style="color:{LILAS}">{E(club(c))}</span>'
+        res.append((f'{t(g["home"], hw)} <b>{g["hs"]}-{g["as"]}</b> {t(g["away"], not hw)}', lien(f'{vote}?m={g["id"]}', "Noter")))
+    a(section("scores", rows(res)))
     if B["gaps"]:
-        a(card("Vos votes", "Lecteurs contre EuroLeague France", rows([(f'<b>{E(pn(n[0]))}</b><br><span style="color:#8E9AC4;font-size:13px">{r[1]} votes</span>',
-            f'<span style="{F}font-size:11px;color:#8E9AC4">NOUS</span> {chip(n[6], 14, 36)} &nbsp;<span style="{F}font-size:11px;color:#8E9AC4">VOUS</span> {chip(r[0], 14, 36)}') for _, n, r in B["gaps"]])))
+        k = lambda t: f'<span style="font-size:13px;color:{LILAS}">{t}</span>'
+        a(section("votes", rows([(f'<b>{E(pn(n[0]))}</b>' + petit(f"{r[1]} votes"), f'{k("nous")} {chip(n[6], 15, 26)} &nbsp;{k("vous")} {chip(r[0], 15, 26)}') for _, n, r in B["gaps"]])))
     if B["std"]:
-        a(card("Classement", "Le haut du tableau", rows([(f'<span style="display:inline-block;width:26px;color:#FFB547;font-weight:800">{r[0]}</span>{E(club(r[1]))}',
-            f'<span style="{F}font-size:15px;color:#fff;font-weight:800">{r[3]}-{r[4]}</span> <span style="{F}font-size:13px;color:#8E9AC4">{r[5]}</span>') for r in B["std"]])))
-    FA = B["FA"]
-    inner = ""
+        a(section("classement", rows([(rang(r[0]) + E(club(r[1])), f'<b>{r[3]}-{r[4]}</b> <span style="display:inline-block;min-width:44px;font-size:14px;color:{LILAS}">{r[5]}</span>') for r in B["std"]])))
+    FA = B["FA"]; inner = ""; intro = ""
     if B["fcard"]:
-        inner += (f'<a href="{FA["join"]}"><img src="{SITE}/og/nl/{day}-coach.jpg" width="512" alt="L\'équipe du meilleur coach de la J{FA["md"]} : {E(B["fcard"]["team"])}" style="display:block;width:100%;height:auto;border-radius:14px;border:0"></a>'
-                  f'<div style="{F}font-size:15px;line-height:1.5;color:#C2CBEF;margin:12px 0 4px">Bravo à <b style="color:#fff">{E(B["fcard"]["coach"])}</b> ({E(B["fcard"]["team"])}), meilleur score de la J{FA["md"]} avec <b style="color:#FFB547">{nfr(round(B["fcard"]["pts"], 1))} points</b>.</div>')
+        intro = f'Bravo à <b style="color:#FFFFFF">{E(B["fcard"]["coach"])}</b>, meilleur score de la J{FA["md"]} avec {nfr(round(B["fcard"]["pts"], 1))} points.'
+        inner += visuel(FA["join"], f"{SITE}/og/nl/{day}-coach.jpg", f"L'équipe du meilleur coach de la J{FA['md']} : {B['fcard']['team']}")
     if FA.get("overall"):
-        inner += (f'<div style="{F}font-size:13px;font-weight:800;color:#8E9AC4;letter-spacing:1px;text-transform:uppercase;margin:16px 0 2px">Classement général · après la J{FA["md"]}</div>'
-                  + rows([(f'<span style="display:inline-block;width:26px;color:#FFB547;font-weight:800">{r["pos"]}</span><b>{E(r["team"])}</b><br><span style="color:#8E9AC4;font-size:13px;padding-left:26px">{E(r["coach"])}</span>',
-                           f'<span style="{F}font-size:15px;color:#fff;font-weight:800">{nfr(round(r["tot"] or 0, 1))}</span> <span style="{F}font-size:12px;color:#8E9AC4">pts</span>') for r in FA["overall"]]))
+        inner += (f'<div style="{F}font-size:17px;font-weight:800;color:#FFFFFF;margin:22px 0 4px">Le général après la J{FA["md"]}</div>'
+                  + rows([(f'{rang(r["pos"])}<b>{E(r["team"])}</b>' + petit(f'<span style="display:inline-block;width:30px"></span>{E(r["coach"])}'), f'<b>{nfr(round(r["tot"] or 0, 1))}</b>') for r in FA["overall"]]))
     L = FA.get("lots")
     if L:
-        inner += (f'<div style="margin-top:18px;padding:16px;border-radius:14px;background:#1B2A66;background-color:#1B2A66;border:1px solid #FFB547">'
-                  f'<div style="{F}font-size:12px;font-weight:800;letter-spacing:3px;color:#FFB547">🎁 LOTS À GAGNER EN {L["month"].upper()} · J{L["from"]} À J{L["to"]}</div>'
-                  + "".join(f'<div style="{F}font-size:15px;line-height:1.4;color:#fff;margin-top:10px">{ic} <b>{E(pr)}</b><br><span style="color:#AEB9E0;font-size:13px">{E(w)}</span></div>' for ic, pr, w in L["items"])
-                  + f'<div style="{F}font-size:13px;color:#AEB9E0;margin-top:12px">{L["season"][0]} Et en fin de saison : {E(L["season"][1][0].lower() + L["season"][1][1:])} pour le vainqueur du classement général.</div></div>')
-    inner += f'<a href="{FA["join"]}" style="display:inline-block;margin-top:16px;padding:12px 18px;border-radius:12px;border:1px solid #FFB547;color:#FFB547;{F}font-size:14px;font-weight:800;text-decoration:none">REJOINDRE LE CHAMPIONNAT →</a>'
-    a(card("Fantasy Challenge", "Championnat EuroLeague France", inner))
+        inner += (f'<div style="{F}font-size:17px;font-weight:800;color:#FFFFFF;margin:22px 0 4px">À gagner en {L["month"]}, de la J{L["from"]} à la J{L["to"]}</div>'
+                  + rows([(f'<b>{E(pr.replace("ou ASVEL", "ou LDLC ASVEL"))}</b>' + petit(E(w)), "") for _, pr, w in L["items"]])
+                  + f'<div style="{F}font-size:15px;line-height:1.5;color:{LILAS};margin-top:8px">En fin de saison, {E(L["season"][1][0].lower() + L["season"][1][1:])} pour le vainqueur du classement général.</div>')
+    inner += bouton(FA["join"], "Rejoindre le championnat")
+    a(section("fantasy", inner, intro))
     v = B["vid"]
     if v:
-        a(card("YouTube", "La dernière émission", f'<a href="https://www.youtube.com/watch?v={v["id"]}" style="text-decoration:none"><img src="{SITE}/og/nl/{day}-yt.jpg" width="512" alt="Regarder l\'émission sur YouTube" style="display:block;width:100%;height:auto;border-radius:12px;border:0">'
-                f'<div style="{F}font-size:16px;line-height:1.35;font-weight:800;color:#fff;margin-top:10px">▶ {E(v["title"])}</div></a>'))
-    a(f"""<tr><td align="center" style="padding:14px 24px 8px">
- <a href="{vote}" style="display:block;padding:18px;border-radius:14px;background:#FFB547;background-color:#FFB547;color:#140C00;{F}font-size:18px;font-weight:800;letter-spacing:1px;text-decoration:none;text-align:center">À TOI DE NOTER LES JOUEURS</a></td></tr>
-<tr><td align="center" style="padding:22px 16px 6px"><div style="{F}font-size:12px;font-weight:800;letter-spacing:3px;color:#8E9AC4;margin-bottom:8px">SUIS-NOUS</div>{social()}</td></tr>
-<tr><td style="padding:20px 28px 26px;{F}font-size:12px;line-height:1.6;color:#6F7AA3;text-align:center">Tu reçois la lettre du samedi d'EuroLeague France. Pour ne plus la recevoir, réponds simplement « STOP » à cet e-mail.<br>Notes calculées par notre formule à partir des statistiques officielles EuroLeague. <a href="{SITE}/newsletter/{day}.html" style="color:#8E9AC4">Version web</a></td></tr>
-<tr><td style="height:6px;background:#002395;background-image:linear-gradient(90deg,#002395 0 33%,#ffffff 33% 66%,#ED2939 66%)"></td></tr>
+        u = f"https://www.youtube.com/watch?v={v['id']}"
+        a(section("emission", visuel(u, f"{SITE}/og/nl/{day}-yt.jpg", "Regarder l'émission sur YouTube") + f'<div style="margin-top:12px;line-height:1.4">{lien(u, E(v["title"]))}</div>'))
+    sep = f' <span style="color:{LILAS}">&nbsp;·&nbsp;</span> '
+    a(f"""<tr><td align="center" style="padding:44px 24px 0;{F}font-size:16px;line-height:2;color:#FFFFFF">{lien("https://www.instagram.com/euroleague_fr/", "Instagram")}{sep}{lien("https://x.com/EuroLeagueFr", "X")}{sep}{lien("https://www.youtube.com/@EuroLeagueFrance", "YouTube")}{sep}{lien("https://www.euroleague-france.com/", "Le site")}</td></tr>
+<tr><td style="padding:18px 24px 36px;{F}font-size:13px;line-height:1.6;color:{LILAS};text-align:center">Tu reçois la lettre du samedi d'EuroLeague France. Pour ne plus la recevoir, réponds simplement « STOP » à cet e-mail.<br>Notes calculées par notre formule à partir des statistiques officielles EuroLeague. <a href="{SITE}/newsletter/{day}.html" style="color:{LILAS}">Version web</a></td></tr>
 </table></td></tr></table></body></html>""")
     subj = f"{pn(m[0])} {nfr(m[6])}/10 : la lettre de la {B['rshort']}"
     return "\n".join(T), subj, pre
@@ -228,12 +229,19 @@ def run_build(day):
     os.makedirs(os.path.join(ROOT, "og", "nl"), exist_ok=True); os.makedirs(os.path.join(ROOT, "newsletter"), exist_ok=True)
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1200, "height": 860})
+        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1200, "height": 1230})
         pg.goto("file://" + os.path.join(ROOT, "robot", "share", "cinq.html"))
         pg.evaluate("D=>window.render(D)", B["card"]); pg.wait_for_timeout(300)
-        pg.screenshot(path=os.path.join(ROOT, "og", "nl", f"{day}-cinq.jpg"), type="jpeg", quality=88)
+        pg.screenshot(path=os.path.join(ROOT, "og", "nl", f"{day}-cinq.jpg"), type="jpeg", quality=86)
+        # titres de rubrique en Anton (images fixes, fabriquées une seule fois)
+        os.makedirs(os.path.join(ROOT, "og", "nl", "titres"), exist_ok=True)
+        for k, t in TITRES.items():
+            f = os.path.join(ROOT, "og", "nl", "titres", k + ".png")
+            if os.path.exists(f): continue
+            tt = b.new_page(viewport={"width": 1200, "height": 200}); tt.goto("file://" + os.path.join(ROOT, "robot", "share", "titre.html"))
+            tt.evaluate("D=>window.render(D)", t); tt.locator("#t").screenshot(path=f); tt.close()
         if B["fcard"]:
-            cp = b.new_page(viewport={"width": 1200, "height": 1200})
+            cp = b.new_page(viewport={"width": 1200, "height": 1480})
             cp.goto("file://" + os.path.join(ROOT, "robot", "share", "coach.html"))
             cp.evaluate("D=>window.render(D)", B["fcard"]); cp.wait_for_timeout(300)
             cp.screenshot(path=os.path.join(ROOT, "og", "nl", f"{day}-coach.jpg"), type="jpeg", quality=88)
