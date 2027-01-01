@@ -1,6 +1,6 @@
 // Cloudflare Pages Function — /api/hebdo : envoie L'Hebdo (newsletter) aux abonnés quand Démian appuie sur le bouton de /stories/.
 // Secrets Cloudflare (pris en compte au déploiement suivant) : KIT_API_KEY = clé Kit, posée le 02/01/2027 ; IG_CODE = le même code que pour Instagram (voir insta.js, dont les essais faux sont comptés ensemble).
-// GET -> {pret} ; GET + x-code -> {pret, abonnes, envoye} ; POST {id} + x-code -> {ok} ou {ok, deja:true}.
+// GET -> {pret, kit:état du brouillon} ; GET + x-code -> {pret, abonnes, envoye} ; POST {id} + x-code -> {ok} ou {ok, deja:true}.
 // Le brouillon est fabriqué par robot/newsletter.py ; stories/hebdo.json dit lequel. Une lettre ne part qu'une fois, et seulement à l'étiquette des inscrits volontaires.
 import { J, refuse } from "./insta.js";
 const ETIQUETTE = "lettre du samedi";
@@ -20,9 +20,19 @@ async function etiquette(env) {
   return t.id;
 }
 
+// Contrôle sans code : la clé ouvre-t-elle bien le compte qui contient le brouillon ? Aucun détail rendu ; relu toutes les 10 minutes au plus.
+async function liaison(env, request) {
+  const c = typeof caches === "undefined" ? null : caches.default, u = new URL("/api/hebdo-liaison", request.url).href, v = c && await c.match(u);
+  if (v) return v.text();
+  const t = await fiche(env, request).then(async f => { await etiquette(env); return f.kit ? (await kit(env, "broadcasts/" + Number(f.kit))).broadcast.status : "sans brouillon"; }).catch(() => "erreur");
+  if (c && t !== "erreur") await c.put(u, new Response(t, { headers: { "cache-control": "max-age=600" } }));
+  return t;
+}
+
 export async function onRequestGet({ request, env }) {
   const pret = !!(env.KIT_API_KEY && env.IG_CODE && env.DB);
-  if (!pret || !request.headers.get("x-code")) return J({ pret });
+  if (!pret) return J({ pret });
+  if (!request.headers.get("x-code")) return J({ pret, kit: await liaison(env, request) });
   const non = await refuse(request, env); if (non) return non;
   try {
     await table(env.DB);
