@@ -4,7 +4,7 @@
 (function(){
 if(window.elfLettre||location.search.indexOf('et_fb')>-1)return;window.elfLettre=1;
 var URL_KIT='https://app.kit.com/forms/10431238/subscriptions',TAG='28131185',B='https://note-des-joueurs.pages.dev/',D=document;
-var PROMESSE='Chaque samedi, le cinq de la semaine et les notes des Français.';
+var PROMESSE='Après chaque journée, le meilleur cinq et les notes des Français.';
 function polices(){var s=D.createElement('style');s.id='elf-lettre-css';s.textContent="@font-face{font-family:'ELF Anton';src:url("+B+"wp/fonts/anton-latin-400-normal.woff2) format('woff2');font-display:swap}"+
 "@font-face{font-family:'ELF Barlow';font-weight:700;src:url("+B+"wp/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');font-display:swap}";D.head.appendChild(s)}
 /* styles isolés du thème (shadow DOM) : Divi impose sinon ses couleurs aux textes des articles */
@@ -30,7 +30,7 @@ el.innerHTML='<div class="t" id="'+id+'t" role="heading" aria-level="2">L’Hebd
 '<form novalidate><input class="m" type="email" name="email_address" autocomplete="email" required placeholder="Ton adresse mail" aria-label="Ton adresse mail" aria-describedby="'+id+'r">'+
 '<input class="hp" type="text" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Je m’inscris</button></form>'+
 '<p class="r" id="'+id+'r" role="status" aria-live="polite"></p>'+
-'<small>Un mail par semaine, désinscription en un clic. <a href="/declaration-de-confidentialite-ue/">Confidentialité</a></small>';
+'<small>Un mail par semaine au maximum, désinscription en un clic. <a href="/declaration-de-confidentialite-ue/">Confidentialité</a></small>';
 var f=el.querySelector('form'),m=el.querySelector('.m'),b=el.querySelector('button'),r=el.querySelector('.r');
 f.addEventListener('submit',function(ev){ev.preventDefault();
 var a=m.value.trim();
