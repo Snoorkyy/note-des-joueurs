@@ -114,7 +114,7 @@ def prono(d, W, pn, club):
         f = next((x for x in C if x[2] in W["frs"] and x[3] not in {t[3] for t in T[:4]}), None)
         if f: T = T[:4] + [f]
     f0 = min(fx, key=lambda f: (f[1], f[4] if len(f) > 4 and f[4] else "99")); j = dt.date.fromisoformat(f0[1])   # limite = premier coup d'envoi, heure de Paris
-    h = f0[4].split(":") if len(f0) > 4 and f0[4] else None; h = f" à {int(h[0])} h" + ("" if h[1] == "00" else " " + h[1]) if h else ""
+    h = f0[4].split(":") if len(f0) > 4 and f0[4] else None; h = f" à {int(h[0])} h" + ("" if h[1] == "00" else " " + h[1].zfill(2)) if h else ""
     rk = get(SITE + "/api/prono?classement=1")
     if not isinstance(rk, dict) or "rows" not in rk: return None   # page du prono pas encore en ligne : pas de bloc
     return dict(r=r, aussi=aussi, limite=f"{'lundi mardi mercredi jeudi vendredi samedi dimanche'.split()[j.weekday()]} {dfr(j.isoformat())}{h}",
