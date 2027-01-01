@@ -72,12 +72,13 @@ def articles(day, extra):
         if not c.get("t") and i >= 0 and t[:i].endswith(("…", "...")): t = t[i + 3:i + 4].upper() + t[i + 4:]; i = -1
         q = t.find("? ") + 1   # « Vezenkov, Hifi ou Shorts ? Le bilan… » : on garde la question
         court = c.get("t") or (t[:i] if len(t) > 55 and i >= 18 else t[:q] if len(t) > 55 and q >= 18 else t)
+        insec = lambda x: re.sub(r" ([?!:;»])", "\u00a0\\1", x).replace("« ", "«\u00a0")
         suite = "" if c.get("t") or court == t else t[len(court):].lstrip(" :")
         ph = re.split(r"(?<=[.!?])\s+", txt(p["excerpt"]["rendered"])); chapo = ""
         for x in ph:
             if x.endswith(("…", "[…]")) or len(chapo) + len(x) > 230: break
             if len(x) >= 18: chapo = (chapo + " " + x).strip()
-        out.append(dict(id=k, url=p["link"], t=court, suite=suite[:1].upper() + suite[1:], chapo=chapo, img=src, x=c.get("x", 50), y=c.get("y", 20),
+        out.append(dict(id=k, url=p["link"], t=insec(court), suite=suite[:1].upper() + suite[1:], chapo=chapo, img=src, x=c.get("x", 50), y=c.get("y", 20),
                         zoom=not loc and "/une_" in src, recent=p["date"][:10] >= lim))
     une = str(extra.get("une") or "")
     R = [a for a in out if a["recent"] or a["id"] == une]
@@ -92,10 +93,13 @@ def prono(d, W, pn, club):
     """Cinq candidats au titre de MVP de la prochaine journée : meilleure moyenne de notes sur les 5 derniers matchs, un par club, un Français au moins."""
     last = max(W["rounds"]); fx = [f for f in d["fixtures"] if f[0] > last]
     if not fx: return None
-    r = min(f[0] for f in fx); fx = [f for f in fx if f[0] == r]; adv = {}
+    r = min(f[0] for f in fx); aussi = [f for f in fx if f[0] == r + 1]
+    fx = [f for f in fx if f[0] == r]; adv = {}
+    aussi = r + 1 if aussi and (dt.date.fromisoformat(min(f[1] for f in aussi)) - dt.date.fromisoformat(min(f[1] for f in fx))).days <= 4 else None   # semaine double : un seul envoi pour deux pronos
     for f in fx: adv[f[2]] = (f[3], True); adv[f[3]] = (f[2], False)
     dates = {m["id"]: m["date"] for m in d["matches"]}; der = {}
-    for n in d["notes"]: der.setdefault(n[0], []).append(n)
+    for n in d["notes"]:
+        if dates[n[1]] <= W["end"].isoformat(): der.setdefault(n[0], []).append(n)
     C = []
     for p, L in der.items():
         L = sorted(L, key=lambda n: dates[n[1]])[-5:]; c = d["players"][p]["club"]
@@ -113,7 +117,7 @@ def prono(d, W, pn, club):
     h = f0[4].split(":") if len(f0) > 4 and f0[4] else None; h = f" à {int(h[0])} h" + ("" if h[1] == "00" else " " + h[1]) if h else ""
     rk = get(SITE + "/api/prono?classement=1")
     if not isinstance(rk, dict) or "rows" not in rk: return None   # page du prono pas encore en ligne : pas de bloc
-    return dict(r=r, limite=f"{'lundi mardi mercredi jeudi vendredi samedi dimanche'.split()[j.weekday()]} {dfr(j.isoformat())}{h}",
+    return dict(r=r, aussi=aussi, limite=f"{'lundi mardi mercredi jeudi vendredi samedi dimanche'.split()[j.weekday()]} {dfr(j.isoformat())}{h}",
                 apres=rk.get("apres"), rows=[x for x in rk.get("rows") or [] if x.get("nom")][:5],
                 joueurs=[dict(id=p, n=pn(p), moy=m, club=club(c), adv=club(adv[c][0]), dom=adv[c][1]) for m, _, p, c in T])
 
@@ -128,6 +132,8 @@ def coach_cut(club):
 def cut(pid, heads):
     """Détourage du joueur : copie du dépôt (toujours là, photos corrigées à la main comprises), sinon API EuroLeague."""
     return f"../../photos-hd/{pid}.webp" if os.path.exists(os.path.join(ROOT, "photos-hd", pid + ".webp")) else heads.get(pid)
+
+def nmoy(x): return f"{x:.2f}".rstrip("0").rstrip(".").replace(".", ",")   # moyenne de deux notes : 8,75
 
 def B_short(W): return "J" + "-J".join(str(r) for r in W["rounds"])
 def span_short(W):
@@ -148,10 +154,20 @@ def build(day):
     best = {}
     for n in N:
         if n[3] >= 15 and (n[0] not in best or (n[6], n[4]) > (best[n[0]][6], best[n[0]][4])): best[n[0]] = n
+    # semaine double (deux journées d'au moins 6 matchs) : on classe les joueurs à la moyenne de leurs deux notes
+    nb = {r: sum(m["round"] == r for m in W["ms"]) for r in W["rounds"]}; dbl = [r for r in W["rounds"] if nb[r] >= 6]
+    dbl = dbl if len(dbl) == 2 else None; duo = {}
+    if dbl:
+        for n in sorted(N, key=lambda n: W["by"][n[1]]["round"]):
+            if W["by"][n[1]]["round"] in dbl: duo.setdefault(n[0], []).append(n)
+        moy = lambda L: L[-1][:3] + [sum(n[3] for n in L) / 2, sum(n[4] for n in L) / 2, sum(n[5] for n in L) / 2, sum(n[6] for n in L) / 2]
+        deux = {k: moy(L) for k, L in duo.items() if len(L) == 2}
+        best = {k: v for k, v in deux.items() if all(n[3] >= 15 for n in duo[k])}
     five = sorted(best.values(), key=lambda n: (-n[6], -n[4]))[:5]
     mvp = five[0]
     flop = min([n for n in N if n[3] >= 20], key=lambda n: (n[6], n[4]))
     fr_rows = sorted([n for n in N if n[0] in W["frs"] and n[3] >= 5], key=lambda n: -n[6])
+    if dbl: fr_rows = sorted([n for k, n in deux.items() if k in W["frs"] and all(x[3] >= 5 for x in duo[k])], key=lambda n: (-n[6], -n[4]))
     # visuel
     heads = {}
     pp = get("https://api-live.euroleague.net/v2/competitions/E/seasons/E%d/people?personType=J" % int(W["end"].year if W["end"].month >= 8 else W["end"].year - 1))
@@ -159,7 +175,7 @@ def build(day):
         try: heads["P" + x["person"]["code"]] = (x.get("images") or {}).get("headshot")
         except Exception: pass
     nm = pn(mvp[0])
-    card = {"round": B_short(W), "kicker": "Le cinq de la semaine", "l1": nm, "l2": f"{nfr(round(mvp[6] * 2) / 2)}/10, MVP",
+    card = {"round": B_short(W), "kicker": "Le cinq de la semaine double" if dbl else "Le cinq de la semaine", "l1": nm, "l2": f"{nmoy(mvp[6])}/10 de moyenne" if dbl else f"{nfr(round(mvp[6] * 2) / 2)}/10, MVP",
             "five": [{"id": n[0], "photo": n[0] in W["ph"], "club": n[2], "cut": cut(n[0], heads)} for n in five]}
     # fantasy : prochaine journée, blessés notables
     # championnat EuroLeague France du Fantasy Challenge
@@ -189,7 +205,7 @@ def build(day):
     try: extra = json.load(open(os.path.join(ROOT, "robot", "newsletter_extra.json"), encoding="utf-8")).get(day, {})
     except Exception: extra = {}
     std = d.get("standings", {}).get("rows", [])[:8]
-    return dict(d=d, W=W, rtxt=rtxt, rshort=rshort, heads=heads, five=five, mvp=mvp, flop=flop, fr_rows=fr_rows, card=card,
+    return dict(d=d, W=W, rtxt=rtxt, rshort=rshort, heads=heads, dbl=dbl, duo=duo, five=five, mvp=mvp, flop=flop, fr_rows=fr_rows, card=card,
                 FA=FA, fcard=fcard, vid=vid, extra=extra, std=std, pn=pn, club=club, arts=articles(day, extra), prono=prono(d, W, pn, club))
 
 class Math:
@@ -241,7 +257,8 @@ def bloc_prono(P, day):
     if P["rows"]:
         L += (f'<div style="{F}font-size:17px;font-weight:800;color:#FFFFFF;margin:24px 0 4px">Le classement des pronos' + (f' après la J{P["apres"]}' if P["apres"] else "") + "</div>"
               + rows([(rang(x["rang"]) + f'<b>{E(str(x["nom"]))}</b>', f'<b>{x["pts"]}</b> pts') for x in P["rows"]]))
-    return section("prono", L, f'Qui aura la meilleure note de la J{P["r"]} ? Ton joueur te rapporte sa note de la journée, et 5 points de plus s\'il est le MVP. Tu as jusqu\'au {P["limite"]} pour choisir.')
+    return section("prono", L, f'Qui aura la meilleure note de la J{P["r"]} ? Ton joueur te rapporte sa note de la journée, et 5 points de plus s\'il est le MVP. Tu as jusqu\'au {P["limite"]} pour choisir.'
+                   + (f' La semaine est double : pense aussi à ton MVP de la J{P["aussi"]}, sur la même page.' if P["aussi"] else ""))
 
 def html_email(B, day):
     d, W, pn, club = B["d"], B["W"], B["pn"], B["club"]
@@ -249,9 +266,10 @@ def html_email(B, day):
     m, f = B["mvp"], B["flop"]; jr = B["rshort"]; n2 = lambda n: nfr(round(n * 2) / 2)
     ev = lambda n: f"{n[4]} d'évaluation"
     contre = lambda c: "LDLC ASVEL" if c == "ASV" else share.FRN.get(c, club(c))
+    dbl, duo = B["dbl"], B["duo"]; vs = lambda n: E(contre(opp(W, n)))
     A = B["arts"]; une = A[0] if A else None; P = B["prono"]
     pre = (f"Et aussi : le cinq de la {jr}, le prono MVP, les Français et la fantasy." if une
-           else f"{pn(m[0])} {nfr(m[6])}/10, le cinq de la semaine, les Français et la fantasy de la {jr}.")
+           else f"{pn(m[0])} {nmoy(m[6])}/10, le cinq de la semaine, les Français et la fantasy de la {jr}.")
     T = []; a = T.append
     a(f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>La lettre EuroLeague France · {jr}</title></head>
 <body style="margin:0;padding:0;background:{FOND};background-color:{FOND}">
@@ -269,22 +287,39 @@ def html_email(B, day):
             for i, x in enumerate(A[1:], 1)) + "</table>"))
     # 2. Le cinq de la journée
     haut = "40px 0 0" if une else "0"
-    a(f'''<tr><td style="padding:{haut}"><a href="{notes}"><img src="{img}" width="600" alt="Le cinq de la semaine. {E(pn(m[0]))}, MVP de la {jr} avec {n2(m[6])}/10" style="display:block;width:100%;height:auto;border:0;{F}font-size:24px;font-weight:800;color:#FFFFFF"></a></td></tr>
-<tr><td style="padding:10px 24px 0"><div style="{F}font-size:17px;line-height:1.55;color:#FFFFFF">{E(ev(m))} en {Math.r(m[3])} minutes contre {E(contre(opp(W, m)))} : {E(pn(m[0]))} prend la meilleure note de la {jr}. On a noté {len(W['N'])} joueurs sur {len(W['ms'])} matchs, {span(W)}.</div></td></tr>''')
-    ligne = lambda n: (f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))}, {E(ev(n))}"), chip(n[6]))
-    a(f'<tr><td style="padding:14px 24px 0">' + rows([ligne(n) for n in B["five"]])
-              + f'<div style="{F}font-size:16px;line-height:1.5;color:{LILAS};margin-top:10px">Tout en bas, {E(pn(f[0]))} : <b style="color:#FFFFFF">{n2(f[6])}/10</b> avec {E(club(f[2]))} ({E(ev(f))} en {Math.r(f[3])} minutes).</div><div style="margin-top:14px">{lien(notes, "Toutes les notes")}</div></td></tr>')
+    if dbl:
+        x, y = duo[m[0]]
+        alt = f"{pn(m[0])}, {nmoy(m[6])}/10 de moyenne sur la {jr}"
+        texte = f"{n2(x[6])} contre {vs(x)}, puis {n2(y[6])} contre {vs(y)} : {E(pn(m[0]))} a la meilleure moyenne de la semaine. On a noté {len(W['N'])} prestations sur {len(W['ms'])} matchs, {span(W)}."
+        mv = [max((n for n in W["N"] if W["by"][n[1]]["round"] == r and n[3] >= 15), key=lambda n: (n[6], n[4])) for r in dbl]
+        texte += " " + ", ".join(f"{'Le' if not i else 'celui'} MVP de la J{r} est {E(pn(n[0]))} ({n2(n[6])}/10)" if not i else f"celui de la J{r} est {E(pn(n[0]))} ({n2(n[6])}/10)" for i, (r, n) in enumerate(zip(dbl, mv))) + "."
+    else:
+        alt = f"{pn(m[0])}, MVP de la {jr} avec {n2(m[6])}/10"
+        texte = f"{E(ev(m))} en {Math.r(m[3])} minutes contre {vs(m)} : {E(pn(m[0]))} prend la meilleure note de la {jr}. On a noté {len(W['N'])} joueurs sur {len(W['ms'])} matchs, {span(W)}."
+    a(f'''<tr><td style="padding:{haut}"><a href="{notes}"><img src="{img}" width="600" alt="Le cinq de la semaine. {E(alt)}" style="display:block;width:100%;height:auto;border:0;{F}font-size:24px;font-weight:800;color:#FFFFFF"></a></td></tr>
+<tr><td style="padding:10px 24px 0"><div style="{F}font-size:17px;line-height:1.55;color:#FFFFFF">{texte}</div></td></tr>''')
+    # semaine double : les deux notes côte à côte, sous l'en-tête des journées
+    deuxn = lambda n: f'{chip(duo[n[0]][0][6], 16, 30)}&nbsp;{chip(duo[n[0]][1][6], 16, 30)}'
+    entete = lambda: (f'<div style="{F}font-size:14px;color:{LILAS};text-align:right">' + "".join(f'<span style="display:inline-block;width:50px;text-align:center">J{r}</span>' for r in dbl) + '</div>') if dbl else ""
+    ligne = lambda n: ((f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))}, {nmoy(n[6])} de moyenne"), deuxn(n)) if dbl else
+                       (f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))}, {E(ev(n))}"), chip(n[6])))
+    bas = f" contre {vs(f)}" if dbl else ""
+    a(f'<tr><td style="padding:14px 24px 0">' + entete() + rows([ligne(n) for n in B["five"]])
+              + f'<div style="{F}font-size:16px;line-height:1.5;color:{LILAS};margin-top:10px">Tout en bas, {E(pn(f[0]))} : <b style="color:#FFFFFF">{n2(f[6])}/10</b> avec {E(club(f[2]))}{bas} ({E(ev(f))} en {Math.r(f[3])} minutes).</div><div style="margin-top:14px">{lien(notes, "Toutes les notes")}</div></td></tr>')
     # 3. Le prono
     if P and P["joueurs"]: a(bloc_prono(P, day))
     tw = B["extra"].get("tweet")
     if tw: a(section("x", visuel(tw["url"], f"{SITE}/og/nl/{day}-tweet.jpg", tw["text"][:120]) + f'<div style="margin-top:12px">{lien(tw["url"], "Réagir au post")}</div>'))
-    if B["fr_rows"]:
+    if B["fr_rows"] and dbl: a(section("francais", entete() + rows([ligne(n) for n in B["fr_rows"][:6]])))
+    elif B["fr_rows"]:
         a(section("francais", rows([(f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))} contre {E(club(opp(W, n)))}, {Math.r(n[3])} min"), chip(n[6])) for n in B["fr_rows"][:6]])))
-    res = []
-    for g in W["ms"]:
+    def score(g):
         hw = g["hs"] > g["as"]; t = lambda c, w: f'<b>{E(club(c))}</b>' if w else f'<span style="color:{LILAS}">{E(club(c))}</span>'
-        res.append((f'{t(g["home"], hw)} <b>{g["hs"]}-{g["as"]}</b> {t(g["away"], not hw)}', ""))
-    a(section("scores", rows(res)))
+        return f'{t(g["home"], hw)} <b>{g["hs"]}-{g["as"]}</b> {t(g["away"], not hw)}'
+    if dbl:   # 20 matchs : deux blocs serrés, un par journée
+        a(section("scores", "".join(f'<div style="{F}font-size:17px;font-weight:800;color:#FFFFFF;margin:{"20px" if i else "0"} 0 4px">Journée {r}</div>'
+            + f'<div style="{F}font-size:16px;line-height:1.75;color:#FFFFFF">' + "<br>".join(score(g) for g in W["ms"] if g["round"] == r) + "</div>" for i, r in enumerate(W["rounds"]))))
+    else: a(section("scores", rows([(score(g), "") for g in W["ms"]])))
     if B["std"]:
         a(section("classement", rows([(rang(r[0]) + E(club(r[1])), f'<b>{r[3]}-{r[4]}</b> <span style="display:inline-block;min-width:44px;font-size:14px;color:{LILAS}">{r[5]}</span>') for r in B["std"]])))
     FA = B["FA"]; inner = ""; intro = ""
@@ -293,7 +328,7 @@ def html_email(B, day):
         inner += visuel(FA["join"], f"{SITE}/og/nl/{day}-coach.jpg", f"L'équipe du meilleur coach de la J{FA['md']} : {B['fcard']['team']}")
     if FA.get("overall"):
         inner += (f'<div style="{F}font-size:17px;font-weight:800;color:#FFFFFF;margin:22px 0 4px">Le général après la J{FA["md"]}</div>'
-                  + rows([(f'{rang(r["pos"])}<b>{E(r["team"])}</b>' + petit(f'<span style="display:inline-block;width:30px"></span>{E(r["coach"])}'), f'<b>{nfr(round(r["tot"] or 0, 1))}</b>') for r in FA["overall"]]))
+                  + rows([(f'{rang(r["pos"])}<b>{E(r["team"])}</b>' + petit(f'<span style="display:inline-block;width:30px"></span>{E(r["coach"])}'), f'<b>{nfr(round(r["tot"] or 0, 1))}</b>') for r in FA["overall"][:5]]))
     L = FA.get("lots")
     if L:
         inner += (f'<div style="{F}font-size:17px;font-weight:800;color:#FFFFFF;margin:22px 0 4px">À gagner en {L["month"]}, de la J{L["from"]} à la J{L["to"]}</div>'
@@ -309,7 +344,7 @@ def html_email(B, day):
     a(f"""<tr><td align="center" style="padding:44px 24px 0;{F}font-size:16px;line-height:2;color:#FFFFFF">{lien("https://www.instagram.com/euroleague_fr/", "Instagram")}{sep}{lien("https://x.com/EuroLeagueFr", "X")}{sep}{lien("https://www.youtube.com/@EuroLeagueFrance", "YouTube")}{sep}{lien("https://www.euroleague-france.com/", "Le site")}</td></tr>
 <tr><td style="padding:18px 24px 36px;{F}font-size:13px;line-height:1.6;color:{LILAS};text-align:center">Tu reçois la lettre du samedi d'EuroLeague France. Pour ne plus la recevoir, réponds simplement « STOP » à cet e-mail.<br>Notes calculées par notre formule à partir des statistiques officielles EuroLeague. <a href="{SITE}/newsletter/{day}.html" style="color:{LILAS}">Version web</a></td></tr>
 </table></td></tr></table></body></html>""")
-    subj = une["t"] if une and len(une["t"]) <= 70 else f"{pn(m[0])} {nfr(m[6])}/10 : la lettre de la {B['rshort']}"
+    subj = une["t"] if une and len(une["t"]) <= 70 else f"{pn(m[0])} {nmoy(m[6])}/10 : la lettre de la {B['rshort']}"
     return "\n".join(T), subj, pre
 
 def run_build(day):
