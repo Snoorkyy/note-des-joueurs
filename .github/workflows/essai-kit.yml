@@ -10,11 +10,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - name: Brouillon Kit
+      - name: Programmer loin puis annuler
         env:
-          KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
+          K: ${{ secrets.KIT_API_KEY }}
         run: |
-          (printf '<!doctype html><html><head></head><body>\n'; cat newsletter/essai-kit.html; printf '</body></html>') > newsletter/essai.html
-          echo '{"date":"essai","subject":"[TEST] L’Hebdo EuroLeague France · J20","preview":"Les 10 moments marquants de l’année 2026. Et aussi : le cinq de la J20, les Français et la fantasy.","web":"essai"}' > robot/newsletter_meta.json
-          python3 robot/newsletter.py draft
+          cat > t.py <<'P'
+          import json,os,urllib.request as u,urllib.error
+          def k(p,b=None,m=None):
+              q=u.Request("https://api.kit.com/v4/"+p,method=m or ("PUT" if b else "GET"),data=json.dumps(b).encode() if b else None,headers={"Content-Type":"application/json","Accept":"application/json","X-Kit-Api-Key":os.environ["K"]})
+              try:
+                  with u.urlopen(q) as r: t=r.read().decode(); return json.loads(t) if t else {}
+              except urllib.error.HTTPError as e: print("ERREUR",p,e.code,e.read().decode()[:300]); return {}
+          I="broadcasts/27986829"
+          S=lambda b:{x:b.get(x) for x in("status","send_at","subscriber_filter","email_template","public","email_address","subject","preview_text")}|{"len":len(b.get("content") or "")}
+          b=k(I)["broadcast"]; print("AVANT",S(b))
+          tag=next(t["id"] for t in k("tags?per_page=500")["tags"] if t["name"]=="Lettre du samedi")
+          a=k(f"tags/{tag}/subscribers?status=active&per_page=1&include_total_count=true"); print("ABONNES",a.get("pagination",{}).get("total_count"))
+          g={x:b.get(x) for x in("email_address","content","description","published_at","thumbnail_alt","thumbnail_url","preview_text","subject")}|{"email_template_id":b["email_template"]["id"],"public":False,"subscriber_filter":[{"all":[{"type":"tag","ids":[tag]}]}]}
+          n=k(I,g|{"send_at":"2027-06-01T10:00:00Z"}).get("broadcast",{}); print("PROGRAMME",S(n))
+          n=k(I,g|{"send_at":None}).get("broadcast",{}); print("ANNULE",S(n))
+          c=k(I).get("broadcast",{}); print("RELU",S(c),"contenu identique",c.get("content")==b["content"])
+          if c.get("send_at") or c.get("status")!="draft": print("SUPPRIME",k(I,m="DELETE"))
+          P
+          python3 t.py
