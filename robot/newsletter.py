@@ -312,7 +312,7 @@ def html_email(B, day):
     contre = lambda c: "LDLC ASVEL" if c == "ASV" else share.FRN.get(c, club(c))
     dbl, duo = B["dbl"], B["duo"]; vs = lambda n: E(contre(opp(W, n)))
     A = B["arts"]; une = A[0] if A else None; P = B["prono"]
-    pre = (f"Et aussi : le cinq de la {jr}, le prono MVP, les Français et la fantasy." if une
+    pre = (f"Et aussi : le cinq de la {jr}, {"le prono MVP, " if P and P["joueurs"] else ""}les Français et la fantasy." if une
            else f"{pn(m[0])} {nmoy(m[6])}/10, le cinq de la semaine, les Français et la fantasy de la {jr}.")
     T = []; a = T.append
     a(f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>La lettre EuroLeague France · {jr}</title></head>
@@ -476,6 +476,12 @@ def notify():
     return 0
 
 ETIQUETTE = "Lettre du samedi"   # étiquette Kit des inscrits volontaires
+
+def pour_kit(h):
+    """Contenu à placer dans le modèle Kit « Lettre du samedi » (robot/share/kit-modele.html) : l'intérieur de <body>, sans l'aperçu caché ni le « STOP », que Kit remplace par son texte d'aperçu et son lien de désinscription."""
+    h = re.sub(r"(?s)^.*?<body[^>]*>|</body>.*$", "", h)
+    h = re.sub(r'(?s)<div style="display:none[^>]*>.*?</div>', "", h, count=1)
+    return h.replace(" Pour ne plus la recevoir, réponds simplement « STOP » à cet e-mail.", "").strip()
 
 def draft():
     key = os.environ.get("KIT_API_KEY")
