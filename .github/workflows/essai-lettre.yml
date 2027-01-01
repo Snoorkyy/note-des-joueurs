@@ -1,0 +1,19 @@
+name: Essai lettre (temporaire)
+on:
+  push:
+    branches: [essai-lettre]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null
+          python3 robot/newsletter.py build --date 2027-01-01
+          ls -la og/nl/2027-01-01-* newsletter/2027-01-01*
+          grep -c 'og/nl/logos' newsletter/2027-01-01.html
+      - uses: actions/upload-artifact@v4
+        with: {name: lettre, path: "og/nl/2027-01-01-*"}
