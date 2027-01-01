@@ -9,8 +9,7 @@ var page=document.getElementById('elf-prono'),home=document.getElementById('elf-
 if(!page&&!home&&!post)return;
 
 var LS={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-var OKDEV=/^[A-Za-z0-9-]{16,64}$/,DEV=LS.get('elf-dev'),cle=page&&(location.hash.match(/^#cle=([A-Za-z0-9-]{16,64})$/)||[])[1];
-if(cle){DEV=cle;LS.set('elf-dev',DEV);history.replaceState(null,'',location.pathname+location.search)}
+var OKDEV=/^[A-Za-z0-9-]{16,64}$/,DEV=LS.get('elf-dev');
 function moi(){if(!OKDEV.test(DEV||'')){DEV=window.crypto&&crypto.randomUUID?crypto.randomUUID():'elf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14);LS.set('elf-dev',DEV)}return DEV}
 var qd=OKDEV.test(DEV||'')?'&dev='+encodeURIComponent(DEV):'';
 
@@ -92,11 +91,11 @@ function grande(){
     '.li{list-style:none;background:#2A1566;border-radius:6px;margin-top:6px}.li button{display:flex;gap:10px;align-items:center;width:100%;min-height:50px;padding:6px 12px;background:none;border:0;text-align:left;cursor:pointer}.li button:hover{background:#3A1A8C}.li .mu{margin-left:auto}'+
     '.ok{position:sticky;bottom:12px;margin-top:24px;background:linear-gradient(100deg,#5A2BB5,#7A49DE);border-radius:8px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;box-shadow:0 10px 30px rgba(8,2,30,.5)}.ok .an{font-size:26px;flex:1 1 220px}.ok .an span{display:block;font:700 18px/1.3 "ELF Barlow","Barlow Condensed",sans-serif;text-transform:none}'+
     '.fa{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:center;background:linear-gradient(100deg,#5A2BB5,#7A49DE);border-radius:8px;padding:24px}.fa canvas{width:100%!important;height:auto!important;display:block}.fa h2{font-size:42px}.fa p{margin:8px 0 16px}.ro{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}'+
-    '.ps{margin-top:18px}.ps label{display:block;margin-bottom:6px}.ps div{display:flex;gap:8px;max-width:420px}.er{color:#FFD0D6;margin-top:10px}'+
+    '.ck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.ck input{width:24px;height:24px;flex:none;accent-color:#F6D27A}.fa .pt{font-size:16px;color:#E4D8FF;margin:12px 0 0}.ps{margin-top:18px}.ps label{display:block;margin-bottom:6px}.ps div{display:flex;gap:8px;max-width:420px}.er{color:#FFD0D6;margin-top:10px}'+
     '.bo{background:#2A1566;border-radius:8px;padding:20px}.bo h2{margin-bottom:10px}.tb{display:flex;gap:6px;margin-bottom:12px}.tb button{min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#1E0F4F;cursor:pointer}.tb button[aria-pressed=true]{background:#7A55C9}main>.tb{margin-bottom:18px}main>.tb button[aria-pressed=false]{background:#2A1566}'+
     '.re{margin-top:22px;border-top:1px solid rgba(255,255,255,.14);padding-top:16px}.re h3{font-size:22px;margin-bottom:6px}.pa{margin-top:22px}.pa li{list-style:none;display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.14)}.pa li b{margin-left:auto}'+
-    '@media(max-width:960px){.ok{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;margin:0}.ch{padding-bottom:130px}.w{grid-template-columns:minmax(0,1fr);padding:0 16px}h2.t{font-size:38px}.de{grid-template-columns:repeat(4,1fr)}}@media(max-width:560px){.x{padding-top:22px}h2.t{font-size:33px}.in{font-size:19px}.de{grid-template-columns:repeat(3,1fr);gap:8px 4px}.fa{grid-template-columns:110px 1fr;gap:16px;padding:16px}.fa h2{font-size:27px}.ok{padding:14px}.ok .an{font-size:22px;flex-basis:100%}.ok .bt{width:100%}}');
-  var x=r.querySelector('.x'),D,P,C,sel=null,chg=false,vue='g',psd=null,msg='';
+    '@media(max-width:960px){.ok{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;margin:0}.ch{padding-bottom:130px}.w{grid-template-columns:minmax(0,1fr);padding:0 16px}h2.t{font-size:38px}.de{grid-template-columns:repeat(4,1fr)}}@media(max-width:560px){#mf{grid-template-columns:1fr}#mf #ca{width:120px}.x{padding-top:22px}h2.t{font-size:33px}.in{font-size:19px}.de{grid-template-columns:repeat(3,1fr);gap:8px 4px}.fa{grid-template-columns:110px 1fr;gap:16px;padding:16px}.fa h2{font-size:27px}.ok{padding:14px}.ok .an{font-size:22px;flex-basis:100%}.ok .bt{width:100%}}');
+  var x=r.querySelector('.x'),D,P,C,sel=null,chg=false,etape=false,mel='',lettre=false,vue='g',psd=null,msg='';
   x.innerHTML='<div class="w"><p>Chargement…</p></div>';
   var want=new URLSearchParams(location.search).get('joueur');
   var eng=new Promise(function(ok){if(window.ELFCard)return ok();var s=document.createElement('script');s.src=B+'card/elf-card.js';s.onload=s.onerror=ok;document.head.appendChild(s)});
@@ -108,11 +107,19 @@ function grande(){
       '<div class="de" role="group" aria-label="Les favoris">'+L.map(function(p){return'<button type="button" class="pk" data-p="'+p+'" aria-pressed="'+(p===sel)+'" aria-label="'+esc(nm(p))+'"'+(P.pris[p]?' disabled':'')+'>'+(P.pris[p]?'<small>Déjà pris pour la J'+P.pris[p]+'</small>':'')+'</button>'}).join('')+'</div>'+
       '<div class="se"><label for="q">Un autre joueur ?</label><input id="q" type="search" autocomplete="off" placeholder="Son nom"><ul class="li" id="li"></ul></div>'+
       (sel?'<div class="ok"><p class="an">'+esc(nm(sel))+'<span>MVP de la J'+P.r+' ?</span></p><button type="button" class="bt" id="go">Valider mon prono</button></div>':'')+(msg?'<p class="er" role="alert">'+esc(msg)+'</p>':'')}
+  function adresse(){
+    return'<form class="fa" id="mf"><div id="ca"></div><div><h2>'+esc(nm(sel))+', MVP de la J'+P.r+' ?</h2><div class="se" style="margin:14px 0"><label for="ml">Ton adresse mail</label><input id="ml" type="email" autocomplete="email" inputmode="email" maxlength="120" required value="'+esc(mel)+'"></div>'+
+      '<label class="ck"><input type="checkbox" id="nl"'+(lettre?' checked':'')+'><span>Je veux aussi recevoir la lettre du samedi</span></label>'+(msg?'<p class="er" role="alert">'+esc(msg)+'</p>':'')+
+      '<div class="ro" style="margin-top:16px"><button type="submit" class="bt" id="go">Valider mon prono</button><button type="button" class="ln" id="rt">Changer de joueur</button></div>'+
+      '<p class="pt">Ton adresse sert à retrouver ton compte. Elle n’apparaît jamais sur le site. <a href="https://www.euroleague-france.com/declaration-de-confidentialite-ue/" target="_blank" rel="noopener">Confidentialité</a></p></div></form>'}
+  function envoi(b){b.disabled=true;var q={r:P.r,pid:sel};if(etape){q.mail=mel;q.news=lettre}
+    post_('api/prono',q).then(function(j){if(j.error){msg=j.error;if(j.besoin==='mail')etape=true;else if(P.compte)etape=false;draw();return}
+      if(j.dev){DEV=j.dev;LS.set('elf-dev',DEV);qd='&dev='+encodeURIComponent(DEV)}P=j;chg=etape=false;ident().then(function(){draw();page.scrollIntoView({block:'start'})})})}
   function fait(){var hors=!P.mine;
     return'<div class="fa"><div id="ca"></div><div><h2>'+(hors?'Les pronos de la J'+P.r+' sont fermés':'Ton MVP de la J'+P.r+' : '+esc(nm(P.mine)))+'</h2><p>'+(P.locked?'On attend la fin de la journée pour compter les points.':'C’est enregistré. Tu peux changer d’avis jusqu’à '+quand(P.lock)+'.')+'</p>'+
       (hors?'':'<div class="ro"><button type="button" class="bt" id="sh">Défier un ami</button>'+(P.locked?'':'<button type="button" class="ln" id="ch">Changer de joueur</button>')+'</div>'+
       '<form class="ps" id="pf"><label for="ps">Ton nom dans le classement</label><div><input id="ps" maxlength="20" autocomplete="nickname" value="'+esc(psd||'')+'"><button class="bt" type="submit">OK</button></div></form>')+(msg?'<p role="status" style="margin:10px 0 0">'+esc(msg)+'</p>':'')+'</div></div>'+
-      (hors?'':'<button type="button" class="ln" id="cl">Jouer aussi sur un autre appareil : copier mon lien personnel</button>')+repart()}
+      (hors?'':'<p class="mu" style="margin-top:14px">Sur un autre appareil, remets la même adresse mail pour retrouver ton compte.</p>')+repart()}
   function repart(){var K=Object.keys(P.c||{}).sort(function(a,b){return P.c[b]-P.c[a]}).slice(0,5);if(!K.length)return'';
     return'<div class="pa"><h2>Qui a été choisi</h2><ul>'+K.map(function(p){return'<li>'+face(p,44)+'<span>'+esc(nm(p))+'</span><b>'+Math.round(100*P.c[p]/P.n)+' %</b></li>'}).join('')+'</ul></div>'}
   function tab(){
@@ -123,19 +130,21 @@ function grande(){
   function draw(){
     if(!P.r){x.innerHTML='<div class="w"><h2 class="t">Le prono MVP revient à la prochaine journée</h2></div>';return}
     var ch=!P.locked&&(!P.mine||chg);
-    x.innerHTML='<div class="w"><main'+(ch?' class="ch"':'')+'>'+jours()+(ch?choix():fait())+'</main><aside>'+tab()+'</aside></div>';msg='';
-    if(ch){[].forEach.call(r.querySelectorAll('.pk'),function(b){card(b,b.dataset.p,190);b.onclick=function(){sel=b.dataset.p;draw();$('[data-p="'+sel+'"]').focus({preventScroll:true})}});
+    x.innerHTML='<div class="w"><main'+(ch&&!etape?' class="ch"':'')+'>'+(ch&&etape?'':jours())+(ch?(etape?adresse():choix()):fait())+'</main><aside>'+tab()+'</aside></div>';msg='';
+    if(ch&&etape){card($('#ca'),sel,220);
+      $('#ml').oninput=function(){mel=this.value.trim()};$('#nl').onchange=function(){lettre=this.checked};
+      $('#rt').onclick=function(){etape=false;draw()};$('#mf').onsubmit=function(e){e.preventDefault();envoi($('#go'))};
+    }else if(ch){[].forEach.call(r.querySelectorAll('.pk'),function(b){card(b,b.dataset.p,190);b.onclick=function(){sel=b.dataset.p;draw();$('[data-p="'+sel+'"]').focus({preventScroll:true})}});
       var clubs={};D.fixtures.forEach(function(f){if(f[0]===P.r)clubs[f[2]]=clubs[f[3]]=1});
       var sans=function(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()};
       $('#q').oninput=function(){var q=sans(this.value.trim());$('#li').innerHTML=q.length<2?'':Object.keys(D.players).filter(function(p){return clubs[D.players[p].club]&&!P.pris[p]&&sans(nm(p)).indexOf(q)>=0}).slice(0,6).map(function(p){return'<li><button type="button" data-q="'+p+'">'+face(p,36)+'<span>'+esc(nm(p))+'</span><span class="mu">'+esc(NM[D.players[p].club]||'')+'</span></button></li>'}).join('')||'<li style="padding:12px">Aucun joueur de la journée à ce nom.</li>';
         [].forEach.call(r.querySelectorAll('[data-q]'),function(b){b.onclick=function(){sel=b.dataset.q;draw();$('#go').focus({preventScroll:true})}})};
-      if($('#go'))$('#go').onclick=function(){this.disabled=true;post_('api/prono',{r:P.r,pid:sel}).then(function(j){if(j.error){msg=j.error;draw();return}P=j;chg=false;ident().then(function(){draw();page.scrollIntoView({block:'start'})})})};
+      if($('#go'))$('#go').onclick=function(){if(P.compte){envoi(this);return}etape=true;draw();page.scrollIntoView({block:'start'});$('#ml').focus({preventScroll:true})};
     }else{
       if(P.mine)card($('#ca'),P.mine,220);else $('.fa').style.gridTemplateColumns='1fr';
       if($('#ch'))$('#ch').onclick=function(){chg=true;sel=P.mine;draw()};
       if($('#pf'))$('#pf').onsubmit=function(e){e.preventDefault();var v=$('#ps').value.trim();post_('api/scores',{pseudo:v}).then(function(j){if(j.error)msg=j.error;else{psd=j.pseudo;msg='C’est noté, '+psd+'.'}get('api/prono?classement=1'+qd).then(function(c){C=c}).catch(function(){}).then(draw)})};
       if($('#sh'))$('#sh').onclick=function(){partage(PAGE,'Mon MVP de la J'+P.r+' d’EuroLeague : '+nm(P.mine)+'. Et toi ?',this)};
-      if($('#cl'))$('#cl').onclick=function(){copie(PAGE+'#cle='+DEV,this,'Lien copié. Garde-le pour toi, il ouvre ton compte.')};
     }
     [].forEach.call(r.querySelectorAll('[data-r]'),function(b){b.onclick=function(){var k=b.dataset.r;get('api/prono?r='+k+qd).then(function(j){P=j;sel=null;chg=false;draw();$('[data-r="'+k+'"]').focus({preventScroll:true})}).catch(function(){})}});
     [].forEach.call(r.querySelectorAll('[data-v]'),function(b){b.onclick=function(){vue=b.dataset.v;draw();$('[data-v="'+vue+'"]').focus({preventScroll:true})}});
