@@ -133,44 +133,46 @@
   ]
  },
  {
-  "id": "carrousel-art-budgets",
+  "id": "carrousel-art-tm",
   "type": "carrousel",
-  "titre": "Les budgets",
+  "titre": "Les temps morts",
   "jour": "2027-01-02",
   "sous": "samedi 2 janvier",
   "heure": "18 h",
-  "legende": "Qui dépense quoi en EuroLeague ? 💰\n\nL’Hapoël Tel-Aviv a le plus gros budget : 70 millions d’euros. Le Panathinaïkos a les plus gros salaires : 34 millions. Paris est à 30,9 millions, LDLC ASVEL à 24,8.\n\nQuel club en fait le plus avec le moins d’argent ? 👇\n\nL’article complet : lien en bio.\n\n#EuroLeague #EveryGameMatters",
+  "legende": "Trop de temps morts en EuroLeague ? On a recompté. ⏱️\n\n8,7 par match cette saison, 8,9 il y a dix ans. Ceux de la télé ont l’air d’exploser, mais c’est souvent le même arrêt noté deux fois.\n\nBesiktas en demande le plus (4,4 par match), l’Olympiacos et Dubaï le moins (2,5).\n\nLe tien, il les prend trop tôt ou trop tard ? 👇\n\nL’article complet : lien en bio.\n\nChiffres après la 20e journée.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters",
   "images": [
    {
     "titre": "Couverture",
-    "src": "pret/budgets/1.jpg"
+    "src": "pret/tm/1.jpg"
    },
    {
     "titre": "Le détail",
-    "src": "pret/budgets/2.jpg"
+    "src": "pret/tm/2.jpg"
    }
   ],
   "x": {
    "heure": "11 h",
-   "texte": "34 M€ de salaires au Panathinaïkos. 7,9 M€ bruts à LDLC ASVEL, staff compris.\n\nLes budgets des 20 clubs d’EuroLeague, club par club 👇\nhttps://www.euroleague-france.com/budgets-euroleague-qui-depense-quoi/",
+   "texte": "« Il y a de plus en plus de temps morts télé. »\n\nEh non. 8,7 temps morts par match cette saison, 8,9 il y a dix ans. Sur la feuille, le même arrêt est souvent compté deux fois 👇\nhttps://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
    "images": [
-    "pret/budgets/x1.jpg",
-    "pret/budgets/x2.jpg"
+    "pret/tm/x1-v2.jpg",
+    "pret/tm/x2-v2.jpg"
    ]
   },
-  "story": "pret/budgets/story.jpg",
-  "lien": "https://www.euroleague-france.com/budgets-euroleague-qui-depense-quoi/",
+  "story": "pret/tm/story-v2.jpg",
+  "lien": "https://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
+  "article": 105416,
+  "slug": "temps-morts-coachs-euroleague-evolution",
   "programme": [
    {
     "quand": "2027-01-02T11:00:00+01:00",
-    "ancre": "x-carrousel-art-budgets",
-    "title": "X, 11 h : Les budgets",
-    "message": "Visuels et texte prêts : partage sur X."
+    "ancre": "x-carrousel-art-tm",
+    "title": "X, 11 h : Les temps morts",
+    "message": "L’article est sorti à 10 h. Partage sur X."
    },
    {
     "quand": "2027-01-02T18:00:00+01:00",
-    "ancre": "carrousel-art-budgets",
-    "title": "Insta, 18 h : Les budgets",
+    "ancre": "carrousel-art-tm",
+    "title": "Insta, 18 h : Les temps morts",
     "message": "2 images et la légende sont prêtes. Touche pour vérifier et publier."
    }
   ]
@@ -719,56 +721,45 @@
   ]
  },
  {
-  "id": "carrousel-art-tm",
+  "id": "carrousel-art-budgets",
   "type": "carrousel",
-  "titre": "Les temps morts des coachs",
+  "titre": "Les budgets",
   "jour": "2027-02-05",
   "sous": "vendredi 5 février",
+  "heure": "18 h",
+  "legende": "Qui dépense quoi en EuroLeague ? 💰\n\nL’Hapoël Tel-Aviv a le plus gros budget : 70 millions d’euros. Le Panathinaïkos a les plus gros salaires : 34 millions. Paris est à 30,9 millions, LDLC ASVEL à 24,8.\n\nQuel club en fait le plus avec le moins d’argent ? 👇\n\nL’article complet : lien en bio.\n\n#EuroLeague #EveryGameMatters",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/budgets/1.jpg"
+   },
+   {
+    "titre": "Le détail",
+    "src": "pret/budgets/2.jpg"
+   }
+  ],
   "x": {
    "heure": "11 h",
-   "texte": "Le chiffre du vendredi : 6,8.\n\nC’est le nombre de temps morts pris par les coachs à chaque match. Moins qu’en 2016.\n\nQui gère le mieux les siens ? 👇\nhttps://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
+   "texte": "34 M€ de salaires au Panathinaïkos. 7,9 M€ bruts à LDLC ASVEL, staff compris.\n\nLes budgets des 20 clubs d’EuroLeague, club par club 👇\nhttps://www.euroleague-france.com/budgets-euroleague-qui-depense-quoi/",
    "images": [
-    "pret/tm/x1.jpg",
-    "pret/tm/x2.jpg"
+    "pret/budgets/x1.jpg",
+    "pret/budgets/x2.jpg"
    ]
   },
-  "story": "pret/tm/story.jpg",
-  "lien": "https://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
-  "article": 105416,
-  "slug": "temps-morts-coachs-euroleague-evolution",
+  "story": "pret/budgets/story.jpg",
+  "lien": "https://www.euroleague-france.com/budgets-euroleague-qui-depense-quoi/",
   "programme": [
    {
     "quand": "2027-02-05T11:00:00+01:00",
-    "ancre": "x-carrousel-art-tm",
-    "title": "X, 11 h : Les temps morts des coachs",
-    "message": "L’article est sorti à 10 h. Partage sur X. Ajoute la story avec le lien."
-   }
-  ]
- },
- {
-  "id": "carrousel-art-tv",
-  "type": "carrousel",
-  "titre": "Les temps morts télé",
-  "jour": "2027-02-05",
-  "sous": "vendredi 5 février",
-  "x": {
-   "heure": "18 h",
-   "texte": "« Il y a de plus en plus de temps morts télé. »\n\nNon : 8,7 arrêts par match aujourd’hui, 8,9 en 2016. C’est la façon de les noter qui a changé 👇\nhttps://www.euroleague-france.com/temps-morts-tele-euroleague-hausse-trompeuse/",
-   "images": [
-    "pret/tv/x1.jpg",
-    "pret/tv/x2.jpg"
-   ]
-  },
-  "story": "pret/tv/story.jpg",
-  "lien": "https://www.euroleague-france.com/temps-morts-tele-euroleague-hausse-trompeuse/",
-  "article": 105419,
-  "slug": "temps-morts-tele-euroleague-hausse-trompeuse",
-  "programme": [
+    "ancre": "x-carrousel-art-budgets",
+    "title": "X, 11 h : Les budgets",
+    "message": "Visuels et texte prêts : partage sur X."
+   },
    {
     "quand": "2027-02-05T18:00:00+01:00",
-    "ancre": "x-carrousel-art-tv",
-    "title": "X, 18 h : Les temps morts télé",
-    "message": "L’article est sorti à 10 h. Partage sur X. Ajoute la story avec le lien."
+    "ancre": "carrousel-art-budgets",
+    "title": "Insta, 18 h : Les budgets",
+    "message": "2 images et la légende sont prêtes. Touche pour vérifier et publier."
    }
   ]
  }
