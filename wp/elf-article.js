@@ -58,3 +58,5 @@ if(anchor)anchor.parentNode.insertBefore(box,anchor.nextSibling);else content.ap
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();
+/* lettre du samedi : toutes les pages (voir elf-lettre.js) */
+(function(){var s=document.createElement('script');s.src='https://note-des-joueurs.pages.dev/wp/elf-lettre.js';s.async=true;document.head.appendChild(s)})();
