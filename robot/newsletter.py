@@ -257,7 +257,7 @@ def bloc_prono(P, day):
     if P["rows"]:
         L += (f'<div style="{F}font-size:17px;font-weight:800;color:#FFFFFF;margin:24px 0 4px">Le classement des pronos' + (f' après la J{P["apres"]}' if P["apres"] else "") + "</div>"
               + rows([(rang(x["rang"]) + f'<b>{E(str(x["nom"]))}</b>', f'<b>{x["pts"]}</b> pts') for x in P["rows"]]))
-    return section("prono", L, f'Qui aura la meilleure note de la J{P["r"]} ? Ton joueur te rapporte sa note de la journée, et 5 points de plus s\'il est le MVP. Tu as jusqu\'au {P["limite"]} pour choisir.'
+    return section("prono", L, f'Qui aura la meilleure note de la J{P["r"]} ? Ton joueur te rapporte sa note de la journée, et 5 points de plus s\'il est le MVP. Tu ne peux pas prendre le même deux journées de suite. Tu as jusqu\'au {P["limite"]} pour choisir.'
                    + (f' La semaine est double : pense aussi à ton MVP de la J{P["aussi"]}, sur la même page.' if P["aussi"] else ""))
 
 def html_email(B, day):
