@@ -1,10 +1,13 @@
 // Cloudflare Pages Function — POST /api/share : enregistre le visuel « Mes notes » d'un lecteur (JPEG fabriqué dans son navigateur).
 // Corps : {m, dev, img: "data:image/jpeg;base64,..."} -> {id}. Un visuel par appareil et par match (remplacé s'il recommence).
 // L'image est ensuite servie par /s/<id>.jpg et la page de partage /s/<id> (carte X).
+// Vote des lecteurs retiré le 01/01/2027 (demande de Démian). Données conservées ; remettre FERME à false pour rouvrir.
+const FERME = true;
 const H = { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: H });
 export async function onRequestOptions() { return new Response(null, { headers: H }); }
 export async function onRequestPost({ request, env }) {
+  if (FERME) return J({ error: "le vote des lecteurs est fermé" }, 410);
   if (!env.DB) return J({ error: "base non liée" }, 503);
   let b; try { b = await request.json(); } catch (e) { return J({ error: "json" }, 400); }
   const { m, dev, img } = b || {};

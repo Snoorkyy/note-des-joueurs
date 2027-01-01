@@ -54,6 +54,6 @@ window.render=D=>{const w=D.hs>=D.as;const L=(D.lst||[]).slice(0,D.flop?4:5);
  <div class="tm ${w?'l':''}"><i><img src="../../logos/${D.away}.webp"></i><b>${D.an}</b></div></div>
  <div class="tag">${D.tag||''}</div>
  <div class="mvp"><div class="ph" ${ph(D.mvp)}>${D.mvp.photo?'':ini(D.mvp.n)}</div><div><div class="lab">★ MVP DU MATCH</div><div class="pn">${D.mvp.n}</div><div class="stt">${D.mvp.st}</div><div class="nt" style="background:${NC(D.mvp.note)}">${fr(D.mvp.note)}</div></div></div>
- ${L.length?`<div class="h">LES AUTRES NOTES</div>${L.map(p=>row(p)).join('')}`:''}${D.flop?row({...D.flop},1):''}<div class="cta"><b>Et toi, tu leur mets combien ?</b><span>NOTES + VOTE SUR EUROLEAGUE-FRANCE.COM</span></div>`;
+ ${L.length?`<div class="h">LES AUTRES NOTES</div>${L.map(p=>row(p)).join('')}`:''}${D.flop?row({...D.flop},1):''}<div class="cta"><b>Toutes les notes du match</b><span>SUR EUROLEAGUE-FRANCE.COM</span></div>`;
  return document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))))};
 </script></body></html>

@@ -2,6 +2,8 @@
 // GET  /api/vote?m=E2026-99  -> {m, p:{pid:[moyenne, nb]}, n:votants}
 // GET  /api/vote             -> {a:{"E2026-99":{pid:[moyenne, nb]}}}  (toutes les moyennes, pour la page des notes)
 // POST /api/vote {m, dev, v:{pid:note}}  -> enregistre (1 vote par appareil, par joueur, par match ; le premier compte)
+// Vote des lecteurs retiré le 01/01/2027 (demande de Démian). Données conservées ; remettre FERME à false pour rouvrir.
+const FERME = true;
 const H = { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" };
 const J = (o, s = 200, extra = {}) => new Response(JSON.stringify(o), { status: s, headers: { ...H, ...extra } });
 let ready = false;
@@ -35,6 +37,7 @@ export async function onRequestGet({ request, env }) {
   return J({ a }, 200, { "cache-control": "public, max-age=60" });
 }
 export async function onRequestPost({ request, env }) {
+  if (FERME) return J({ error: "le vote des lecteurs est fermé" }, 410);
   if (!env.DB) return J({ error: "base non liée" }, 503);
   await init(env.DB);
   let b; try { b = await request.json(); } catch (e) { return J({ error: "json" }, 400); }
