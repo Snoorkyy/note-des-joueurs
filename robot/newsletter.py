@@ -15,9 +15,10 @@ NC = lambda n: "#17633A" if n >= 8.5 else "#2E8048" if n >= 7 else "#6F7F3F" if 
 nfr = share.nfr
 def dfr(s, year=False):
     y, m, d = map(int, s.split("-")); return f"{'1er' if d == 1 else d} {MOIS[m-1]}" + (f" {y}" if year else "")
-def get(url):
+ROBOT = "robot-lettre-euroleague-france"   # notre WordPress refuse un faux navigateur venu de GitHub : le robot s'annonce sous son nom
+def get(url, ua="Mozilla/5.0"):
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r: return json.loads(r.read().decode())
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": ua}), timeout=20) as r: return json.loads(r.read().decode())
     except Exception as e:
         print("::warning::lecture impossible", url, e); return None
 
@@ -44,10 +45,18 @@ def jdays(days):
 SITEWP = "https://www.euroleague-france.com"
 PRONO = SITEWP + "/prono-mvp/"   # page du prono ; ?joueur=<identifiant> présélectionne un joueur
 
+def photo(url):
+    """Photo d'article téléchargée dans un dossier temporaire ; None si elle est illisible (l'article est alors laissé de côté)."""
+    try:
+        import tempfile
+        with urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(url, safe=":/?&=%"), headers={"User-Agent": ROBOT}), timeout=30) as r: b = r.read()
+        f = tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(url.split("?")[0])[1]); f.write(b); f.close(); return "file://" + f.name
+    except Exception as e: print("::warning::photo illisible", url, e); return None
+
 def articles(day, extra):
     """Nos articles : ceux des 8 derniers jours (4 au plus), sinon les 3 plus récents. Photo et titre court : wp/home.json, comme l'accueil.
     Pour choisir l'article de tête : « une » (identifiant WordPress) et « chapo » dans robot/newsletter_extra.json."""
-    L = get(SITEWP + "/wp-json/wp/v2/posts?per_page=10&_embed=wp:featuredmedia&before=%sT23:59:59" % day)
+    L = get(SITEWP + "/wp-json/wp/v2/posts?per_page=10&_embed=wp:featuredmedia&before=%sT23:59:59" % day, ROBOT)
     if not isinstance(L, list): return []
     try: H = json.load(open(os.path.join(ROOT, "wp", "home.json"), encoding="utf-8"))
     except Exception: H = {}
@@ -75,7 +84,9 @@ def articles(day, extra):
     R = (R if len(R) >= 2 else out[:3])
     R.sort(key=lambda a: a["id"] != une)
     if R and extra.get("chapo"): R[0]["chapo"] = extra["chapo"]
-    return R[:4]
+    for a in R[:4]:
+        if a["img"].startswith("http"): a["img"] = photo(a["img"])
+    return [a for a in R[:4] if a["img"]]
 
 def prono(d, W, pn, club):
     """Cinq candidats au titre de MVP de la prochaine journée : meilleure moyenne de notes sur les 5 derniers matchs, un par club, un Français au moins."""

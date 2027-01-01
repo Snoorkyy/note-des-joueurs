@@ -4,7 +4,10 @@ jobs:
   essai:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          for u in "wp-json/wp/v2/posts?per_page=3" "feed/"; do
-            echo "TEST $u $(curl -s -A 'robot-lettre-euroleague-france' -D h -o b -w '%{http_code} %{content_type}' "https://www.euroleague-france.com/$u") $(grep -iE '^(server|cf-mitigated):' h | tr -d '\r' | tr '\n' ' ')"; echo "TEST corps $(head -c 300 b | tr '\n' ' ')"
-          done
+          pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null
+          python3 robot/newsletter.py build --date 2027-01-02
+          ls -la og/nl/2027-01-02-*; grep -c "À lire aussi" newsletter/2027-01-02.html
+      - uses: actions/upload-artifact@v4
+        with: { name: lettre, path: "og/nl/2027-01-02-*" }
