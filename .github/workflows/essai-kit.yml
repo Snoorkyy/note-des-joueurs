@@ -1,0 +1,20 @@
+name: Essai brouillon Kit
+on:
+  push:
+    branches: [lettre-test]
+    paths: [".github/workflows/essai-kit.yml"]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Brouillon Kit
+        env:
+          KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
+        run: |
+          (printf '<!doctype html><html><head></head><body>\n'; cat newsletter/essai-kit.html; printf '</body></html>') > newsletter/essai.html
+          echo '{"date":"essai","subject":"[ESSAI ROBOT] brouillon à supprimer","preview":"Essai du robot","web":"essai"}' > robot/newsletter_meta.json
+          python3 robot/newsletter.py draft
