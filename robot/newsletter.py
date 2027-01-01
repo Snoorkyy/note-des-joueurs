@@ -53,8 +53,23 @@ def photo(url):
         f = tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(url.split("?")[0])[1]); f.write(b); f.close(); return "file://" + f.name
     except Exception as e: print("::warning::photo illisible", url, e); return None
 
+def insta(k, url):
+    """Visuel Instagram de l'article (1080 x 1350) : og/nl/insta/<identifiant>.jpg, sinon la couverture du carrousel prévu dans stories/pret.json."""
+    f = os.path.join(ROOT, "og", "nl", "insta", k + ".jpg")
+    if os.path.exists(f): return "file://" + f
+    try: L = json.load(open(os.path.join(ROOT, "stories", "pret.json"), encoding="utf-8"))
+    except Exception: return None
+    for x in L:
+        if x.get("type") != "carrousel" or not x.get("images"): continue
+        if str(x.get("article") or "") == k or (x.get("lien") or "").rstrip("/") == url.rstrip("/"):
+            f = os.path.join(ROOT, "stories", x["images"][0]["src"])
+            if os.path.exists(f): return "file://" + f
+    return None
+
 def articles(day, extra):
-    """Nos articles : ceux des 8 derniers jours (4 au plus), sinon les 3 plus récents. Photo et titre court : wp/home.json, comme l'accueil.
+    """Nos articles : ceux des 8 derniers jours (4 au plus), sinon les 3 plus récents. Titre court : wp/home.json, comme l'accueil.
+    Image : le visuel Instagram de l'article ; sans post Instagram, une couverture au même format est faite avec sa photo.
+    En tête : le plus récent qui a son visuel Instagram.
     Pour choisir l'article de tête : « une » (identifiant WordPress) et « chapo » dans robot/newsletter_extra.json."""
     L = get(SITEWP + "/wp-json/wp/v2/posts?per_page=10&_embed=wp:featuredmedia&before=%sT23:59:59" % day, ROBOT)
     if not isinstance(L, list): return []
@@ -68,7 +83,8 @@ def articles(day, extra):
         img = os.path.join(ROOT, "wp", "home", c.get("img", "") + ".webp")
         loc = bool(c.get("img")) and os.path.exists(img)
         src = "../../wp/home/%s.webp" % c["img"] if loc else m.get("source_url")
-        if not src: continue
+        post = insta(k, p["link"])
+        if not src and not post: continue
         if not c.get("t") and i >= 0 and t[:i].endswith(("…", "...")): t = t[i + 3:i + 4].upper() + t[i + 4:]; i = -1
         q = t.find("? ") + 1   # « Vezenkov, Hifi ou Shorts ? Le bilan… » : on garde la question
         court = c.get("t") or (t[:i] if len(t) > 55 and i >= 18 else t[:q] if len(t) > 55 and q >= 18 else t)
@@ -78,16 +94,17 @@ def articles(day, extra):
         for x in ph:
             if x.endswith(("…", "[…]")) or len(chapo) + len(x) > 230: break
             if len(x) >= 18: chapo = (chapo + " " + x).strip()
-        out.append(dict(id=k, url=p["link"], t=insec(court), suite=suite[:1].upper() + suite[1:], chapo=chapo, img=src, x=c.get("x", 50), y=c.get("y", 20),
+        out.append(dict(id=k, url=p["link"], t=insec(court), suite=suite[:1].upper() + suite[1:], chapo=chapo, insta=post, img=src, x=c.get("x", 50), y=c.get("y", 20),
                         zoom=not loc and "/une_" in src, recent=p["date"][:10] >= lim))
     une = str(extra.get("une") or "")
     R = [a for a in out if a["recent"] or a["id"] == une]
     R = (R if len(R) >= 2 else out[:3])
-    R.sort(key=lambda a: a["id"] != une)
+    tete = une if any(a["id"] == une for a in R) else next((a["id"] for a in R if a["insta"]), "")
+    R.sort(key=lambda a: a["id"] != tete)
     if R and extra.get("chapo"): R[0]["chapo"] = extra["chapo"]
     for a in R[:4]:
-        if a["img"].startswith("http"): a["img"] = photo(a["img"])
-    return [a for a in R[:4] if a["img"]]
+        if not a["insta"] and a["img"].startswith("http"): a["img"] = photo(a["img"])
+    return [a for a in R[:4] if a["insta"] or a["img"]]
 
 def prono(d, W, pn, club):
     """Cinq candidats au titre de MVP de la prochaine journée : meilleure moyenne de notes sur les 5 derniers matchs, un par club, un Français au moins."""
@@ -278,11 +295,12 @@ def html_email(B, day):
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px">""")
     # 1. Nos articles
     if une:
-        a(f'''<tr><td><a href="{E(une["url"])}"><img src="{SITE}/og/nl/{day}-une.jpg" width="600" alt="{E(une["t"])}" style="display:block;width:100%;height:auto;border:0;{F}font-size:28px;font-weight:800;color:#FFFFFF"></a></td></tr>
-<tr><td style="padding:6px 24px 0"><div style="{F}font-size:17px;line-height:1.55;color:#FFFFFF">{E(une["chapo"] or une["suite"])}</div>{bouton(E(une["url"]), "Lire l'article")}</td></tr>''')
+        a(f'''<tr><td align="center" style="padding:26px 24px 16px;{F}font-size:16px;font-weight:800;color:{LILAS}">La lettre du samedi · {jr}</td></tr>
+<tr><td style="padding:0 24px"><a href="{E(une["url"])}"><img src="{SITE}/og/nl/{day}-une.jpg" width="552" alt="{E(une["t"])}" style="display:block;width:100%;height:auto;border:0;border-radius:14px;{F}font-size:28px;font-weight:800;color:#FFFFFF"></a></td></tr>
+<tr><td style="padding:18px 24px 0"><div style="{F}font-size:17px;line-height:1.55;color:#FFFFFF">{E(une["chapo"] or une["suite"])}</div>{bouton(E(une["url"]), "Lire l'article")}</td></tr>''')
     if len(A) > 1:
         a(section("articles", '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + "".join(
-            f'''<tr><td width="150" valign="top" style="width:150px;padding:10px 0"><a href="{E(x["url"])}"><img src="{SITE}/og/nl/{day}-a{i}.jpg" width="150" height="100" alt="" style="display:block;width:150px;height:100px;border:0"></a></td>'''
+            f'''<tr><td width="120" valign="top" style="width:120px;padding:10px 0"><a href="{E(x["url"])}"><img src="{SITE}/og/nl/{day}-a{i}.jpg" width="120" height="150" alt="" style="display:block;width:120px;height:150px;border:0;border-radius:8px"></a></td>'''
             f'''<td valign="middle" style="padding:10px 0 10px 16px;{F}font-size:17px;line-height:1.35"><a href="{E(x["url"])}" style="color:#FFFFFF;font-weight:800;text-decoration:none">{E(x["t"])}</a></td></tr>'''
             for i, x in enumerate(A[1:], 1)) + "</table>"))
     # 2. Le cinq de la journée
@@ -357,13 +375,10 @@ def run_build(day):
         pg.goto("file://" + os.path.join(ROOT, "robot", "share", "cinq.html"))
         pg.evaluate("D=>window.render(D)", B["card"]); pg.wait_for_timeout(300)
         pg.screenshot(path=os.path.join(ROOT, "og", "nl", f"{day}-cinq.jpg"), type="jpeg", quality=86)
-        up = b.new_page(viewport={"width": 1200, "height": 1400}); up.goto("file://" + os.path.join(ROOT, "robot", "share", "une.html"))
+        up = b.new_page(viewport={"width": 1080, "height": 1350}); up.goto("file://" + os.path.join(ROOT, "robot", "share", "une.html"))
         nl = lambda k: os.path.join(ROOT, "og", "nl", f"{day}-{k}.jpg")
         for i, x in enumerate(B["arts"]):
-            if i == 0:
-                up.evaluate("D=>window.une(D)", dict(x, k="La lettre du samedi")); up.locator("#u").screenshot(path=nl("une"), type="jpeg", quality=86)
-            else:
-                up.evaluate("D=>window.mini(D)", dict(x, w=450, h=300)); up.locator("#m").screenshot(path=nl(f"a{i}"), type="jpeg", quality=84)
+            up.evaluate("D=>window.couv(D)", dict(x, w=360 if i else 1080)); up.locator("#u").screenshot(path=nl(f"a{i}" if i else "une"), type="jpeg", quality=86)
         for i, x in enumerate((B["prono"] or {}).get("joueurs", []), 1):
             up.evaluate("D=>window.tete(D)", {"img": cut(x["id"], B["heads"]) or f"../../photos/{x['id']}.webp"}); up.locator("#p").screenshot(path=nl(f"p{i}"), type="jpeg", quality=88)
         # titres de rubrique en Anton (images fixes, fabriquées une seule fois)
