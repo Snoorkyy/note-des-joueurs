@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:AN;src:url(../../stories/anton.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+@font-face{font-family:AN;src:url(../../stories/anton-ext.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:BC;src:url(../../stories/barlow.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1200px;background:#24105C;color:#fff}
+#u{position:relative;width:1200px;padding:800px 56px 30px;background:#24105C;overflow:hidden}
+#u .ph{position:absolute;left:0;top:0;width:1200px;height:900px;object-fit:cover}
+#u .v{position:absolute;left:0;top:0;width:1200px;height:901px;background:linear-gradient(rgba(52,20,127,.72) 0,rgba(52,20,127,0) 24%,rgba(36,16,92,0) 46%,rgba(36,16,92,.9) 86%,#24105C 99%)}
+#u .lg{position:absolute;left:56px;top:48px;width:330px}
+#u .k{position:absolute;right:56px;top:56px;font-family:BC;font-weight:700;font-size:44px;text-transform:uppercase;letter-spacing:1px}
+h1{position:relative;font-family:AN;font-weight:400;font-size:132px;line-height:1.17;text-transform:uppercase;text-wrap:balance}
+h1 span{display:block;white-space:nowrap}
+h1 .b{background:linear-gradient(#fff 12%,#C9B6FF 52%,#A583F0 90%);-webkit-background-clip:text;color:transparent}
+#m{display:none;position:relative;overflow:hidden;background:#5A2BB5}#m img{width:100%;height:100%;object-fit:cover}
+#p{display:none;position:relative;width:176px;height:176px;background:#24105C}#p div{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#7B4BD8}#p img{position:absolute;left:50%;top:6px;width:150%;transform:translateX(-50%)}
+</style></head><body><div id="u"></div><div id="m"></div><div id="p"></div>
+<script>
+const $=s=>document.querySelector(s),pret=()=>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
+// image d'article en tête : photo, logo, titre en Anton, dernière ligne en dégradé
+window.une=async D=>{
+ $('#u').innerHTML='<img class="ph"><div class="v"></div><img class="lg" src="../../stories/logo.webp"><div class="k"></div><h1></h1>';
+ const ph=$('.ph');ph.src=D.img;ph.style.objectPosition=D.x+'% '+D.y+'%';$('.k').textContent=D.k;
+ await document.fonts.load('132px AN');await document.fonts.ready;
+ const h=$('h1'),mots=D.t.split(' ');let L,s=136;
+ const larg=t=>{const c=document.createElement('canvas').getContext('2d');c.font=s+'px AN';return c.measureText(t.toUpperCase()).width};
+ // 2 lignes si possible, 3 sinon ; coupe la plus équilibrée
+ const coupe=(m,n)=>{if(n===1)return[[m.join(' ')]];const r=[];for(let i=1;i<=m.length-n+1;i++)for(const q of coupe(m.slice(i),n-1))r.push([m.slice(0,i).join(' '),...q]);return r};
+ for(const [n,min] of [[1,136],[2,104],[3,84],[4,60]]){if(mots.length<n)continue;let ok=0;
+  for(s=136;s>=min;s-=4){const c=coupe(mots,n).map(x=>[x,Math.max(...x.map(larg))]).sort((a,b)=>a[1]-b[1])[0];L=c[0];if(c[1]<=1088){ok=1;break}}if(ok)break}
+ h.style.fontSize=s+'px';L.forEach((t,i)=>{const e=document.createElement('span');e.textContent=t;if(i===L.length-1)e.className='b';h.append(e)});
+ await pret()};
+window.mini=async D=>{const m=$('#m');m.style.cssText=`display:block;width:${D.w}px;height:${D.h}px`;m.innerHTML='<img>';const i=m.firstChild;i.src=D.img;i.style.objectPosition=D.x+'% '+D.y+'%';if(D.zoom)i.style.transform='scale(1.25)';await pret()};
+window.tete=async D=>{const p=$('#p');p.style.display='block';p.innerHTML='<div><img></div>';p.querySelector('img').src=D.img;await pret()};
+</script></body></html>

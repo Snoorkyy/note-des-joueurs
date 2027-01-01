@@ -1,0 +1,14 @@
+name: Essai lecture des articles
+on: { push: { branches: [lettre-charte-violette] } }
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd robot && python3 -c "
+          import newsletter as N
+          A=N.articles('2027-01-02',{})
+          print('ARTICLES',len(A)); [print('ART',a['t'],'|',a['chapo'] or a['suite'],'|',a['img']) for a in A]
+          print('PRONO',N.get(N.SITE+'/api/prono?classement=1'))"
+          curl -s -o /dev/null -w 'PHOTO %{http_code}\n' https://www.euroleague-france.com/wp-content/uploads/2026/05/Fournier-finale.jpg
