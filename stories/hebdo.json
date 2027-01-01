@@ -1,0 +1,26 @@
+{
+ "id": "hebdo-j20",
+ "date": "2027-01-01",
+ "sujet": "L’Hebdo EuroLeague France · J20",
+ "apercu": "Les 10 moments marquants de l’année 2026. Et aussi : le cinq de la J20, les Français et la fantasy.",
+ "web": "/newsletter/2027-01-01.html",
+ "kit": 27986933,
+ "images": [
+  {
+   "titre": "À la une",
+   "src": "/og/nl/2027-01-01-une.jpg"
+  },
+  {
+   "titre": "Le cinq",
+   "src": "/og/nl/2027-01-01-cinq.jpg"
+  },
+  {
+   "titre": "Les Français",
+   "src": "/og/nl/2027-01-01-francais.jpg"
+  },
+  {
+   "titre": "La fantasy",
+   "src": "/og/nl/2027-01-01-coach.jpg"
+  }
+ ]
+}
