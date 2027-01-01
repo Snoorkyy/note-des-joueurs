@@ -469,20 +469,28 @@ def notify():
     topic = os.environ.get("NTFY_TOPIC"); meta = json.load(open(os.path.join(ROOT, "robot", "newsletter_meta.json")))
     if not topic: print("::warning::NTFY_TOPIC absent"); return 0
     kit = "https://app.kit.com/campaigns" 
-    msg = {"topic": topic, "title": "Lettre du samedi prête", "message": meta["subject"] + "\n\nLe brouillon Gmail arrive vers 9h : relis, ajoute ta liste en Cci, envoie." + "\nVersion web : " + meta["web"],
+    msg = {"topic": topic, "title": "Lettre du samedi prête", "message": meta["subject"] + "\n\nElle est en ligne : touche pour la relire." + "\nVersion web : " + meta["web"],
            "click": meta["web"], "tags": ["email"], "actions": [{"action": "view", "label": "Ouvrir Kit", "url": kit}, {"action": "view", "label": "Voir la lettre", "url": meta["web"]}]}
     req = urllib.request.Request("https://ntfy.sh/", data=json.dumps(msg).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=20) as r: print("notifié", r.status)
     return 0
+
+ETIQUETTE = "Lettre du samedi"   # étiquette Kit des inscrits volontaires
 
 def draft():
     key = os.environ.get("KIT_API_KEY")
     meta = json.load(open(os.path.join(ROOT, "robot", "newsletter_meta.json")))
     body = open(os.path.join(ROOT, "newsletter", f"{meta['date']}.html"), encoding="utf-8").read()
     if not key: print("::warning::KIT_API_KEY absent : brouillon non créé (lettre en ligne :", meta["web"], ")"); return 0
+    # jamais toute la liste Kit : seulement les inscrits volontaires, qui portent l'étiquette ETIQUETTE
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://api.kit.com/v4/tags?per_page=500", headers={"Accept": "application/json", "X-Kit-Api-Key": key}), timeout=60) as r: tags = json.loads(r.read().decode()).get("tags", [])
+    except Exception as e: print("::warning::étiquettes Kit illisibles, brouillon non créé :", e); return 0
+    tag = next((t["id"] for t in tags if t["name"].strip().lower() == ETIQUETTE.lower()), None)
+    if not tag: print(f"::warning::étiquette « {ETIQUETTE} » absente de Kit : brouillon non créé"); return 0
     req = urllib.request.Request("https://api.kit.com/v4/broadcasts", method="POST",
         data=json.dumps({"subject": meta["subject"], "preview_text": meta["preview"], "content": body, "public": False,
-                         "description": f"Lettre automatique {meta['date']}", "send_at": None}).encode(),
+                         "description": f"Lettre automatique {meta['date']}", "send_at": None, "subscriber_filter": [{"all": [{"type": "tag", "ids": [tag]}]}]}).encode(),
         headers={"Content-Type": "application/json", "Accept": "application/json", "X-Kit-Api-Key": key})
     try:
         with urllib.request.urlopen(req, timeout=60) as r: res = json.loads(r.read().decode())
