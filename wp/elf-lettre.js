@@ -1,4 +1,4 @@
-/* Inscription à la lettre du samedi : bas de page (remplace le formulaire MailPoet) et fin d'article.
+/* Inscription à L’Hebdo EuroLeague France (ex « lettre du samedi », nom gardé pour l’étiquette Kit) : bas de page (remplace le formulaire MailPoet) et fin d'article.
    Envoi direct au formulaire Kit « Site - Lettre du samedi », sans script ni cookie Kit. Chargé par elf-article.js.
    Si ce script ne charge pas, l'ancien formulaire reste affiché. */
 (function(){
@@ -26,7 +26,7 @@ var CSS=":host{display:block;font-family:'Source Sans Pro','Source Sans 3',syste
 "@media(max-width:600px){.elf-lt button{flex:1 1 100%}}";
 function bloc(cl,id){
 var el=D.createElement('section');el.className='elf-lt '+cl;el.setAttribute('aria-labelledby',id+'t');
-el.innerHTML='<div class="t" id="'+id+'t" role="heading" aria-level="2">La lettre du samedi</div><p>'+PROMESSE+'</p>'+
+el.innerHTML='<div class="t" id="'+id+'t" role="heading" aria-level="2">L’Hebdo EuroLeague France</div><p>'+PROMESSE+'</p>'+
 '<form novalidate><input class="m" type="email" name="email_address" autocomplete="email" required placeholder="Ton adresse mail" aria-label="Ton adresse mail" aria-describedby="'+id+'r">'+
 '<input class="hp" type="text" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Je m’inscris</button></form>'+
 '<p class="r" id="'+id+'r" role="status" aria-live="polite"></p>'+

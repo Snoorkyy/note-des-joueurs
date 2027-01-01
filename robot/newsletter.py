@@ -43,6 +43,7 @@ def jdays(days):
     return " et ".join(dfr(x) for x in days)
 
 SITEWP = "https://www.euroleague-france.com"
+NOM = "L’Hebdo EuroLeague France"   # nom choisi par Démian le 02/01/2027 : objet, en-tête, pied
 PRONO = SITEWP + "/prono-mvp/"   # page du prono ; ?joueur=<identifiant> présélectionne un joueur
 
 def photo(url):
@@ -312,18 +313,19 @@ def html_email(B, day):
     contre = lambda c: "LDLC ASVEL" if c == "ASV" else share.FRN.get(c, club(c))
     dbl, duo = B["dbl"], B["duo"]; vs = lambda n: E(contre(opp(W, n)))
     A = B["arts"]; une = A[0] if A else None; P = B["prono"]
-    pre = (f"Et aussi : le cinq de la {jr}, {"le prono MVP, " if P and P["joueurs"] else ""}les Français et la fantasy." if une
-           else f"{pn(m[0])} {nmoy(m[6])}/10, le cinq de la semaine, les Français et la fantasy de la {jr}.")
+    aussi = f"le cinq de la {jr}, " + ("le prono MVP, " if P and P["joueurs"] else "") + "les Français et la fantasy."
+    pre = f"{une['t']}. Et aussi : {aussi}" if une else f"{pn(m[0])} {nmoy(m[6])}/10, {aussi}"   # l'objet porte le nom de la lettre : le sujet principal passe ici
+    if len(pre) > 150: pre = une["t"][:150] if une else pre[:150]   # limite de Kit
     T = []; a = T.append
-    a(f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>La lettre EuroLeague France · {jr}</title></head>
+    a(f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>{NOM} · {jr}</title></head>
 <body style="margin:0;padding:0;background:{FOND};background-color:{FOND}">
 <div style="display:none;max-height:0;overflow:hidden">{E(pre)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{FOND}" style="background:{FOND};background-color:{FOND}"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px">""")
+    a(f'<tr><td align="center" style="padding:26px 24px 16px;{F}font-size:18px;font-weight:800;color:#FFFFFF">{NOM} <span style="color:{LILAS}">· {jr}</span></td></tr>')
     # 1. Nos articles
     if une:
-        a(f'''<tr><td align="center" style="padding:26px 24px 16px;{F}font-size:16px;font-weight:800;color:{LILAS}">La lettre du samedi · {jr}</td></tr>
-<tr><td style="padding:0 24px"><a href="{E(une["url"])}"><img src="{SITE}/og/nl/{day}-une.jpg" width="552" alt="{E(une["t"])}" style="display:block;width:100%;height:auto;border:0;border-radius:14px;{F}font-size:28px;font-weight:800;color:#FFFFFF"></a></td></tr>
+        a(f'''<tr><td style="padding:0 24px"><a href="{E(une["url"])}"><img src="{SITE}/og/nl/{day}-une.jpg" width="552" alt="{E(une["t"])}" style="display:block;width:100%;height:auto;border:0;border-radius:14px;{F}font-size:28px;font-weight:800;color:#FFFFFF"></a></td></tr>
 <tr><td style="padding:18px 24px 0"><div style="{F}font-size:17px;line-height:1.55;color:#FFFFFF">{E(une["chapo"] or une["suite"])}</div>{bouton(E(une["url"]), "Lire l'article")}</td></tr>''')
     if len(A) > 1:
         a(section("articles", '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + "".join(
@@ -396,9 +398,9 @@ def html_email(B, day):
         a(section("emission", visuel(u, f"{SITE}/og/nl/{day}-yt.jpg", "Regarder l'émission sur YouTube") + f'<div style="margin-top:12px;line-height:1.4">{lien(u, E(v["title"]))}</div>'))
     sep = f' <span style="color:{LILAS}">&nbsp;·&nbsp;</span> '
     a(f"""<tr><td align="center" style="padding:44px 24px 0;{F}font-size:16px;line-height:2;color:#FFFFFF">{lien("https://www.instagram.com/euroleague_fr/", "Instagram")}{sep}{lien("https://x.com/EuroLeagueFr", "X")}{sep}{lien("https://www.youtube.com/@EuroLeagueFrance", "YouTube")}{sep}{lien("https://www.euroleague-france.com/", "Le site")}</td></tr>
-<tr><td style="padding:18px 24px 36px;{F}font-size:13px;line-height:1.6;color:{LILAS};text-align:center">Tu reçois la lettre du samedi d'EuroLeague France. Pour ne plus la recevoir, réponds simplement « STOP » à cet e-mail.<br>Notes calculées par notre formule à partir des statistiques officielles EuroLeague. <a href="{SITE}/newsletter/{day}.html" style="color:{LILAS}">Version web</a></td></tr>
+<tr><td style="padding:18px 24px 36px;{F}font-size:13px;line-height:1.6;color:{LILAS};text-align:center">Tu reçois {NOM}, chaque samedi. Pour ne plus la recevoir, réponds simplement « STOP » à cet e-mail.<br>Notes calculées par notre formule à partir des statistiques officielles EuroLeague. <a href="{SITE}/newsletter/{day}.html" style="color:{LILAS}">Version web</a></td></tr>
 </table></td></tr></table></body></html>""")
-    subj = une["t"] if une and len(une["t"]) <= 70 else f"{pn(m[0])} {nmoy(m[6])}/10 : la lettre de la {B['rshort']}"
+    subj = f"{NOM} · {jr}"
     return "\n".join(T), subj, pre
 
 def run_build(day):
@@ -469,13 +471,13 @@ def notify():
     topic = os.environ.get("NTFY_TOPIC"); meta = json.load(open(os.path.join(ROOT, "robot", "newsletter_meta.json")))
     if not topic: print("::warning::NTFY_TOPIC absent"); return 0
     kit = "https://app.kit.com/campaigns" 
-    msg = {"topic": topic, "title": "Lettre du samedi prête", "message": meta["subject"] + "\n\nElle est en ligne : touche pour la relire." + "\nVersion web : " + meta["web"],
-           "click": meta["web"], "tags": ["email"], "actions": [{"action": "view", "label": "Ouvrir Kit", "url": kit}, {"action": "view", "label": "Voir la lettre", "url": meta["web"]}]}
+    msg = {"topic": topic, "title": "L'Hebdo est prêt", "message": meta["subject"] + "\n\nIl est en ligne : touche pour la relire." + "\nVersion web : " + meta["web"],
+           "click": meta["web"], "tags": ["email"], "actions": [{"action": "view", "label": "Ouvrir Kit", "url": kit}, {"action": "view", "label": "Voir L'Hebdo", "url": meta["web"]}]}
     req = urllib.request.Request("https://ntfy.sh/", data=json.dumps(msg).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=20) as r: print("notifié", r.status)
     return 0
 
-ETIQUETTE = "Lettre du samedi"   # étiquette Kit des inscrits volontaires
+ETIQUETTE = "Lettre du samedi"   # nom interne, dans Kit, de l'étiquette des inscrits volontaires et du modèle : ne pas renommer
 
 def pour_kit(h):
     """Contenu à placer dans le modèle Kit « Lettre du samedi » (robot/share/kit-modele.html) : l'intérieur de <body>, sans l'aperçu caché ni le « STOP », que Kit remplace par son texte d'aperçu et son lien de désinscription."""
