@@ -1,7 +1,7 @@
 """Lettre d'info hebdomadaire EuroLeague France (fabriquée le samedi matin à partir de data.json).
 
   python3 robot/newsletter.py build [--date 2026-11-07]  -> newsletter/<date>.html (version e-mail = version web)
-                                                          + og/nl/<date>-cinq.jpg (visuel « Le cinq de la semaine »)
+                                                          + og/nl/<date>-cinq.jpg et -francais.jpg (cartes joueurs)
                                                           + robot/newsletter_meta.json (objet, pré-en-tête)
   python3 robot/newsletter.py draft                      -> crée le brouillon dans Kit (secret KIT_API_KEY), sans l'envoyer
 Toutes les données viennent de data.json ; articles lus dans WordPress, classement du prono et vidéo YouTube lus sur le site (facultatifs)."""
@@ -183,7 +183,7 @@ def build(day):
     five = sorted(best.values(), key=lambda n: (-n[6], -n[4]))[:5]
     mvp = five[0]
     flop = min([n for n in N if n[3] >= 20], key=lambda n: (n[6], n[4]))
-    fr_rows = sorted([n for n in N if n[0] in W["frs"] and n[3] >= 5], key=lambda n: -n[6])
+    fr_rows = sorted([n for n in N if n[0] in W["frs"] and n[3] >= 5], key=lambda n: (-n[6], -n[4]))
     if dbl: fr_rows = sorted([n for k, n in deux.items() if k in W["frs"] and all(x[3] >= 5 for x in duo[k])], key=lambda n: (-n[6], -n[4]))
     # visuel
     heads = {}
@@ -191,9 +191,15 @@ def build(day):
     for x in (pp or {}).get("data", pp if isinstance(pp, list) else []):
         try: heads["P" + x["person"]["code"]] = (x.get("images") or {}).get("headshot")
         except Exception: pass
-    nm = pn(mvp[0])
-    card = {"round": B_short(W), "kicker": "Le cinq de la semaine double" if dbl else "Le cinq de la semaine", "l1": nm, "l2": f"{nmoy(mvp[6])}/10 de moyenne" if dbl else f"{nfr(round(mvp[6] * 2) / 2)}/10, MVP",
-            "five": [{"id": n[0], "photo": n[0] in W["ph"], "club": n[2], "cut": cut(n[0], heads)} for n in five]}
+    # cartes joueurs, comme sur le site et sur Instagram ; semaine double : moyenne en grand, puis les deux notes
+    def carte(n):
+        plus = {"mvp": n[0] == mvp[0]}
+        if dbl:
+            a, b = duo[n[0]]; demi = lambda x: f"{round(x * 2) / 2:.1f}".replace(".", ",")
+            plus.update(bigText=nmoy(n[6]), stats=[[f"J{dbl[0]}", demi(a[6])], [f"J{dbl[1]}", demi(b[6])], ["ÉVAL", str(Math.r(n[4]))], ["MIN", str(Math.r(n[3]))]], footer=f"MOYENNE DES J{dbl[0]} ET J{dbl[1]}")
+        return {"row": n, "plus": plus}
+    cartes = {"cinq": {"titre": ["Le cinq", "de la semaine double" if dbl else f"de la journée {W['rounds'][-1]}"], "cartes": [carte(n) for n in five]}}
+    if len(fr_rows) >= 3: cartes["francais"] = {"cartes": [carte(n) for n in fr_rows[:3]]}
     # fantasy : prochaine journée, blessés notables
     # championnat EuroLeague France du Fantasy Challenge
     import fantasy_league as FL
@@ -222,7 +228,7 @@ def build(day):
     try: extra = json.load(open(os.path.join(ROOT, "robot", "newsletter_extra.json"), encoding="utf-8")).get(day, {})
     except Exception: extra = {}
     std = d.get("standings", {}).get("rows", [])[:8]
-    return dict(d=d, W=W, rtxt=rtxt, rshort=rshort, heads=heads, dbl=dbl, duo=duo, five=five, mvp=mvp, flop=flop, fr_rows=fr_rows, card=card,
+    return dict(d=d, W=W, rtxt=rtxt, rshort=rshort, heads=heads, dbl=dbl, duo=duo, five=five, mvp=mvp, flop=flop, fr_rows=fr_rows, cartes=cartes,
                 FA=FA, fcard=fcard, vid=vid, extra=extra, std=std, pn=pn, club=club, arts=articles(day, extra), prono=prono(d, W, pn, club))
 
 class Math:
@@ -305,16 +311,15 @@ def html_email(B, day):
             for i, x in enumerate(A[1:], 1)) + "</table>"))
     # 2. Le cinq de la journée
     haut = "40px 0 0" if une else "0"
+    alt = ", ".join(f"{pn(n[0])} {nmoy(n[6]) if dbl else n2(n[6])}" for n in B["five"])
     if dbl:
         x, y = duo[m[0]]
-        alt = f"{pn(m[0])}, {nmoy(m[6])}/10 de moyenne sur la {jr}"
         texte = f"{n2(x[6])} contre {vs(x)}, puis {n2(y[6])} contre {vs(y)} : {E(pn(m[0]))} a la meilleure moyenne de la semaine. On a noté {len(W['N'])} prestations sur {len(W['ms'])} matchs, {span(W)}."
         mv = [max((n for n in W["N"] if W["by"][n[1]]["round"] == r and n[3] >= 15), key=lambda n: (n[6], n[4])) for r in dbl]
         texte += " " + ", ".join(f"{'Le' if not i else 'celui'} MVP de la J{r} est {E(pn(n[0]))} ({n2(n[6])}/10)" if not i else f"celui de la J{r} est {E(pn(n[0]))} ({n2(n[6])}/10)" for i, (r, n) in enumerate(zip(dbl, mv))) + "."
     else:
-        alt = f"{pn(m[0])}, MVP de la {jr} avec {n2(m[6])}/10"
         texte = f"{E(ev(m))} en {Math.r(m[3])} minutes contre {vs(m)} : {E(pn(m[0]))} prend la meilleure note de la {jr}. On a noté {len(W['N'])} joueurs sur {len(W['ms'])} matchs, {span(W)}."
-    a(f'''<tr><td style="padding:{haut}"><a href="{notes}"><img src="{img}" width="600" alt="Le cinq de la semaine. {E(alt)}" style="display:block;width:100%;height:auto;border:0;{F}font-size:24px;font-weight:800;color:#FFFFFF"></a></td></tr>
+    a(f'''<tr><td style="padding:{haut}"><a href="{notes}"><img src="{img}" width="600" alt="Le cinq de la semaine : {E(alt)}" style="display:block;width:100%;height:auto;border:0;{F}font-size:24px;font-weight:800;color:#FFFFFF"></a></td></tr>
 <tr><td style="padding:10px 24px 0"><div style="{F}font-size:17px;line-height:1.55;color:#FFFFFF">{texte}</div></td></tr>''')
     # semaine double : les deux notes côte à côte, sous l'en-tête des journées
     deuxn = lambda n: f'{chip(duo[n[0]][0][6], 16, 30)}&nbsp;{chip(duo[n[0]][1][6], 16, 30)}'
@@ -322,15 +327,19 @@ def html_email(B, day):
     ligne = lambda n: ((f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))}, {nmoy(n[6])} de moyenne"), deuxn(n)) if dbl else
                        (f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))}, {E(ev(n))}"), chip(n[6])))
     bas = f" contre {vs(f)}" if dbl else ""
-    a(f'<tr><td style="padding:14px 24px 0">' + entete() + rows([ligne(n) for n in B["five"]])
-              + f'<div style="{F}font-size:16px;line-height:1.5;color:{LILAS};margin-top:10px">Tout en bas, {E(pn(f[0]))} : <b style="color:#FFFFFF">{n2(f[6])}/10</b> avec {E(club(f[2]))}{bas} ({E(ev(f))} en {Math.r(f[3])} minutes).</div><div style="margin-top:14px">{lien(notes, "Toutes les notes")}</div></td></tr>')
+    a(f'<tr><td style="padding:0 24px"><div style="{F}font-size:16px;line-height:1.5;color:{LILAS};margin-top:10px">Tout en bas, {E(pn(f[0]))} : <b style="color:#FFFFFF">{n2(f[6])}/10</b> avec {E(contre(f[2]))}{bas} ({E(ev(f))} en {Math.r(f[3])} minutes).</div><div style="margin-top:14px">{lien(notes, "Toutes les notes")}</div></td></tr>')
     # 3. Le prono
     if P and P["joueurs"]: a(bloc_prono(P, day))
     tw = B["extra"].get("tweet")
     if tw: a(section("x", visuel(tw["url"], f"{SITE}/og/nl/{day}-tweet.jpg", tw["text"][:120]) + f'<div style="margin-top:12px">{lien(tw["url"], "Réagir au post")}</div>'))
-    if B["fr_rows"] and dbl: a(section("francais", entete() + rows([ligne(n) for n in B["fr_rows"][:6]])))
-    elif B["fr_rows"]:
-        a(section("francais", rows([(f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))} contre {E(club(opp(W, n)))}, {Math.r(n[3])} min"), chip(n[6])) for n in B["fr_rows"][:6]])))
+    L = B["fr_rows"]
+    if L:
+        h = ""
+        if "francais" in B["cartes"]:
+            h = (f'<a href="{notes}"><img src="{SITE}/og/nl/{day}-francais.jpg" width="552" alt="{E(", ".join(f"{pn(n[0])} {nmoy(n[6]) if dbl else n2(n[6])}" for n in L[:3]))}" '
+                 f'style="display:block;width:100%;height:auto;border:0;{F}font-size:20px;font-weight:800;color:#FFFFFF"></a>'); L = L[3:6]
+        if L: h += (entete() + rows([ligne(n) for n in L])) if dbl else rows([(f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))} contre {E(club(opp(W, n)))}, {Math.r(n[3])} min"), chip(n[6])) for n in L])
+        a(section("francais", h))
     def score(g):
         hw = g["hs"] > g["as"]; t = lambda c, w: f'<b>{E(club(c))}</b>' if w else f'<span style="color:{LILAS}">{E(club(c))}</span>'
         return f'{t(g["home"], hw)} <b>{g["hs"]}-{g["as"]}</b> {t(g["away"], not hw)}'
@@ -371,10 +380,15 @@ def run_build(day):
     os.makedirs(os.path.join(ROOT, "og", "nl"), exist_ok=True); os.makedirs(os.path.join(ROOT, "newsletter"), exist_ok=True)
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1200, "height": 1230})
-        pg.goto("file://" + os.path.join(ROOT, "robot", "share", "cinq.html"))
-        pg.evaluate("D=>window.render(D)", B["card"]); pg.wait_for_timeout(300)
-        pg.screenshot(path=os.path.join(ROOT, "og", "nl", f"{day}-cinq.jpg"), type="jpeg", quality=86)
+        b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1200, "height": 1700})
+        # page servie en local : le moteur de cartes lit data.json et photos-hd/index.json
+        import functools, http.server, threading
+        H = type("H", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+        pg.goto(f"http://127.0.0.1:{srv.server_port}/robot/share/cartes.html")
+        for k, c in B["cartes"].items():
+            pg.evaluate("D=>window.render(D)", c); pg.locator("#c").screenshot(path=os.path.join(ROOT, "og", "nl", f"{day}-{k}.jpg"), type="jpeg", quality=86)
+        srv.shutdown()
         up = b.new_page(viewport={"width": 1080, "height": 1350}); up.goto("file://" + os.path.join(ROOT, "robot", "share", "une.html"))
         nl = lambda k: os.path.join(ROOT, "og", "nl", f"{day}-{k}.jpg")
         for i, x in enumerate(B["arts"]):

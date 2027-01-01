@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../stories/saira.css"><link id="Saira+Condensed" href="#Saira+Condensed"><style>
+@font-face{font-family:AN;src:url(../../stories/anton.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+@font-face{font-family:AN;src:url(../../stories/anton-ext.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1200px;color:#fff;background:#24105C}
+#c{position:relative;width:1200px;overflow:hidden;background:#24105C}
+#c.f{background:linear-gradient(115deg,#34147F,#5A2BB5 60%,#4A1C96)}
+#c.f:before{content:"";position:absolute;inset:0;background:url(../../stories/salle.webp) center 20%/cover;mix-blend-mode:soft-light;opacity:.8}
+#c.f:after{content:"";position:absolute;inset:0;background:linear-gradient(#24105C 0,rgba(36,16,92,0) 14%,rgba(36,16,92,0) 70%,#24105C 100%)}
+h1{position:relative;z-index:2;text-align:center;font-family:AN;font-weight:400;line-height:1.17;text-transform:uppercase;padding-top:44px}
+h1 span{display:table;margin:0 auto;white-space:nowrap}
+h1 .b{background:linear-gradient(#fff 12%,#C9B6FF 52%,#A583F0 90%);-webkit-background-clip:text;color:transparent}
+canvas{position:absolute;z-index:2;filter:drop-shadow(0 16px 30px rgba(20,5,70,.6))}
+</style></head><body><div id="c"></div><script src="../../card/elf-card.js"></script><script>
+// Cartes joueurs (moteur commun card/elf-card.js), rangées comme sur Instagram : la meilleure au centre, deux sur les côtés, deux dessous.
+window.render=async O=>{
+ const D=window.DATA||(window.DATA=await (await fetch('../../data.json')).json()),c=document.getElementById('c');c.className=O.titre?'f':'';c.innerHTML='';
+ let y=20;
+ if(O.titre){const h=document.createElement('h1');O.titre.forEach((t,i)=>{const s=document.createElement('span');s.textContent=t;if(i)s.className='b';h.append(s)});c.append(h);
+  await document.fonts.load('100px AN');let z=150;h.style.fontSize=z+'px';while(z>70&&[...h.children].some(s=>s.offsetWidth>1090))h.style.fontSize=(z-=4)+'px';y=h.offsetHeight+44}
+ const k=1220/908,L=O.cartes,P=[[600,0,468,0],[192,92,366,-4],[1008,92,366,4],[372,676,424,0],[828,676,424,0]];
+ for(const i of [1,2,0,3,4]){if(!L[i])continue;const [x,dy,w,r]=P[i],s=Object.assign(ELFCard.match(D,L[i].row),L[i].plus),v=document.createElement('canvas');
+  await ELFCard.draw(v,s,{scale:w/908});v.style.cssText=`left:${x-w/2}px;top:${y+dy}px;width:${w}px;transform:rotate(${r}deg)`;c.append(v)}
+ c.style.height=y+(L.length>3?676+424*k:468*k)+50+'px';
+};
+</script></body></html>
