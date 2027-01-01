@@ -6,7 +6,8 @@ import { buildST, makeGrid, makeTrios, gridOk, intrusWhy, tierMap, collectible, 
 const H = { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" };
 const J = (o, s = 200, extra = {}) => new Response(JSON.stringify(o), { status: s, headers: { ...H, "cache-control": "no-store", ...extra } });
 const DEV = /^[A-Za-z0-9-]{16,64}$/;
-const GAMES = ["pm", "qui", "maillot", "av", "myst", "cinq", "prono", "grille", "intrus", "col"];
+const GAMES = ["pm", "qui", "maillot", "av", "myst", "cinq", "grille", "intrus", "col"];
+const GROS = /encul|put[ae1]in|connard|connasse|salope|salaud|pute$|^pute|fdp|ntm$|^nique|niquet|batard|bougnoul|negro|nigg|youpin|pede$|^pede|tapette|gouine|hitler|nazi|fuck|bitch|cunt/i;
 let ready = false;
 async function init(db) {
   if (ready) return;
@@ -89,18 +90,7 @@ async function names(db, devs) {
 async function board(env, d, g, k, dev) {
   const db = env.DB;
   let rows;
-  if (g === "prono") {
-    const mvp = {};
-    for (let r = 1; r <= d._last; r++) {
-      const ids = new Set(d._played.filter(m => m.round === r).map(m => m.id));
-      const rn = d.notes.filter(n => ids.has(n[1])); if (!rn.length) continue;
-      const top = Math.max(...rn.map(n => n[6])); mvp[r] = new Set(rn.filter(n => n[6] === top).map(n => n[0]));
-    }
-    const { results } = await db.prepare("SELECT r, dev, pid FROM pronos").all().catch(() => ({ results: [] }));
-    const acc = {};
-    for (const x of results) { if (!mvp[x.r]) continue; const a = acc[x.dev] || (acc[x.dev] = { s: 0, n: 0 }); a.n++; if (mvp[x.r].has(x.pid)) a.s++; }
-    rows = Object.entries(acc).map(([dv, a]) => ({ dev: dv, s: a.s, x: a.n }));
-  } else if (g === "col") {
+  if (g === "col") {
     rows = (await db.prepare("SELECT dev, COUNT(*) s, COUNT(*) x FROM collection GROUP BY dev").all()).results;
   } else if (["myst", "cinq", "grille"].includes(g) && k === "saison") {
     rows = (await db.prepare("SELECT dev, SUM(s) s, COUNT(*) x FROM scores WHERE g=? GROUP BY dev").bind(g).all()).results;
@@ -185,6 +175,7 @@ export async function onRequestPost({ request, env }) {
   if (typeof b.pseudo === "string") {
     const p = b.pseudo.trim().replace(/\s+/g, " ");
     if (!/^[\p{L}\p{N} ._'-]{2,20}$/u.test(p)) return J({ error: "Pseudo : 2 à 20 lettres ou chiffres" }, 400);
+    if (GROS.test(p.normalize("NFD").replace(/[^a-zA-Z0-9]/g, ""))) return J({ error: "Choisis un autre pseudo" }, 400);   // affiché en public sur le site
     const taken = await db.prepare("SELECT dev FROM joueurs WHERE lower(pseudo)=lower(?) AND dev<>?").bind(p, dev).first();
     if (taken) return J({ error: "Ce pseudo est déjà pris" }, 409);
     await db.prepare("INSERT INTO joueurs (dev, pseudo, ip, ts) VALUES (?,?,?,?) ON CONFLICT(dev) DO UPDATE SET pseudo=excluded.pseudo, ts=excluded.ts").bind(dev, p, ip, ts).run();

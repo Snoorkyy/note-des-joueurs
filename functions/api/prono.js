@@ -1,60 +1,72 @@
-// Cloudflare Pages Function — prono « MVP de la journée » (base D1 liée sous le nom DB).
-// GET  /api/prono?r=11&dev=X -> {r, mine, n, c:{pid:nb}}   (c : répartition, visible une fois la journée verrouillée)
-// POST /api/prono {r, dev, pid}  -> enregistre ou remplace le prono tant que la journée n'a pas commencé
-const H = { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" };
-const J = (o, s = 200, extra = {}) => new Response(JSON.stringify(o), { status: s, headers: { ...H, ...extra } });
+// Cloudflare Pages Function — prono « MVP de la journée » (base D1 liée sous le nom DB). Règles : jeux/prono-logic.js.
+// GET  /api/prono?dev=X[&r=21]     -> {r, lock, locked, mine, pris, journees, n, favoris, c, precedent}   (r absent : première journée ouverte sans prono ; c : répartition, visible une fois fermé)
+// GET  /api/prono?classement=1[&dev=X] -> {apres, n, rows:[{rang,nom,pts,mvp,j}], moi, journee:[{rang,nom,pts,joueur}]}   (utilisé aussi par la lettre du samedi)
+// POST /api/prono {r, dev, pid}    -> enregistre ou remplace le prono tant que la journée n'a pas commencé
+import { DEBUT, lockTime, rounds, lastComplete, result, points, ranking, favorites } from "../../jeux/prono-logic.js";
+const H = { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "cache-control": "no-store" };
+const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: H });
+const DEV = /^[A-Za-z0-9-]{16,64}$/;
 let ready = false;
 async function init(db) {
   if (ready) return;
   await db.batch([
     db.prepare("CREATE TABLE IF NOT EXISTS pronos (r INTEGER NOT NULL, dev TEXT NOT NULL, pid TEXT NOT NULL, ip TEXT, ts INTEGER, PRIMARY KEY (r, dev))"),
     db.prepare("CREATE INDEX IF NOT EXISTS pronos_ip ON pronos (r, ip)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS joueurs (dev TEXT PRIMARY KEY, pseudo TEXT, ip TEXT, ts INTEGER)"),
   ]);
   ready = true;
 }
-async function sha(s) {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(b)].slice(0, 10).map(x => x.toString(16).padStart(2, "0")).join("");
-}
-async function data(request, env) {
-  return (await env.ASSETS.fetch(new URL("/data.json", request.url))).json();
-}
-// verrou : le jour du premier match de la journée, 16 h UTC (17 h à Paris en hiver)
-function lockTime(d, r) {
-  const days = d.fixtures.filter(f => f[0] === r).map(f => f[1]).sort();
-  return days.length ? Date.parse(days[0] + "T16:00:00Z") : 0;
+const hex = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
+const sha = async s => (await hex(s)).slice(0, 20);
+const autoPseudo = async dev => "Fan " + (parseInt((await hex(dev + "|pseudo")).slice(0, 6), 16) % 9000 + 1000);   // même calcul que scores.js
+async function data(request, env) { return (await env.ASSETS.fetch(new URL("/data.json", request.url))).json(); }
+const nomDe = (d, p) => d.players[p] ? d.players[p].name.split(", ").reverse().join(" ") : "";
+
+async function classement(env, d, dev) {
+  const { results } = await env.DB.prepare("SELECT r, dev, pid FROM pronos WHERE r>=?").bind(DEBUT).all();
+  const k = ranking(d, results, Date.now()), top = k.general.slice(0, 10), day = k.day.slice(0, 10), me = dev && k.general.find(x => x.dev === dev);
+  const devs = [...new Set([...top, ...day, ...(me ? [me] : [])].map(x => x.dev))], nm = {};
+  if (devs.length) for (const x of (await env.DB.prepare(`SELECT dev, pseudo FROM joueurs WHERE dev IN (${devs.map(() => "?").join(",")})`).bind(...devs).all()).results) nm[x.dev] = x.pseudo;
+  for (const x of devs) nm[x] = nm[x] || await autoPseudo(x);
+  const row = x => ({ rang: x.rang, nom: nm[x.dev], pts: x.pts, mvp: x.mvp, j: x.n, ...(x.dev === dev ? { moi: true } : {}) });   // jamais l'identifiant de l'appareil
+  return J({ apres: k.last, n: k.general.length, rows: top.map(row), moi: me ? row(me) : null, journee: day.map(x => ({ ...row(x), joueur: nomDe(d, x.pid) })) });
 }
 export async function onRequestOptions() { return new Response(null, { headers: H }); }
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return J({ error: "base non liée" }, 503);
   await init(env.DB);
-  const u = new URL(request.url), r = parseInt(u.searchParams.get("r") || "0", 10), dev = u.searchParams.get("dev") || "";
-  if (!(r >= 1 && r <= 60)) return J({ error: "journée" }, 400);
+  const u = new URL(request.url), dev = DEV.test(u.searchParams.get("dev") || "") ? u.searchParams.get("dev") : "", now = Date.now();
   const d = await data(request, env);
-  const locked = Date.now() >= lockTime(d, r);
+  if (u.searchParams.get("classement")) return classement(env, d, dev);
+  const P = {}; if (dev) for (const x of (await env.DB.prepare("SELECT r, pid FROM pronos WHERE dev=?").bind(dev).all()).results) P[x.r] = x.pid;
+  const J_ = rounds(d, now).map(r => ({ r, lock: lockTime(d, r), locked: now >= lockTime(d, r), mine: P[r] || null }));
+  const open = J_.filter(x => !x.locked), auto = open.find(x => !x.mine) || open[0] || J_[0];   // par défaut : la première journée ouverte sans prono
+  const r = parseInt(u.searchParams.get("r") || "0", 10) || (auto && auto.r);
+  if (!r) return J({ r: null });
+  if (!(r >= 1 && r <= 60)) return J({ error: "journée" }, 400);
+  const lock = lockTime(d, r), locked = now >= lock, c = {}, pris = {};
+  for (const q of [r - 1, r + 1]) if (q >= DEBUT && P[q]) pris[P[q]] = q;                        // pas deux journées de suite le même joueur
   const tot = await env.DB.prepare("SELECT COUNT(*) n FROM pronos WHERE r=?").bind(r).first();
-  const me = /^[A-Za-z0-9-]{16,64}$/.test(dev) ? await env.DB.prepare("SELECT pid FROM pronos WHERE r=? AND dev=?").bind(r, dev).first() : null;
-  const c = {};
-  if (locked) {
-    const { results } = await env.DB.prepare("SELECT pid, COUNT(*) n FROM pronos WHERE r=? GROUP BY pid").bind(r).all();
-    for (const x of results) c[x.pid] = x.n;
-  }
-  return J({ r, locked, lock: lockTime(d, r), mine: me ? me.pid : null, n: tot.n, c }, 200, { "cache-control": "no-store" });
+  if (locked) for (const x of (await env.DB.prepare("SELECT pid, COUNT(*) n FROM pronos WHERE r=? GROUP BY pid").bind(r).all()).results) c[x.pid] = x.n;
+  let precedent = null; const L = lastComplete(d, now);
+  if (L) { const res = result(d, L); precedent = { r: L, mvp: res.mvp, noms: res.mvp.map(p => nomDe(d, p)), note: res.top, pts: L >= DEBUT && P[L] ? points(res, P[L]) : null }; }
+  return J({ r, lock, locked, mine: P[r] || null, pris, journees: J_, debut: DEBUT, n: tot.n, favoris: favorites(d, r, 12), c, precedent });
 }
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return J({ error: "base non liée" }, 503);
   await init(env.DB);
   let b; try { b = await request.json(); } catch (e) { return J({ error: "json" }, 400); }
   const { r, dev, pid } = b || {};
-  if (!Number.isInteger(r) || !/^[A-Za-z0-9-]{16,64}$/.test(dev || "") || !/^P\d{6}$/.test(pid || "")) return J({ error: "requête" }, 400);
-  const d = await data(request, env);
-  if (Date.now() >= lockTime(d, r)) return J({ error: "pronos fermés pour cette journée" }, 409);
-  const clubs = new Set(d.fixtures.filter(f => f[0] === r).flatMap(f => [f[2], f[3]]));
-  const pl = d.players[pid];
-  if (!pl || !clubs.has(pl.club)) return J({ error: "joueur hors journée" }, 400);
+  if (!Number.isInteger(r) || !DEV.test(dev || "") || !/^P\d{6}$/.test(pid || "")) return J({ error: "requête" }, 400);
+  const d = await data(request, env), now = Date.now();
+  if (!rounds(d, now).includes(r) || now >= lockTime(d, r)) return J({ error: "Les pronos sont fermés pour cette journée" }, 409);
+  const clubs = new Set(d.fixtures.filter(f => f[0] === r).flatMap(f => [f[2], f[3]])), pl = d.players[pid];
+  if (!pl || !clubs.has(pl.club)) return J({ error: "Ce joueur n'est pas au programme de la journée" }, 400);
+  const deja = await env.DB.prepare("SELECT r FROM pronos WHERE dev=? AND pid=? AND r>=? AND (r=? OR r=?)").bind(dev, pid, DEBUT, r - 1, r + 1).first();
+  if (deja) return J({ error: "Tu l'as déjà pris pour la J" + deja.r + ". Pas deux journées de suite le même joueur." }, 409);
   const ip = await sha((request.headers.get("cf-connecting-ip") || "") + "|elf");
   const c = await env.DB.prepare("SELECT COUNT(*) n FROM pronos WHERE r=? AND ip=? AND dev<>?").bind(r, ip, dev).first();
-  if (c.n >= 6) return J({ error: "trop de pronos depuis cette connexion" }, 429);
-  await env.DB.prepare("INSERT OR REPLACE INTO pronos (r, dev, pid, ip, ts) VALUES (?,?,?,?,?)").bind(r, dev, pid, ip, Date.now()).run();
+  if (c.n >= 6) return J({ error: "Trop de pronos depuis cette connexion" }, 429);
+  await env.DB.prepare("INSERT OR REPLACE INTO pronos (r, dev, pid, ip, ts) VALUES (?,?,?,?,?)").bind(r, dev, pid, ip, now).run();
   return onRequestGet({ request: new Request(new URL(`/api/prono?r=${r}&dev=${dev}`, request.url)), env });
 }

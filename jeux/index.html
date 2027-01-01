@@ -692,48 +692,6 @@ function cinq(){
 }
 
 /* =========================================================
-   7. PRONO MVP
-   ========================================================= */
-async function prono(){
-  const app=$("#app");
-  if(!NEXT){app.innerHTML='<div class="card"><h2>Prono MVP</h2><p class="lead">Pas de journée à venir pour le moment.</p></div>';return}
-  const fx=D.fixtures.filter(f=>f[0]===NEXT);
-  const lock=Date.parse(fx.map(f=>f[1]).sort()[0]+"T16:00:00Z");
-  const get=async r=>{const x=await api(`prono?r=${r}&dev=${encodeURIComponent(DEV)}`);return x&&!x.error?x:null};
-  const [cur,prev]=await Promise.all([get(NEXT),get(LAST)]);
-  const local=LS.get("jx-prono",{});
-  const mine=(cur&&cur.mine)||local[NEXT]||null;
-  const open=Date.now()<lock&&!(cur&&cur.locked);
-  const ids=new Set(roundMatches(LAST).map(m=>m.id));const rn=D.notes.filter(n=>ids.has(n[1]));
-  const top=Math.max(...rn.map(n=>n[6]));const mvps=rn.filter(n=>n[6]===top).map(n=>n[0]);
-  const prevMine=(prev&&prev.mine)||local[LAST]||null;
-  const prevNote=prevMine?(rn.find(n=>n[0]===prevMine)||[])[6]:null;
-  const hit=prevMine&&mvps.includes(prevMine);
-  const pct=prev&&prev.n?Math.round(100*mvps.reduce((s,p)=>s+(prev.c[p]||0),0)/prev.n):null;
-  const cands=c=>Object.keys(ST).filter(x=>ST[x].club===c&&ST[x].n>=3).sort((a,b)=>ST[b].note-ST[a].note).slice(0,4);
-  const t=new Date(lock);
-  const CFG={g:"prono",what:"Bons pronos MVP de la saison",unit:s=>plural(s,"bon prono","bons pronos")};
-  app.innerHTML=`<div class="lay"><div>
-  <div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center"><div style="flex:1 1 240px"><span class="kick">Résultat · journée ${LAST}</span><h2>MVP : ${mvps.map(p=>esc(NAME[p])).join(" et ")}</h2>
-    ${prevMine?`<p class="msg" style="margin:4px 0 0;color:${hit?"var(--ok)":"var(--ink)"}">${hit?"Bravo, tu avais vu juste !":`Ton prono : ${esc(NAME[prevMine])}${prevNote!=null?` (${fr(prevNote)})`:""}. Raté cette fois.`}</p>`:`<p class="muted" style="margin:4px 0 0">Tu n’avais pas fait de prono pour la J${LAST}.</p>`}
-    ${pct!=null?`<p class="muted" style="margin:4px 0 0">${pct} % des lecteurs avaient misé sur le MVP.</p>`:""}</div>
-    <div class="row">${mvps.map(p=>av(p)).join("")}<span class="note" style="font-size:28px;color:${noteCol(top)};background:${noteBg(top)}">${fr(top)}</span></div></div>
-  <div class="card"><span class="kick">Journée ${NEXT} · ${open?"pronos ouverts":"pronos fermés"}</span>
-    <h2>Qui sera le MVP de la J${NEXT} ?</h2>
-    <p class="lead">Le MVP, c’est le joueur qui aura notre meilleure note de la journée. ${open?`Tu peux changer d’avis jusqu’au ${t.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} à ${t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}.`:"La journée a commencé : rendez-vous après les matchs."}</p>
-    ${mine?`<div class="pbtn" style="border-color:var(--red);background:#FFF1F2;margin-bottom:14px">${av(mine)}<span class="nm">Ton prono : ${esc(NAME[mine])}<small>${esc(CLUB[ST[mine]?ST[mine].club:""]||"")}</small></span>${shareBtn("psh","Partager")}</div>`:""}
-    <div class="matches">${fx.map(f=>`<div><div class="mhead">${logo(f[2])}${esc(f[2])} – ${esc(f[3])}${logo(f[3])}<span class="muted" style="font-weight:500;font-size:13px;margin-left:auto">${esc(dateFR(f[1]))}</span></div><div class="plist">${[...cands(f[2]),...cands(f[3])].map(p=>`<button type="button" class="pbtn" data-p="${p}" aria-pressed="${p===mine}" ${open?"":"disabled"}>${av(p)}<span class="nm">${esc(NAME[p])}<small>${esc(ST[p].club)} · ${fr(ST[p].note)} de moyenne</small></span></button>`).join("")}</div></div>`).join("")}</div>
-    ${cur?`<p class="muted" style="margin:14px 0 0">${cur.n} prono${cur.n>1?"s":""} pour cette journée.</p>`:""}
-  </div></div>${boardHTML()}</div>`;
-  loadBoard(CFG);
-  $$(".pbtn[data-p]").forEach(b=>b.onclick=async()=>{
-    const p=b.dataset.p;local[NEXT]=p;LS.set("jx-prono",local);
-    const r=await api("prono",{r:NEXT,pid:p});toast(r.error?(r.error==="hors ligne"?"Hors ligne : prono gardé sur cet appareil":r.error):"Prono enregistré : "+NAME[p]);
-    prono()});
-  const s=$("#psh");if(s)s.onclick=()=>shareScore({kicker:`Mon prono MVP · J${NEXT}`,title:"Il sera le MVP de la journée",players:[mine],captions:{[mine]:`${CLUB[ST[mine].club]||""} · ${fr(ST[mine].note)} de moyenne`},cta:"Et toi, qui vois-tu MVP ?"},`🔮 Mon MVP de la J${NEXT} d’EuroLeague : ${NAME[mine]}. Et toi ?`,"prono-mvp");
-}
-
-/* =========================================================
    CARTES DE COLLECTION : dessin (une seule fonction pour l'album, les packs et le partage)
    ========================================================= */
 const TIER=L.tierMap(ST);
@@ -1079,16 +1037,19 @@ function intrus(){
 }
 
 /* ---------- onglets ---------- */
+/* le prono vit sur sa propre page du site : un seul identifiant de joueur, conservé par le navigateur */
+const PRONO="https://www.euroleague-france.com/prono-mvp/";
 const TABS=[
   {id:"collection",t:"Ma collection",f:collection,gold:true},
   {id:"plus-ou-moins",t:"Plus ou moins",f:pm},
   {id:"grille",t:"La grille",f:grille},
   {id:"trio",t:"Titulaire · banc · vendu",f:trio},
-  {id:"maillot",t:"Le bon maillot",f:maillot}];
+  {id:"maillot",t:"Le bon maillot",f:maillot},
+  {id:"prono",t:"Prono MVP"}];
 let CUR=null;
-const ALIAS={jeu:"collection",aveugle:"collection",cinq:"collection",prono:"collection",mystere:"collection",qui:"collection",intrus:"collection"};
+const ALIAS={jeu:"collection",aveugle:"collection",cinq:"collection",mystere:"collection",qui:"collection",intrus:"collection"};
 function tabsHTML(){$("#tabs").innerHTML=TABS.map(x=>`<button class="tab${x.gold?" gold":""}" role="tab" id="t-${x.id}" data-t="${x.id}" aria-selected="false">${x.dot&&!LS.get("jx-myst-"+todayKey,{done:false}).done?'<span class="dot" aria-hidden="true"></span>':""}${esc(x.t)}</button>`).join("");$$(".tab").forEach(b=>b.onclick=()=>go(b.dataset.t,true))}
-function go(id,push){id=ALIAS[id]||id;const x=TABS.find(t=>t.id===id)||TABS[0];CUR=x.id;tabsHTML();colPill();$$(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===x.id));if(push)history.replaceState(null,"","#"+x.id);BOARD=null;x.f();const b=$("#t-"+x.id);if(b)b.scrollIntoView({block:"nearest",inline:"nearest"})}
+function go(id,push){if(id==="prono"){if(push){window.open(PRONO,"_top");return}id="collection"}id=ALIAS[id]||id;const x=TABS.find(t=>t.id===id)||TABS[0];CUR=x.id;tabsHTML();colPill();$$(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===x.id));if(push)history.replaceState(null,"","#"+x.id);BOARD=null;x.f();const b=$("#t-"+x.id);if(b)b.scrollIntoView({block:"nearest",inline:"nearest"})}
 window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
 go(location.hash.slice(1));
 })();
