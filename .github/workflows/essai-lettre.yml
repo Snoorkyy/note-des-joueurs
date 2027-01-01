@@ -10,6 +10,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - run: for t in NS MX TXT; do echo "== $t"; dig +short $t euroleague-france.com; done; echo == DMARC; dig +short TXT _dmarc.euroleague-france.com
       - run: |
           pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null
           python3 robot/newsletter.py build --date 2027-01-01
