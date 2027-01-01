@@ -270,6 +270,51 @@
   ]
  },
  {
+  "id": "carrousel-hebdo",
+  "type": "carrousel",
+  "titre": "L’Hebdo, par mail",
+  "jour": "2027-01-05",
+  "sous": "mardi 5 janvier",
+  "heure": "18 h",
+  "legende": "L’Hebdo EuroLeague France, c’est la journée d’EuroLeague dans ta boîte mail 📩\n\nOn t’envoie notre cinq, les notes des Français, tous les scores, le classement et les articles qu’on a sortis dans la semaine. Un seul mail par semaine, même quand il y a deux journées.\n\nLe prochain numéro part après la J21. L’inscription est gratuite, le lien est en bio.\n\nTu mettrais qui dans ton cinq de la J20 ? 👇\n\n#EuroLeague #EuroLeagueFrance #Basket #ParisBasketball #LDLCASVEL",
+  "images": [
+   {
+    "titre": "Couverture",
+    "src": "pret/hebdo/1.jpg"
+   },
+   {
+    "titre": "Les Français",
+    "src": "pret/hebdo/2.jpg"
+   },
+   {
+    "titre": "Un seul mail",
+    "src": "pret/hebdo/3.jpg"
+   },
+   {
+    "titre": "Inscription",
+    "src": "pret/hebdo/4.jpg"
+   }
+  ],
+  "x": {
+   "heure": "18 h",
+   "texte": "La journée d’EuroLeague dans ta boîte mail : notre cinq, les notes des Français, les scores et le classement.\n\nL’Hebdo est gratuit, et le prochain numéro part après la J21 👇\nhttps://www.euroleague-france.com/hebdo/",
+   "images": [
+    "pret/hebdo/1.jpg",
+    "pret/hebdo/2.jpg"
+   ]
+  },
+  "story": "pret/hebdo/story.jpg",
+  "lien": "https://www.euroleague-france.com/hebdo/",
+  "programme": [
+   {
+    "quand": "2027-01-05T18:00:00+01:00",
+    "ancre": "carrousel-hebdo",
+    "title": "Insta, 18 h : L’Hebdo, par mail",
+    "message": "4 images et la légende sont prêtes. Touche pour vérifier et publier, puis ajoute la story avec le lien."
+   }
+  ]
+ },
+ {
   "id": "carrousel-art-chal",
   "type": "carrousel",
   "titre": "Le challenge vidéo",
