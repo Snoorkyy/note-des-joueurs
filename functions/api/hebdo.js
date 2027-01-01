@@ -1,5 +1,5 @@
 // Cloudflare Pages Function — /api/hebdo : envoie L'Hebdo (newsletter) aux abonnés quand Démian appuie sur le bouton de /stories/.
-// Secrets Cloudflare : KIT_API_KEY = clé Kit ; IG_CODE = le même code que pour Instagram (voir insta.js, dont les essais faux sont comptés ensemble).
+// Secrets Cloudflare (pris en compte au déploiement suivant) : KIT_API_KEY = clé Kit, posée le 02/01/2027 ; IG_CODE = le même code que pour Instagram (voir insta.js, dont les essais faux sont comptés ensemble).
 // GET -> {pret} ; GET + x-code -> {pret, abonnes, envoye} ; POST {id} + x-code -> {ok} ou {ok, deja:true}.
 // Le brouillon est fabriqué par robot/newsletter.py ; stories/hebdo.json dit lequel. Une lettre ne part qu'une fois, et seulement à l'étiquette des inscrits volontaires.
 import { J, refuse } from "./insta.js";
