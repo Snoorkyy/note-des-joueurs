@@ -494,8 +494,13 @@ def draft():
     except Exception as e: print("::warning::étiquettes Kit illisibles, brouillon non créé :", e); return 0
     tag = next((t["id"] for t in tags if t["name"].strip().lower() == ETIQUETTE.lower()), None)
     if not tag: print(f"::warning::étiquette « {ETIQUETTE} » absente de Kit : brouillon non créé"); return 0
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://api.kit.com/v4/email_templates?per_page=500", headers={"Accept": "application/json", "X-Kit-Api-Key": key}), timeout=60) as r: mods = json.loads(r.read().decode()).get("email_templates", [])
+    except Exception as e: print("::warning::modèles Kit illisibles, brouillon non créé :", e); return 0
+    mod = next((t["id"] for t in mods if t["name"].strip().lower() == ETIQUETTE.lower()), None)   # le modèle porte le même nom que l'étiquette ; il contient le lien de désinscription
+    if not mod: print(f"::warning::modèle « {ETIQUETTE} » absent de Kit : brouillon non créé"); return 0
     req = urllib.request.Request("https://api.kit.com/v4/broadcasts", method="POST",
-        data=json.dumps({"subject": meta["subject"], "preview_text": meta["preview"], "content": body, "public": False,
+        data=json.dumps({"subject": meta["subject"], "preview_text": meta["preview"], "content": pour_kit(body), "email_template_id": mod, "public": False,
                          "description": f"Lettre automatique {meta['date']}", "send_at": None, "subscriber_filter": [{"all": [{"type": "tag", "ids": [tag]}]}]}).encode(),
         headers={"Content-Type": "application/json", "Accept": "application/json", "X-Kit-Api-Key": key})
     try:
