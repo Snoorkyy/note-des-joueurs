@@ -136,7 +136,23 @@ def prono(d, W, pn, club):
     if not isinstance(rk, dict) or "rows" not in rk: return None   # page du prono pas encore en ligne : pas de bloc
     return dict(r=r, aussi=aussi, limite=f"{'lundi mardi mercredi jeudi vendredi samedi dimanche'.split()[j.weekday()]} {dfr(j.isoformat())}{h}",
                 apres=rk.get("apres"), rows=[x for x in rk.get("rows") or [] if x.get("nom")][:5],
-                joueurs=[dict(id=p, n=pn(p), moy=m, club=club(c), adv=club(adv[c][0]), dom=adv[c][1]) for m, _, p, c in T])
+                joueurs=[dict(id=p, n=pn(p), moy=m, c=c, club=club(c), adv=club(adv[c][0]), dom=adv[c][1]) for m, _, p, c in T])
+
+def emission(B):
+    """Visuel de la dernière émission : numéro et sujet tirés du titre YouTube ; joueurs détourés cités dans le titre, puis les meilleurs des clubs cités, puis ceux de la saison."""
+    import unicodedata
+    d = B["d"]; t = re.sub(r"[^\w\s.,:;!?'’&()/«»#-]", "", B["vid"]["title"]).strip(); k = re.search(r"#\s?(\d+)", t)
+    sujet = re.sub(r"\s*\([^)]*\)\s*$", "", t.split(" : ", 1)[-1]).strip()
+    plat = lambda x: " " + re.sub(r"[^A-Z0-9]+", " ", unicodedata.normalize("NFD", x.upper()).encode("ascii", "ignore").decode()) + " "
+    P = plat(sujet); hd = lambda p: os.path.exists(os.path.join(ROOT, "photos-hd", p + ".webp")); S = {}
+    for n in d["notes"]: S.setdefault(n[0], []).append(n[6])
+    forts = sorted((p for p, L in S.items() if hd(p) and len(L) >= 8), key=lambda p: -sum(S[p]) / len(S[p]))
+    cites = [p for p in forts if len(plat(d["players"][p]["name"].split(",")[0])) > 5 and plat(d["players"][p]["name"].split(",")[0]) in P]
+    AUTRES = {"PAN": ["PANA"], "MAD": ["REAL"], "OLY": ["OLYMPIAKOS"], "RED": ["ETOILE ROUGE"], "MUN": ["BAYERN"], "IST": ["EFES"], "BAR": ["BARCA"], "TEL": ["MACCABI"], "HTA": ["HAPOEL"], "VIR": ["VIRTUS"]}
+    clubs = [c for c in d["clubs"] if any(plat(m) in P for m in AUTRES.get(c, []) + [share.CARD[c]])]
+    for c in clubs: cites += [p for p in forts if d["players"][p]["club"] == c and p not in cites][:1 if len(clubs) > 1 else 2]
+    T = list(dict.fromkeys(cites + forts[:1] + [p for p in forts if p in B["W"]["frs"]][:2] + forts))[:3]
+    return {"k": f"Final4Four, émission n° {k[1]}" if k else "Final4Four", "t": sujet, "cuts": [f"../../photos-hd/{p}.webp" for p in T]}
 
 def coach_cut(club):
     """Détourage officiel de l'entraîneur (URL du CDN EuroLeague listée dans le workflow coachs.yml)."""
@@ -261,6 +277,10 @@ def rows(items):
         f'<tr><td style="padding:12px 0;{b(i)}{F}font-size:16px;line-height:1.4;color:#FFFFFF">{l}</td>'
         f'<td align="right" style="padding:12px 0 12px 10px;{b(i)}{F}font-size:16px;color:#FFFFFF;white-space:nowrap">{r}</td></tr>' for i, (l, r) in enumerate(items)) + '</table>'
 
+def ecu(c, w=28):
+    """Logo détouré du club (PNG transparent, og/nl/logos/)."""
+    return f'<img src="{SITE}/og/nl/logos/{c}.png" width="{w}" height="{w}" alt="" style="display:inline-block;width:{w}px;height:{w}px;border:0;vertical-align:middle">'
+
 def petit(t): return f'<br><span style="font-size:14px;color:{LILAS}">{t}</span>'
 def rang(n): return f'<span style="display:inline-block;width:30px;color:{LILAS};font-weight:800">{n}</span>'
 def lien(href, t): return f'<a href="{href}" style="color:#FFFFFF;{F}font-size:16px;font-weight:700;text-decoration:underline">{t}</a>'
@@ -273,7 +293,8 @@ def visuel(href, src, alt):
 def bloc_prono(P, day):
     L = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + "".join(
         f'''<tr><td width="64" style="width:64px;padding:8px 0"><a href="{PRONO}?joueur={x["id"]}"><img src="{SITE}/og/nl/{day}-p{i}.jpg" width="64" height="64" alt="" style="display:block;width:64px;height:64px;border:0"></a></td>'''
-        f'''<td style="padding:8px 8px 8px 14px;{F}font-size:16px;line-height:1.35;color:#FFFFFF"><b>{E(x["n"])}</b>{petit(f'{"reçoit" if x["dom"] else "affronte"} {E(x["adv"])}')}</td>'''
+        f'''<td width="42" align="right" style="width:42px;padding:8px 0">{ecu(x["c"], 32)}</td>'''
+        f'''<td style="padding:8px 8px 8px 12px;{F}font-size:16px;line-height:1.35;color:#FFFFFF"><b>{E(x["n"])}</b>{petit(f'{"reçoit" if x["dom"] else "affronte"} {E(x["adv"])}'.replace("Tel-Aviv", "Tel&#8209;Aviv"))}</td>'''
         f'''<td align="right" style="padding:8px 0;white-space:nowrap"><a href="{PRONO}?joueur={x["id"]}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#FFFFFF;background-color:#FFFFFF;color:{VIOLET};{F}font-size:15px;font-weight:800;text-decoration:none">Choisir</a></td></tr>'''
         for i, x in enumerate(P["joueurs"], 1)) + "</table>"
     L += f'<div style="margin-top:14px">{lien(PRONO, "Choisir un autre joueur")}</div>'
@@ -324,7 +345,8 @@ def html_email(B, day):
     # semaine double : les deux notes côte à côte, sous l'en-tête des journées
     deuxn = lambda n: f'{chip(duo[n[0]][0][6], 16, 30)}&nbsp;{chip(duo[n[0]][1][6], 16, 30)}'
     entete = lambda: (f'<div style="{F}font-size:14px;color:{LILAS};text-align:right">' + "".join(f'<span style="display:inline-block;width:50px;text-align:center">J{r}</span>' for r in dbl) + '</div>') if dbl else ""
-    ligne = lambda n: ((f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))}, {nmoy(n[6])} de moyenne"), deuxn(n)) if dbl else
+    avec = lambda c, t: f'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="44" style="width:44px">{ecu(c, 32)}</td><td style="{F}font-size:16px;line-height:1.4;color:#FFFFFF">{t}</td></tr></table>'
+    ligne = lambda n: ((avec(n[2], f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))}, {nmoy(n[6])} de moyenne")), deuxn(n)) if dbl else
                        (f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))}, {E(ev(n))}"), chip(n[6])))
     bas = f" contre {vs(f)}" if dbl else ""
     a(f'<tr><td style="padding:0 24px"><div style="{F}font-size:16px;line-height:1.5;color:{LILAS};margin-top:10px">Tout en bas, {E(pn(f[0]))} : <b style="color:#FFFFFF">{n2(f[6])}/10</b> avec {E(contre(f[2]))}{bas} ({E(ev(f))} en {Math.r(f[3])} minutes).</div><div style="margin-top:14px">{lien(notes, "Toutes les notes")}</div></td></tr>')
@@ -338,17 +360,22 @@ def html_email(B, day):
         if "francais" in B["cartes"]:
             h = (f'<a href="{notes}"><img src="{SITE}/og/nl/{day}-francais.jpg" width="552" alt="{E(", ".join(f"{pn(n[0])} {nmoy(n[6]) if dbl else n2(n[6])}" for n in L[:3]))}" '
                  f'style="display:block;width:100%;height:auto;border:0;{F}font-size:20px;font-weight:800;color:#FFFFFF"></a>'); L = L[3:6]
-        if L: h += (entete() + rows([ligne(n) for n in L])) if dbl else rows([(f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))} contre {E(club(opp(W, n)))}, {Math.r(n[3])} min"), chip(n[6])) for n in L])
+        if L: h += (entete() + rows([ligne(n) for n in L])) if dbl else rows([(avec(n[2], f'<b>{E(pn(n[0]))}</b>' + petit(f"{E(club(n[2]))} contre {E(club(opp(W, n)))}, {Math.r(n[3])} min")), chip(n[6])) for n in L])
         a(section("francais", h))
-    def score(g):
-        hw = g["hs"] > g["as"]; t = lambda c, w: f'<b>{E(club(c))}</b>' if w else f'<span style="color:{LILAS}">{E(club(c))}</span>'
-        return f'{t(g["home"], hw)} <b>{g["hs"]}-{g["as"]}</b> {t(g["away"], not hw)}'
+    def scores(L, h):   # domicile à droite, score au centre, extérieur à gauche ; vainqueur en gras blanc
+        R = ""
+        for i, g in enumerate(L):
+            b = f"border-top:1px solid {TRAIT};" if i else ""; hw = g["hs"] > g["as"]
+            t = lambda c, w, al: f'<td align="{al}" style="padding:{h}px 4px;{b}{F}font-size:14px;line-height:1.25;color:{"#FFFFFF" if w else LILAS};font-weight:{800 if w else 400}">{E(club(c)).replace("Tel-Aviv", "Tel&#8209;Aviv")}</td>'
+            l = lambda c: f'<td width="34" align="center" style="width:34px;padding:{h}px 0;{b}">{ecu(c)}</td>'
+            R += (f'<tr>{t(g["home"], hw, "right")}{l(g["home"])}<td width="72" align="center" style="width:72px;padding:{h}px 0;{b}{F}font-size:16px;font-weight:800;color:#FFFFFF;white-space:nowrap">{g["hs"]}-{g["as"]}</td>'
+                  f'{l(g["away"])}{t(g["away"], not hw, "left")}</tr>')
+        return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;width:100%">{R}</table>'
     if dbl:   # 20 matchs : deux blocs serrés, un par journée
-        a(section("scores", "".join(f'<div style="{F}font-size:17px;font-weight:800;color:#FFFFFF;margin:{"20px" if i else "0"} 0 4px">Journée {r}</div>'
-            + f'<div style="{F}font-size:16px;line-height:1.75;color:#FFFFFF">' + "<br>".join(score(g) for g in W["ms"] if g["round"] == r) + "</div>" for i, r in enumerate(W["rounds"]))))
-    else: a(section("scores", rows([(score(g), "") for g in W["ms"]])))
+        a(section("scores", "".join(f'<div style="{F}font-size:17px;font-weight:800;color:#FFFFFF;margin:{"24px" if i else "0"} 0 4px">Journée {r}</div>' + scores([g for g in W["ms"] if g["round"] == r], 5) for i, r in enumerate(W["rounds"]))))
+    else: a(section("scores", scores(W["ms"], 8)))
     if B["std"]:
-        a(section("classement", rows([(rang(r[0]) + E(club(r[1])), f'<b>{r[3]}-{r[4]}</b> <span style="display:inline-block;min-width:44px;font-size:14px;color:{LILAS}">{r[5]}</span>') for r in B["std"]])))
+        a(section("classement", rows([(rang(r[0]) + ecu(r[1]) + f'<span style="padding-left:12px">{E(club(r[1]))}</span>', f'<b>{r[3]}-{r[4]}</b> <span style="display:inline-block;min-width:44px;font-size:14px;color:{LILAS}">{r[5]}</span>') for r in B["std"]])))
     FA = B["FA"]; inner = ""; intro = ""
     if B["fcard"]:
         intro = f'Bravo à <b style="color:#FFFFFF">{E(B["fcard"]["coach"])}</b>, meilleur score de la J{FA["md"]} avec {nfr(round(B["fcard"]["pts"], 1))} points.'
@@ -414,15 +441,9 @@ def run_build(day):
             tp.evaluate("D=>window.render(D)", tw)
             tp.locator("#w").screenshot(path=os.path.join(ROOT, "og", "nl", f"{day}-tweet.jpg"), type="jpeg", quality=88)
         if B["vid"]:
-            vid = B["vid"]["id"]; th = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
-            for q in ("maxresdefault", "sddefault"):
-                try:
-                    urllib.request.urlopen(urllib.request.Request(f"https://i.ytimg.com/vi/{vid}/{q}.jpg", headers={"User-Agent": "Mozilla/5.0"}), timeout=15)
-                    th = f"https://i.ytimg.com/vi/{vid}/{q}.jpg"; break
-                except Exception: pass
             yp = b.new_page(viewport={"width": 1200, "height": 675})
             yp.goto("file://" + os.path.join(ROOT, "robot", "share", "yt.html"))
-            yp.evaluate("D=>window.render(D)", {"thumb": th})
+            yp.evaluate("D=>window.render(D)", emission(B))
             yp.screenshot(path=os.path.join(ROOT, "og", "nl", f"{day}-yt.jpg"), type="jpeg", quality=85)
         b.close()
     body, subj, pre = html_email(B, day)

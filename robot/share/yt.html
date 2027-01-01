@@ -1,16 +1,35 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:SC;font-weight:800;src:url(a/saira-condensed-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
-@font-face{font-family:SC;font-weight:800;src:url(a/saira-condensed-latin-ext-800-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:AN;src:url(../../stories/anton.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+@font-face{font-family:AN;src:url(../../stories/anton-ext.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:BC;src:url(../../stories/barlow.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:1200px;height:675px;overflow:hidden;background:#000}
-.v{position:relative;width:1200px;height:675px;background:#000 center/cover}
-.v:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.75))}
-.pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:170px;height:120px;border-radius:30px;background:#FF0033;display:grid;place-items:center;box-shadow:0 14px 40px rgba(0,0,0,.5);z-index:2}
-.pl:before{content:"";border-left:52px solid #fff;border-top:32px solid transparent;border-bottom:32px solid transparent;margin-left:10px}
-.lb{position:absolute;left:36px;bottom:30px;z-index:2;font-family:SC;font-weight:800;font-size:34px;letter-spacing:.12em;color:#fff}
-.lb span{background:#FF0033;padding:6px 14px;border-radius:10px;margin-right:12px}
-</style></head><body><div class="v" id="v"><div class="pl"></div><div class="lb"><span>▶ YOUTUBE</span>EUROLEAGUE FRANCE</div></div>
+body{width:1200px;height:675px;overflow:hidden;color:#fff}
+.v{position:relative;width:1200px;height:675px;overflow:hidden;background:linear-gradient(115deg,#34147F,#5A2BB5 60%,#4A1C96)}
+.salle{position:absolute;inset:0;background:url(../../stories/salle.webp) center 20%/cover;mix-blend-mode:soft-light;opacity:.8}
+.halo{position:absolute;left:500px;top:-60px;width:800px;height:800px;background:radial-gradient(closest-side,#8F62EE,rgba(143,98,238,0))}
+.v img.j{position:absolute;transform:translateX(-50%);filter:drop-shadow(0 12px 30px rgba(20,6,60,.6))}
+.bas{position:absolute;inset:0;background:linear-gradient(rgba(36,16,92,0) 72%,rgba(36,16,92,.85))}
+.lg{position:absolute;left:48px;top:40px;width:230px}
+.t{position:absolute;left:48px;top:168px}
+.k{font-family:BC;font-weight:700;font-size:34px;letter-spacing:1px;text-transform:uppercase;color:#D9C8FF;margin-bottom:8px}
+h1{font-family:AN;font-weight:400;line-height:1.17;text-transform:uppercase}
+h1 span{display:table;white-space:nowrap}
+h1 .b{background:linear-gradient(#fff 12%,#C9B6FF 52%,#A583F0 90%);-webkit-background-clip:text;color:transparent}
+.pl{position:absolute;left:48px;bottom:44px;width:104px;height:104px;border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(20,6,60,.5)}
+.pl:before{content:"";position:absolute;left:41px;top:30px;border-left:36px solid #34147F;border-top:22px solid transparent;border-bottom:22px solid transparent}
+</style></head><body><div class="v"><div class="salle"></div><div class="halo"></div><div id="j"></div><div class="bas"></div><img class="lg" src="../../stories/logo.webp"><div class="t"><div class="k"></div><h1></h1></div><div class="pl"></div></div>
 <script>
-window.render=D=>{document.getElementById('v').style.backgroundImage=`url(${D.thumb})`;
- return new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>setTimeout(r,200);i.src=D.thumb})};
+// Dernière émission : sujet en Anton à gauche, trois joueurs détourés à droite (le premier devant, au centre), bouton lecture.
+window.render=async D=>{
+ const P=[[930,95,600],[778,195,490],[1082,195,490]];
+ document.getElementById('j').innerHTML=[1,2,0].filter(i=>D.cuts[i]).map(i=>`<img class="j" src="${D.cuts[i]}" style="left:${P[i][0]}px;top:${P[i][1]}px;height:${P[i][2]}px">`).join('');
+ document.querySelector('.k').textContent=D.k;const h=document.querySelector('h1');
+ await document.fonts.load('90px AN');const x=document.createElement('canvas').getContext('2d');x.font='100px AN';
+ const m=D.t.replace(/ ([?!:;»])/g,'\u00a0$1').split(' '),larg=t=>x.measureText(t.toUpperCase()).width;
+ const coupe=(m,n)=>{if(n===1)return[[m.join(' ')]];const r=[];for(let i=1;i<=m.length-n+1;i++)for(const q of coupe(m.slice(i),n-1))r.push([m.slice(0,i).join(' '),...q]);return r};
+ // le nombre de lignes qui donne la plus grande taille, dans 540 x 300
+ let B={s:0};for(let n=1;n<=Math.min(5,m.length);n++)for(const L of coupe(m,n)){const s=Math.min(104,54000/Math.max(...L.map(larg)),300/n/1.17);if(s>B.s+.5)B={s,L}}
+ h.style.fontSize=B.s+'px';h.innerHTML='';B.L.forEach((t,i)=>{const e=document.createElement('span');e.textContent=t;if(i===B.L.length-1&&i)e.className='b';h.append(e)});
+ await document.fonts.ready;await Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
+};
 </script></body></html>
