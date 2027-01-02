@@ -139,26 +139,26 @@
   "jour": "2027-01-02",
   "sous": "samedi 2 janvier",
   "heure": "18 h",
-  "legende": "Trop de temps morts en EuroLeague ? On a recompté. ⏱️\n\n8,7 par match cette saison, 8,9 il y a dix ans. Ceux de la télé ont l’air d’exploser, mais c’est souvent le même arrêt noté deux fois.\n\nBesiktas en demande le plus (4,4 par match), l’Olympiacos et Dubaï le moins (2,5).\n\nLe tien, il les prend trop tôt ou trop tard ? 👇\n\nL’article complet : lien en bio.\n\nChiffres après la 20e journée.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters",
+  "legende": "Trop de temps morts en EuroLeague ? On a recompté. ⏱️\n\n8,7 par match cette saison, 8,9 il y a dix ans. Ceux de la télé ont l’air d’exploser, mais c’est souvent le même arrêt noté deux fois.\n\nBesiktas en demande le plus (4,4 par match), l’Olympiacos le moins (2,5).\n\nLe tien, il les prend trop tôt ou trop tard ? 👇\n\nL’article complet : lien en bio.\n\nChiffres après la 20e journée.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters",
   "images": [
    {
     "titre": "Couverture",
-    "src": "pret/tm/1.jpg"
+    "src": "pret/tm/1-v3.jpg"
    },
    {
     "titre": "Le détail",
-    "src": "pret/tm/2.jpg"
+    "src": "pret/tm/2-v3.jpg"
    }
   ],
   "x": {
    "heure": "11 h",
    "texte": "« Il y a de plus en plus de temps morts télé. »\n\nEh non. 8,7 temps morts par match cette saison, 8,9 il y a dix ans. Sur la feuille, le même arrêt est souvent compté deux fois 👇\nhttps://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
    "images": [
-    "pret/tm/x1-v2.jpg",
-    "pret/tm/x2-v2.jpg"
+    "pret/tm/x1-v3.jpg",
+    "pret/tm/x2-v3.jpg"
    ]
   },
-  "story": "pret/tm/story-v2.jpg",
+  "story": "pret/tm/story-v3.jpg",
   "lien": "https://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
   "article": 105416,
   "slug": "temps-morts-coachs-euroleague-evolution",
