@@ -135,15 +135,15 @@
  {
   "id": "carrousel-art-tm",
   "type": "carrousel",
-  "titre": "Les temps morts",
+  "titre": "EN PAUSE, ne pas publier : les temps morts",
   "jour": "2027-01-02",
-  "sous": "samedi 2 janvier",
+  "sous": "en attente de relecture, article hors ligne",
   "heure": "18 h",
-  "legende": "Trop de temps morts en EuroLeague ? On a recompté. ⏱️\n\n8,7 par match cette saison, 8,9 il y a dix ans. Ceux de la télé ont l’air d’exploser, mais c’est souvent le même arrêt noté deux fois.\n\nBesiktas en demande le plus (4,4 par match), l’Olympiacos le moins (2,5).\n\nLe tien, il les prend trop tôt ou trop tard ? 👇\n\nL’article complet : lien en bio.\n\nChiffres après la 20e journée.\n\n📸 Virtus Bologna\n\n#EuroLeague #EveryGameMatters",
+  "legende": "Trop de temps morts en EuroLeague ? On a recompté. ⏱️\n\n8,7 par match cette saison, 8,9 il y a dix ans. Ceux de la télé ont l’air d’exploser, mais c’est souvent le même arrêt noté deux fois.\n\nBesiktas en demande le plus (4,4 par match), l’Olympiacos le moins (2,5).\n\nLe tien, il les prend trop tôt ou trop tard ? 👇\n\nL’article complet : lien en bio.\n\nChiffres après la 20e journée.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters",
   "images": [
    {
     "titre": "Couverture",
-    "src": "pret/tm/1-v5.jpg"
+    "src": "pret/tm/1-v6.jpg"
    },
    {
     "titre": "Le détail",
@@ -154,28 +154,15 @@
    "heure": "11 h",
    "texte": "« Il y a de plus en plus de temps morts télé. »\n\nEh non. 8,7 temps morts par match cette saison, 8,9 il y a dix ans. Sur la feuille, le même arrêt est souvent compté deux fois 👇\nhttps://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
    "images": [
-    "pret/tm/x1-v5.jpg",
+    "pret/tm/x1-v6.jpg",
     "pret/tm/x2-v3.jpg"
    ]
   },
-  "story": "pret/tm/story-v5.jpg",
+  "story": "pret/tm/story-v6.jpg",
   "lien": "https://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
   "article": 105416,
   "slug": "temps-morts-coachs-euroleague-evolution",
-  "programme": [
-   {
-    "quand": "2027-01-02T11:00:00+01:00",
-    "ancre": "x-carrousel-art-tm",
-    "title": "X, 11 h : Les temps morts",
-    "message": "L’article est sorti à 10 h. Partage sur X."
-   },
-   {
-    "quand": "2027-01-02T18:00:00+01:00",
-    "ancre": "carrousel-art-tm",
-    "title": "Insta, 18 h : Les temps morts",
-    "message": "2 images et la légende sont prêtes. Touche pour vérifier et publier."
-   }
-  ]
+  "programme": []
  },
  {
   "id": "carrousel-art-duree",
