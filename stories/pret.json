@@ -167,9 +167,9 @@
  {
   "id": "carrousel-art-duree",
   "type": "carrousel",
-  "titre": "Deux heures pour 40 minutes",
+  "titre": "EN PAUSE, ne pas publier : deux heures pour 40 minutes",
   "jour": "2027-01-03",
-  "sous": "dimanche 3 janvier",
+  "sous": "en attente de relecture, article hors ligne",
   "heure": "18 h",
   "legende": "Tu trouves que les matchs sont de plus en plus longs ? Tu as raison. ⏱️\n\n1 h 46 en moyenne en 2016, 2 heures aujourd’hui. Et c’est le dernier quart-temps qui a le plus gonflé.\n\nTrop long, ou tu en veux encore ? 👇\n\nL’article complet : lien en bio.\n\nChiffres au 30 décembre.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters",
   "images": [
@@ -198,20 +198,7 @@
   "lien": "https://www.euroleague-france.com/duree-matchs-euroleague-14-minutes-de-plus-en-dix-ans/",
   "article": 105409,
   "slug": "duree-matchs-euroleague-14-minutes-de-plus-en-dix-ans",
-  "programme": [
-   {
-    "quand": "2027-01-03T11:00:00+01:00",
-    "ancre": "x-carrousel-art-duree",
-    "title": "X, 11 h : 14 minutes de plus",
-    "message": "L’article est sorti à 10 h. Partage sur X."
-   },
-   {
-    "quand": "2027-01-03T18:00:00+01:00",
-    "ancre": "carrousel-art-duree",
-    "title": "Insta, 18 h : 14 minutes de plus",
-    "message": "3 images et la légende sont prêtes. Touche pour vérifier et publier."
-   }
-  ]
+  "programme": []
  },
  {
   "id": "carrousel-art-barometre",
