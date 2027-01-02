@@ -180,34 +180,34 @@
  {
   "id": "carrousel-art-duree",
   "type": "carrousel",
-  "titre": "14 minutes de plus",
+  "titre": "Deux heures pour 40 minutes",
   "jour": "2027-01-03",
   "sous": "dimanche 3 janvier",
   "heure": "18 h",
-  "legende": "Tu trouves que les matchs sont de plus en plus longs ? Tu as raison. ⏱️\n\n1 h 46 en 2016, 2 heures aujourd’hui. Et le dernier quart-temps est le premier responsable.\n\nTrop long, ou tu en veux encore ? 👇\n\nL’article complet : lien en bio.\n\nChiffres au 30 décembre.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters",
+  "legende": "Tu trouves que les matchs sont de plus en plus longs ? Tu as raison. ⏱️\n\n1 h 46 en moyenne en 2016, 2 heures aujourd’hui. Et c’est le dernier quart-temps qui a le plus gonflé.\n\nTrop long, ou tu en veux encore ? 👇\n\nL’article complet : lien en bio.\n\nChiffres au 30 décembre.\n\n📸 EuroLeague Basketball\n\n#EuroLeague #EveryGameMatters",
   "images": [
    {
     "titre": "Couverture",
-    "src": "pret/duree/1.jpg"
+    "src": "pret/duree/1-v2.jpg"
    },
    {
-    "titre": "Le détail",
-    "src": "pret/duree/2.jpg"
+    "titre": "La courbe",
+    "src": "pret/duree/2-v2.jpg"
    },
    {
-    "titre": "À retenir",
-    "src": "pret/duree/3.jpg"
+    "titre": "Où sont passées les minutes",
+    "src": "pret/duree/3-v2.jpg"
    }
   ],
   "x": {
    "heure": "11 h",
-   "texte": "Un match d’EuroLeague dure 14 minutes de plus qu’en 2016.\n\nNous avons chronométré plus de 3 000 matchs. Et la vidéo n’explique pas tout 👇\nhttps://www.euroleague-france.com/duree-matchs-euroleague-14-minutes-de-plus-en-dix-ans/",
+   "texte": "Un match d’EuroLeague dure 14 minutes de plus qu’en 2016. Deux heures, maintenant.\n\nNous en avons chronométré plus de 3 000. Et la vidéo n’explique pas tout 👇\nhttps://www.euroleague-france.com/duree-matchs-euroleague-14-minutes-de-plus-en-dix-ans/",
    "images": [
-    "pret/duree/x1.jpg",
-    "pret/duree/x2.jpg"
+    "pret/duree/x1-v2.jpg",
+    "pret/duree/x2-v2.jpg"
    ]
   },
-  "story": "pret/duree/story.jpg",
+  "story": "pret/duree/story-v2.jpg",
   "lien": "https://www.euroleague-france.com/duree-matchs-euroleague-14-minutes-de-plus-en-dix-ans/",
   "article": 105409,
   "slug": "duree-matchs-euroleague-14-minutes-de-plus-en-dix-ans",
