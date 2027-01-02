@@ -143,7 +143,7 @@
   "images": [
    {
     "titre": "Couverture",
-    "src": "pret/tm/1-v3.jpg"
+    "src": "pret/tm/1-v4.jpg"
    },
    {
     "titre": "Le détail",
@@ -154,11 +154,11 @@
    "heure": "11 h",
    "texte": "« Il y a de plus en plus de temps morts télé. »\n\nEh non. 8,7 temps morts par match cette saison, 8,9 il y a dix ans. Sur la feuille, le même arrêt est souvent compté deux fois 👇\nhttps://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
    "images": [
-    "pret/tm/x1-v3.jpg",
+    "pret/tm/x1-v4.jpg",
     "pret/tm/x2-v3.jpg"
    ]
   },
-  "story": "pret/tm/story-v3.jpg",
+  "story": "pret/tm/story-v4.jpg",
   "lien": "https://www.euroleague-france.com/temps-morts-coachs-euroleague-evolution/",
   "article": 105416,
   "slug": "temps-morts-coachs-euroleague-evolution",
